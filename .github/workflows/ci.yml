@@ -6,12 +6,17 @@ on:
   pull_request:
     branches: [ main ]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 4
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,13 +30,16 @@ jobs:
           cargo --version
 
       - name: Run unit and integration tests (CI/CD only)
+        timeout-minutes: 4
         run: cargo test --verbose
 
       - name: Build release binary
+        timeout-minutes: 4
         run: cargo build --release
 
       - name: Smoke-test CLI and benchmark
+        timeout-minutes: 4
         run: |
-          ./target/release/xmrs --version
-          ./target/release/xmrs --help
-          ./target/release/xmrs --bench=16 -a cn-pico -t 2
+          timeout 240s ./target/release/xmrs --version
+          timeout 240s ./target/release/xmrs --help
+          timeout 240s ./target/release/xmrs --bench=16 -a cn-pico -t 2
