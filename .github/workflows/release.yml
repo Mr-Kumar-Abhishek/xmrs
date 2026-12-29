@@ -183,8 +183,45 @@ jobs:
             *.tar.gz
             *.sha256
 
+  build-shakti-riscv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - class: eclass
+            target: riscv32imac-unknown-none-elf
+          - class: cclass
+            target: riscv64imac-unknown-none-elf
+          - class: iclass
+            target: riscv64gc-unknown-none-elf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build SHAKTI RISC-V release core library
+        run: cargo build --release --lib --no-default-features --target "${{ matrix.target }}"
+      - name: Package SHAKTI RISC-V artifact
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="0.2.0"; fi
+          PKG="xmrs-v${TAG}-shakti-${{ matrix.class }}-${{ matrix.target }}"
+          mkdir -p "dist/${PKG}"
+          cp "target/${{ matrix.target }}/release/libxmrs.rlib" "dist/${PKG}/"
+          cp Cargo.toml README.md "dist/${PKG}/"
+          tar -C dist -czf "${PKG}.tar.gz" "${PKG}"
+          sha256sum "${PKG}.tar.gz" > "${PKG}.tar.gz.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-shakti-${{ matrix.class }}-${{ matrix.target }}
+          path: |
+            *.tar.gz
+            *.sha256
+
   publish-release:
-    needs: [build-linux, build-macos, build-windows, build-nostd-embedded]
+    needs: [build-linux, build-macos, build-windows, build-nostd-embedded, build-shakti-riscv]
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
@@ -200,12 +237,13 @@ jobs:
           cd artifacts
           sha256sum *.tar.gz *.zip > SHA256SUMS.txt
           TAG="${GITHUB_REF_NAME}"
-          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="v0.1.0"; fi
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="v0.2.0"; fi
           NOTES=$(cat <<'EOF'
           Multi-OS & Multi-Architecture Release of `xmrs` (Pure-Rust port of XMRig `v6.27.0`).
 
-          ### Included Platforms (17 Targets)
-          - **Linux (GNU & musl, 32/64-bit CISC & RISC):** `x86_64` (gnu/musl), `i686`, `aarch64`, `armv7`, `riscv64gc`, `powerpc64le`, `s390x`
+          ### Included Platforms (20 Targets)
+          - **Linux (GNU & musl, 32/64-bit CISC & RISC):** `x86_64` (gnu/musl), `i686`, `aarch64`, `armv7`, `riscv64gc` (incl. SHAKTI C/I-Class Linux), `powerpc64le`, `s390x`
+          - **IIT Madras SHAKTI RISC-V (`#![no_std]` bare-metal):** `riscv32imac-unknown-none-elf` (E-Class), `riscv64imac-unknown-none-elf` (C-Class), `riscv64gc-unknown-none-elf` (I-Class)
           - **macOS:** `aarch64-apple-darwin` (Apple Silicon), `x86_64-apple-darwin` (Intel)
           - **Windows:** `x86_64-pc-windows-msvc`, `i686-pc-windows-msvc`, `aarch64-pc-windows-msvc`
           - **Bare-Metal / RTOS / WebAssembly (`#![no_std]` core):** `thumbv6m-none-eabi`, `thumbv7em-none-eabihf`, `riscv32i-unknown-none-elf`, `wasm32-unknown-unknown`

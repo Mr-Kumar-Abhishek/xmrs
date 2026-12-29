@@ -98,3 +98,29 @@ jobs:
             echo "=== Checking no_std $target ==="
             cargo check --lib --no-default-features --target "$target"
           done
+
+  shakti-riscv-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install latest stable Rust toolchain + IIT Madras SHAKTI RISC-V targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: >
+            riscv32imac-unknown-none-elf,
+            riscv64imac-unknown-none-elf,
+            riscv64gc-unknown-none-elf
+
+      - name: Build SHAKTI E-Class, C-Class & I-Class bare-metal RISC-V cores
+        timeout-minutes: 4
+        run: |
+          for target in \
+            riscv32imac-unknown-none-elf \
+            riscv64imac-unknown-none-elf \
+            riscv64gc-unknown-none-elf; do
+            echo "=== Building SHAKTI RISC-V $target ==="
+            cargo build --release --lib --no-default-features --target "$target"
+          done
