@@ -94,7 +94,10 @@ pub struct Config {
     pub retry_pause: u64,
     pub algo: AlgorithmId,
     pub bench_hashes: Option<u64>,
+    pub opencl_enabled: bool,
+    pub cuda_enabled: bool,
     pub show_arch_info: bool,
+    pub show_gpu_info: bool,
     pub show_help: bool,
     pub show_version: bool,
 }
@@ -112,7 +115,10 @@ impl Default for Config {
             retry_pause: 5,
             algo: AlgorithmId::Rx0,
             bench_hashes: None,
+            opencl_enabled: false,
+            cuda_enabled: false,
             show_arch_info: false,
+            show_gpu_info: false,
             show_help: false,
             show_version: false,
         }
@@ -163,6 +169,16 @@ impl Config {
                 if t > 0 {
                     cfg.cpu.threads = t as usize;
                 }
+            }
+        }
+        if let Some(ocl) = root.get("opencl") {
+            if let Some(b) = ocl.get("enabled").and_then(|v| v.as_bool()) {
+                cfg.opencl_enabled = b;
+            }
+        }
+        if let Some(cuda) = root.get("cuda") {
+            if let Some(b) = cuda.get("enabled").and_then(|v| v.as_bool()) {
+                cfg.cuda_enabled = b;
             }
         }
         if let Some(d) = root.get("donate-level").and_then(|v| v.as_u64()) {
@@ -251,6 +267,9 @@ impl Config {
                 "-h" | "--help" => cfg.show_help = true,
                 "-V" | "--version" => cfg.show_version = true,
                 "--arch-info" => cfg.show_arch_info = true,
+                "--gpu-info" => cfg.show_gpu_info = true,
+                "--opencl" => cfg.opencl_enabled = true,
+                "--cuda" => cfg.cuda_enabled = true,
                 "-c" | "--config" => idx += 1,
                 "-o" | "--url" => {
                     idx += 1;

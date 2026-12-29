@@ -15,6 +15,8 @@ use xmrs::config::{Config, PoolConfig};
 use xmrs::crypto::aes::aes128_encrypt_block;
 use xmrs::crypto::blake2b::blake2b_256;
 use xmrs::crypto::keccak::keccak256;
+use xmrs::crypto::micro::micro_pow_hash;
+use xmrs::gpu::{GpuBackend, GpuModel, GpuTier};
 use xmrs::job::encode_hex;
 use xmrs::stratum::StratumClient;
 use xmrs::worker::WorkerPool;
@@ -150,6 +152,30 @@ fn tdd_multi_arch_cisc_risc_16_to_64_bit() {
     assert_eq!(CpuArch::Aarch64.isa_class(), IsaClass::Risc);
     assert_eq!(CpuArch::RiscV64.isa_class(), IsaClass::Risc);
     assert_eq!(AlgorithmId::Cn0.effective_scratchpad(BitWidth::Bit16), 4096);
+    assert_eq!(AlgorithmId::Cn0.effective_scratchpad(BitWidth::Bit8), 256);
+    assert_eq!(AlgorithmId::Cn0.effective_scratchpad(BitWidth::Bit4), 64);
+    assert_eq!(AlgorithmId::Cn0.effective_scratchpad(BitWidth::Bit2), 16);
+}
+
+#[test]
+fn tdd_2_4_8_bit_micro_pow_and_gpu_profiles() {
+    let h2 = micro_pow_hash(b"block", BitWidth::Bit2);
+    let h4 = micro_pow_hash(b"block", BitWidth::Bit4);
+    let h8 = micro_pow_hash(b"block", BitWidth::Bit8);
+    assert_ne!(h2, h4);
+    assert_ne!(h4, h8);
+
+    assert_eq!(CpuArch::Intel3002.bit_width(), BitWidth::Bit2);
+    assert_eq!(CpuArch::Intel4004.bit_width(), BitWidth::Bit4);
+    assert_eq!(CpuArch::Z80.bit_width(), BitWidth::Bit8);
+
+    let iris = GpuModel::IntelIris.launch_config(AlgorithmId::Rx0);
+    let h200 = GpuModel::NvidiaHopperH200.launch_config(AlgorithmId::Rx0);
+    assert_eq!(GpuModel::IntelIris.tier(), GpuTier::UltraLowIntegrated);
+    assert_eq!(GpuModel::NvidiaHopperH200.tier(), GpuTier::DataCenterFlagship);
+    assert_eq!(iris.backend, GpuBackend::OpenCl);
+    assert_eq!(h200.backend, GpuBackend::Cuda);
+    assert!(iris.vram_budget_mb < h200.vram_budget_mb);
 }
 
 #[test]

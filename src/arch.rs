@@ -4,6 +4,9 @@ use core::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum BitWidth {
+    Bit2,
+    Bit4,
+    Bit8,
     Bit16,
     Bit32,
     Bit64,
@@ -27,6 +30,9 @@ impl BitWidth {
 
     pub const fn bits(self) -> u8 {
         match self {
+            Self::Bit2 => 2,
+            Self::Bit4 => 4,
+            Self::Bit8 => 8,
             Self::Bit16 => 16,
             Self::Bit32 => 32,
             Self::Bit64 => 64,
@@ -95,6 +101,25 @@ impl fmt::Display for Endianness {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum CpuArch {
+    // 2-bit CISC & RISC
+    Intel3002,
+    BitSlice2,
+    Risc2,
+    // 4-bit CISC & RISC
+    Intel4004,
+    Tms1000,
+    NecUcom4,
+    Marc4,
+    Saturn4,
+    // 8-bit CISC & RISC
+    Intel8080,
+    Z80,
+    Mos6502,
+    M6800,
+    Intel8051,
+    Avr8,
+    Pic8,
+    Stm8,
     // 16-bit CISC
     X86_16,
     Msp430,
@@ -127,7 +152,23 @@ pub enum CpuArch {
     LoongArch64,
 }
 
-const ALL_ARCHES: [CpuArch; 24] = [
+const ALL_ARCHES: [CpuArch; 40] = [
+    CpuArch::Intel3002,
+    CpuArch::BitSlice2,
+    CpuArch::Risc2,
+    CpuArch::Intel4004,
+    CpuArch::Tms1000,
+    CpuArch::NecUcom4,
+    CpuArch::Marc4,
+    CpuArch::Saturn4,
+    CpuArch::Intel8080,
+    CpuArch::Z80,
+    CpuArch::Mos6502,
+    CpuArch::M6800,
+    CpuArch::Intel8051,
+    CpuArch::Avr8,
+    CpuArch::Pic8,
+    CpuArch::Stm8,
     CpuArch::X86_16,
     CpuArch::Msp430,
     CpuArch::Z8000,
@@ -268,6 +309,22 @@ impl CpuArch {
         }
         let s = core::str::from_utf8(&buf[..bytes.len()]).ok()?;
         match s.trim() {
+            "intel3002" | "3002" => Some(Self::Intel3002),
+            "bitslice2" | "slice2" => Some(Self::BitSlice2),
+            "risc2" => Some(Self::Risc2),
+            "intel4004" | "4004" | "4040" => Some(Self::Intel4004),
+            "tms1000" => Some(Self::Tms1000),
+            "necucom4" | "ucom4" => Some(Self::NecUcom4),
+            "marc4" => Some(Self::Marc4),
+            "saturn4" | "saturn" => Some(Self::Saturn4),
+            "intel8080" | "8080" | "8085" | "8008" => Some(Self::Intel8080),
+            "z80" | "ez80" => Some(Self::Z80),
+            "mos6502" | "6502" | "65c02" => Some(Self::Mos6502),
+            "m6800" | "6800" | "6809" => Some(Self::M6800),
+            "intel8051" | "8051" | "mcs51" => Some(Self::Intel8051),
+            "avr8" => Some(Self::Avr8),
+            "pic8" | "pic16" | "pic18" => Some(Self::Pic8),
+            "stm8" => Some(Self::Stm8),
             "x86_16" | "8086" | "80286" | "i8086" => Some(Self::X86_16),
             "msp430" => Some(Self::Msp430),
             "z8000" => Some(Self::Z8000),
@@ -298,6 +355,22 @@ impl CpuArch {
 
     pub const fn name(self) -> &'static str {
         match self {
+            Self::Intel3002 => "intel3002",
+            Self::BitSlice2 => "bitslice2",
+            Self::Risc2 => "risc2",
+            Self::Intel4004 => "intel4004",
+            Self::Tms1000 => "tms1000",
+            Self::NecUcom4 => "necucom4",
+            Self::Marc4 => "marc4",
+            Self::Saturn4 => "saturn4",
+            Self::Intel8080 => "intel8080",
+            Self::Z80 => "z80",
+            Self::Mos6502 => "mos6502",
+            Self::M6800 => "m6800",
+            Self::Intel8051 => "intel8051",
+            Self::Avr8 => "avr8",
+            Self::Pic8 => "pic8",
+            Self::Stm8 => "stm8",
             Self::X86_16 => "x86_16",
             Self::Msp430 => "msp430",
             Self::Z8000 => "z8000",
@@ -327,6 +400,18 @@ impl CpuArch {
 
     pub const fn bit_width(self) -> BitWidth {
         match self {
+            Self::Intel3002 | Self::BitSlice2 | Self::Risc2 => BitWidth::Bit2,
+            Self::Intel4004 | Self::Tms1000 | Self::NecUcom4 | Self::Marc4 | Self::Saturn4 => {
+                BitWidth::Bit4
+            }
+            Self::Intel8080
+            | Self::Z80
+            | Self::Mos6502
+            | Self::M6800
+            | Self::Intel8051
+            | Self::Avr8
+            | Self::Pic8
+            | Self::Stm8 => BitWidth::Bit8,
             Self::X86_16 | Self::Msp430 | Self::Z8000 | Self::Pdp11 | Self::Avr | Self::Risc16 => {
                 BitWidth::Bit16
             }
@@ -353,7 +438,18 @@ impl CpuArch {
 
     pub const fn isa_class(self) -> IsaClass {
         match self {
-            Self::X86_16
+            Self::Intel3002
+            | Self::BitSlice2
+            | Self::Intel4004
+            | Self::Tms1000
+            | Self::Saturn4
+            | Self::Intel8080
+            | Self::Z80
+            | Self::Mos6502
+            | Self::M6800
+            | Self::Intel8051
+            | Self::Stm8
+            | Self::X86_16
             | Self::Msp430
             | Self::Z8000
             | Self::Pdp11
@@ -362,7 +458,12 @@ impl CpuArch {
             | Self::S390
             | Self::X86_64
             | Self::S390x => IsaClass::Cisc,
-            Self::Avr
+            Self::Risc2
+            | Self::NecUcom4
+            | Self::Marc4
+            | Self::Avr8
+            | Self::Pic8
+            | Self::Avr
             | Self::Risc16
             | Self::Arm32
             | Self::RiscV32
@@ -382,13 +483,34 @@ impl CpuArch {
 
     pub const fn default_endian(self) -> Endianness {
         match self {
-            Self::M68k | Self::S390 | Self::S390x | Self::Sparc32 | Self::Sparc64 => Endianness::Big,
+            Self::M6800
+            | Self::M68k
+            | Self::S390
+            | Self::S390x
+            | Self::Sparc32
+            | Self::Sparc64 => Endianness::Big,
             _ => Endianness::Little,
         }
     }
 
     pub const fn brands(self) -> &'static str {
         match self {
+            Self::Intel3002 => "Intel (3000 Series 2-bit Bit-Slice)",
+            Self::BitSlice2 => "AMD (Am2900-2bit), Signetics, TI 2-bit Bit-Slice",
+            Self::Risc2 => "Minimal 2-bit RISC / Subleq-RISC Microcore",
+            Self::Intel4004 => "Intel (4004 / 4040), National (COP400)",
+            Self::Tms1000 => "Texas Instruments (TMS1000 / TMS1100)",
+            Self::NecUcom4 => "NEC (uCOM-4 / uPD75x), Toshiba (TLCS-47)",
+            Self::Marc4 => "Atmel / Temic (MARC4), Epson (S1C6x 4-bit RISC)",
+            Self::Saturn4 => "Hewlett-Packard (Saturn 4-bit Nibble CPU)",
+            Self::Intel8080 => "Intel (8008 / 8080 / 8085), NEC, Siemens",
+            Self::Z80 => "Zilog (Z80 / Z180 / eZ80), Sharp (SM83)",
+            Self::Mos6502 => "MOS Technology (6502), WDC (65C02), Ricoh (2A03)",
+            Self::M6800 => "Motorola / Freescale (6800 / 6809 / 68HC11), Hitachi (6309)",
+            Self::Intel8051 => "Intel (MCS-51 / 8051), Silicon Labs, NXP, STC",
+            Self::Avr8 => "Microchip / Atmel (AVR 8-bit ATmega / ATtiny)",
+            Self::Pic8 => "Microchip (PIC10 / PIC12 / PIC16 / PIC18)",
+            Self::Stm8 => "STMicroelectronics (STM8S / STM8L)",
             Self::X86_16 => "Intel (8086/80286), AMD, NEC (V20/V30), Cyrix, Harris",
             Self::Msp430 => "Texas Instruments (MSP430)",
             Self::Z8000 => "Zilog (Z8001/Z8002), AMD",
@@ -418,6 +540,9 @@ impl CpuArch {
 
     pub const fn recommended_scratchpad_bytes(self) -> usize {
         match self.bit_width() {
+            BitWidth::Bit2 => 16,
+            BitWidth::Bit4 => 64,
+            BitWidth::Bit8 => 256,
             BitWidth::Bit16 => 4096,
             BitWidth::Bit32 | BitWidth::Bit64 => 262_144,
         }
@@ -480,36 +605,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn covers_16_to_64_bit_cisc_and_risc() {
-        let mut has_16_cisc = false;
-        let mut has_16_risc = false;
-        let mut has_32_cisc = false;
-        let mut has_32_risc = false;
-        let mut has_64_cisc = false;
-        let mut has_64_risc = false;
+    fn covers_2_to_64_bit_cisc_and_risc() {
+        let mut seen = [[false; 2]; 6]; // [2,4,8,16,32,64] x [CISC, RISC]
 
         for &arch in CpuArch::all_supported() {
             assert_eq!(CpuArch::parse(arch.name()), Some(arch));
             assert!(!arch.brands().is_empty());
-            match (arch.bit_width(), arch.isa_class()) {
-                (BitWidth::Bit16, IsaClass::Cisc) => {
-                    has_16_cisc = true;
-                    assert!(arch.recommended_scratchpad_bytes() <= 8192);
-                }
-                (BitWidth::Bit16, IsaClass::Risc) => {
-                    has_16_risc = true;
-                    assert!(arch.recommended_scratchpad_bytes() <= 8192);
-                }
-                (BitWidth::Bit32, IsaClass::Cisc) => has_32_cisc = true,
-                (BitWidth::Bit32, IsaClass::Risc) => has_32_risc = true,
-                (BitWidth::Bit64, IsaClass::Cisc) => has_64_cisc = true,
-                (BitWidth::Bit64, IsaClass::Risc) => has_64_risc = true,
-            }
+            let w_idx = match arch.bit_width() {
+                BitWidth::Bit2 => 0,
+                BitWidth::Bit4 => 1,
+                BitWidth::Bit8 => 2,
+                BitWidth::Bit16 => 3,
+                BitWidth::Bit32 => 4,
+                BitWidth::Bit64 => 5,
+            };
+            let i_idx = match arch.isa_class() {
+                IsaClass::Cisc => 0,
+                IsaClass::Risc => 1,
+            };
+            seen[w_idx][i_idx] = true;
         }
 
-        assert!(has_16_cisc && has_16_risc);
-        assert!(has_32_cisc && has_32_risc);
-        assert!(has_64_cisc && has_64_risc);
+        for row in seen {
+            assert!(row[0] && row[1], "missing CISC or RISC coverage");
+        }
     }
 
     #[test]

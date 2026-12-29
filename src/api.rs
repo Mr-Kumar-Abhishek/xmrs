@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 
 use crate::algorithm::AlgorithmId;
 use crate::arch::CpuProfile;
+use crate::gpu::{GpuDevice, GpuModel};
 use crate::json::JsonValue;
 
 #[derive(Clone)]
@@ -78,6 +79,14 @@ impl ApiMetrics {
             JsonValue::String(profile.endianness.as_str().to_string()),
         );
         root.insert("cpu_brand".to_string(), JsonValue::String(profile.brand));
+        root.insert(
+            "gpu_devices_detected".to_string(),
+            JsonValue::Number(GpuDevice::detect_all().len() as f64),
+        );
+        root.insert(
+            "gpu_profiles_supported".to_string(),
+            JsonValue::Number(GpuModel::all_supported().len() as f64),
+        );
         root.insert(
             "worker_id".to_string(),
             JsonValue::String(self.worker_id.clone()),

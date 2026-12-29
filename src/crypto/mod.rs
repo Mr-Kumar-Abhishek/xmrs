@@ -3,6 +3,7 @@
 pub mod aes;
 pub mod blake2b;
 pub mod keccak;
+pub mod micro;
 
 #[cfg(feature = "std")]
 pub mod cryptonight;

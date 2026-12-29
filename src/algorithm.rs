@@ -221,6 +221,9 @@ impl AlgorithmId {
 
     pub const fn effective_scratchpad(self, width: BitWidth) -> usize {
         match width {
+            BitWidth::Bit2 => 16,
+            BitWidth::Bit4 => 64,
+            BitWidth::Bit8 => 256,
             BitWidth::Bit16 => 4096,
             BitWidth::Bit32 | BitWidth::Bit64 => self.l3_memory(),
         }

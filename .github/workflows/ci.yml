@@ -43,6 +43,7 @@ jobs:
           timeout 240s ./target/release/xmrs --version
           timeout 240s ./target/release/xmrs --help
           timeout 240s ./target/release/xmrs --arch-info
+          timeout 240s ./target/release/xmrs --gpu-info
           timeout 240s ./target/release/xmrs --bench=16 -a cn-pico -t 2
 
   multi-arch-check:

@@ -10,6 +10,7 @@ use xmrs::api::{ApiMetrics, ApiServer};
 use xmrs::arch::{CpuArch, CpuProfile};
 use xmrs::bench::run_benchmark;
 use xmrs::config::Config;
+use xmrs::gpu::{GpuDevice, GpuModel};
 use xmrs::stratum::{ServerMessage, StratumClient};
 use xmrs::worker::WorkerPool;
 
@@ -31,7 +32,10 @@ fn print_help() {
            -t, --threads=N              Number of CPU worker threads\n\
            -c, --config=FILE            Load XMRig-compatible JSON configuration\n\
                --bench[=N]              Run deterministic hash benchmark for N hashes\n\
-               --arch-info              Print host CPU & 16/32/64-bit CISC/RISC support\n\
+               --arch-info              Print host CPU & 2/4/8/16/32/64-bit CISC/RISC support\n\
+               --gpu-info               Print detected GPUs & Intel Iris -> NVIDIA H200 profiles\n\
+               --opencl                 Enable OpenCL GPU backend\n\
+               --cuda                   Enable CUDA GPU backend\n\
                --http-enabled           Enable HTTP summary API\n\
                --http-host=HOST         HTTP API bind host (default 127.0.0.1)\n\
                --http-port=PORT         HTTP API bind port\n\
@@ -48,7 +52,7 @@ fn print_arch_info() {
         "Host CPU: arch={} width={} isa={} endian={} brand={}",
         p.arch, p.bit_width, p.isa_class, p.endianness, p.brand
     );
-    println!("Supported architectures (16-bit to 64-bit CISC & RISC):");
+    println!("Supported architectures (2-bit to 64-bit CISC & RISC):");
     for &arch in CpuArch::all_supported() {
         println!(
             "  {:<12} {:<6} {:<4} {:<13} {}",
@@ -57,6 +61,31 @@ fn print_arch_info() {
             arch.isa_class(),
             arch.default_endian(),
             arch.brands()
+        );
+    }
+}
+
+fn print_gpu_info(algo: xmrs::algorithm::AlgorithmId) {
+    let devs = GpuDevice::detect_all();
+    println!("Detected host DRM/PCI GPUs: {}", devs.len());
+    for d in &devs {
+        println!(
+            "  {} vendor={} device={} backend={}",
+            d.node, d.vendor, d.device_id, d.backend
+        );
+    }
+    println!("Supported GPU profiles (lowest Intel Iris/Mali/VideoCore -> NVIDIA H200/B200):");
+    for &gpu in GpuModel::all_supported() {
+        let cfg = gpu.launch_config(algo);
+        println!(
+            "  {:<18} {:<20} {:<16} wg={:<3} batch={:<5} vram={}MiB  {}",
+            gpu.name(),
+            gpu.tier(),
+            cfg.backend,
+            cfg.workgroup_size,
+            cfg.batch_size,
+            cfg.vram_budget_mb,
+            gpu.description()
         );
     }
 }
@@ -81,6 +110,10 @@ fn main() {
     }
     if cfg.show_arch_info {
         print_arch_info();
+        return;
+    }
+    if cfg.show_gpu_info {
+        print_gpu_info(cfg.algo);
         return;
     }
 

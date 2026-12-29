@@ -5,6 +5,7 @@
 pub mod algorithm;
 pub mod arch;
 pub mod crypto;
+pub mod gpu;
 
 #[cfg(feature = "std")]
 pub mod api;
