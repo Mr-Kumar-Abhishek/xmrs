@@ -287,7 +287,7 @@ fn tdd_all_intel_and_amd_integrated_gpus() {
 
 #[test]
 fn tdd_historical_and_smartphone_cpus() {
-    assert_eq!(CpuArch::all_supported().len(), 81);
+    assert_eq!(CpuArch::all_supported().len(), 84);
 
     let smartphone_aliases = [
         ("mediatek", CpuArch::MediaTekDimensity),
@@ -377,5 +377,26 @@ fn tdd_amiga_atari_frontech_hcl_hardware() {
         let parsed = GpuModel::parse(alias).unwrap();
         assert_eq!(parsed, expected_gpu);
         assert!(parsed.is_integrated());
+    }
+}
+
+#[test]
+fn tdd_shakti_riscv_processors() {
+    let shakti_cases = [
+        ("shakti-e", CpuArch::ShaktiEClass, BitWidth::Bit32, CpuCategory::Embedded),
+        ("pinaka", CpuArch::ShaktiEClass, BitWidth::Bit32, CpuCategory::Embedded),
+        ("parashu", CpuArch::ShaktiEClass, BitWidth::Bit32, CpuCategory::Embedded),
+        ("moushik", CpuArch::ShaktiEClass, BitWidth::Bit32, CpuCategory::Embedded),
+        ("shakti", CpuArch::ShaktiCClass, BitWidth::Bit64, CpuCategory::DesktopServer),
+        ("vajra", CpuArch::ShaktiCClass, BitWidth::Bit64, CpuCategory::DesktopServer),
+        ("risecreek", CpuArch::ShaktiCClass, BitWidth::Bit64, CpuCategory::DesktopServer),
+        ("shakti-i", CpuArch::ShaktiIClass, BitWidth::Bit64, CpuCategory::DesktopServer),
+    ];
+    for (alias, expected_arch, expected_width, expected_cat) in shakti_cases {
+        let parsed = CpuArch::parse(alias).unwrap();
+        assert_eq!(parsed, expected_arch);
+        assert_eq!(parsed.bit_width(), expected_width);
+        assert_eq!(parsed.isa_class(), IsaClass::Risc);
+        assert_eq!(parsed.category(), expected_cat);
     }
 }

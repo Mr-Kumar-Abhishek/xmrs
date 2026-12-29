@@ -56,7 +56,7 @@
       <table>
         <thead><tr><th>Module</th><th>Scope</th><th>Responsibility</th></tr></thead>
         <tbody>
-          <tr><td><code>src/arch.rs</code></td><td><code>#![no_std]</code> + <code>std</code></td><td>81 <code>CpuArch</code> variants, <code>BitWidth</code> (2..64), <code>IsaClass</code>, <code>CpuCategory</code>, <code>/proc/cpuinfo</code></td></tr>
+          <tr><td><code>src/arch.rs</code></td><td><code>#![no_std]</code> + <code>std</code></td><td>84 <code>CpuArch</code> variants (incl. SHAKTI RISC-V), <code>BitWidth</code> (2..64), <code>IsaClass</code>, <code>CpuCategory</code>, <code>/proc/cpuinfo</code></td></tr>
           <tr><td><code>src/gpu.rs</code></td><td><code>#![no_std]</code> + <code>std</code></td><td>32 <code>GpuModel</code> profiles, <code>HOPPER_MAX_RUN_SECS=4</code>, <code>HOPPER_STRICT_MAX_RUN_SECS=2</code>, <code>/sys/class/drm</code></td></tr>
           <tr><td><code>src/algorithm.rs</code></td><td><code>#![no_std]</code></td><td>37 <code>AlgorithmId</code> variants, <code>effective_scratchpad(width)</code></td></tr>
           <tr><td><code>src/crypto/micro.rs</code></td><td><code>#![no_std]</code></td><td>Zero-allocation <code>micro_pow_hash(input, width)</code> for 2/4/8-bit CPUs</td></tr>

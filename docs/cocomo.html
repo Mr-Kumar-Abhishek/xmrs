@@ -40,7 +40,7 @@
       <ul>
         <li><strong>Project:</strong> xmrs (Pure-Rust port of XMRig v6.27.0)</li>
         <li><strong>Files:</strong> 20 Rust files (<code>src/**/*.rs</code>, <code>tests/*.rs</code>)</li>
-        <li><strong>Total Lines / Blank / Comments / SLOC:</strong> 5,309 / 366 / 50 / <strong>4,893</strong> (<code>K = 4.893</code>)</li>
+        <li><strong>Total Lines / Blank / Comments / SLOC:</strong> 5,368 / 368 / 51 / <strong>4,949</strong> (<code>K = 4.949</code>)</li>
         <li><strong>Currency:</strong> USD only (<code>$11,257.20</code> per Person-Month, <code>152</code> hrs/PM)</li>
       </ul>
     </section>
@@ -52,24 +52,24 @@
           <tr><th>Model</th><th>Effort E (PM)</th><th>Hours (@152 h/PM)</th><th>Schedule T (mo)</th><th>Team P</th><th>Est. Cost (USD)</th></tr>
         </thead>
         <tbody>
-          <tr><td>Basic COCOMO 81 — Organic</td><td>12.71</td><td>1,932.5</td><td>6.57</td><td>1.94</td><td>$143,118</td></tr>
-          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>17.76</td><td>2,699.5</td><td>6.84</td><td>2.60</td><td>$199,929</td></tr>
-          <tr><td>COCOMO II.2000 — Nominal</td><td>16.85</td><td>2,561.6</td><td>9.01</td><td>1.87</td><td>$189,716</td></tr>
-          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>7.82</strong></td><td><strong>1,188.8</strong></td><td><strong>7.06</strong></td><td><strong>1.11</strong></td><td><strong>$88,046</strong></td></tr>
+          <tr><td>Basic COCOMO 81 — Organic</td><td>12.87</td><td>1,955.7</td><td>6.60</td><td>1.95</td><td>$144,839</td></tr>
+          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>17.99</td><td>2,734.2</td><td>6.87</td><td>2.62</td><td>$202,494</td></tr>
+          <tr><td>COCOMO II.2000 — Nominal</td><td>17.07</td><td>2,593.9</td><td>9.04</td><td>1.89</td><td>$192,105</td></tr>
+          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>7.92</strong></td><td><strong>1,203.8</strong></td><td><strong>7.09</strong></td><td><strong>1.12</strong></td><td><strong>$89,155</strong></td></tr>
         </tbody>
       </table>
     </section>
 
     <section class="card">
       <h2>3. Supported Hardware &amp; Multi-OS Release Matrix</h2>
-      <h3>3.1 CPU Architectures (81 Profiles, <code>#![no_std]</code> Core)</h3>
+      <h3>3.1 CPU Architectures (84 Profiles, <code>#![no_std]</code> Core)</h3>
       <table>
         <thead><tr><th>Category</th><th>Count</th><th>Architectures &amp; Vendors</th></tr></thead>
         <tbody>
           <tr><td>2/4/8/16/32/64-bit CISC &amp; RISC</td><td>40</td><td>Intel 3002, BitSlice2, Risc2, Intel 4004, TMS1000, NEC uCOM-4, MARC4, HP Saturn, 8080, Z80, 6502, 6800, 8051, AVR, PIC, STM8, x86_16, MSP430, Z8000, PDP-11, x86, m68k, S390, ARM32, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, SPARC 32/64, Xtensa, Wasm32, x86_64, S390x, AArch64, LoongArch64</td></tr>
           <tr><td>Historical Mainframes &amp; Micros</td><td>20</td><td>ENIAC, IBM 704, IBM System/360 &amp; 370, DEC PDP-8, VAX, Alpha, HP PA-RISC, Intel Itanium (IA-64), i960, SuperH, RCA CDP1802, Fairchild F8, WDC 65C816, TI TMS9900, NS32000, Acorn ARM2, Transputer, Cray-1, Elbrus E2K, Cell BBE</td></tr>
           <tr><td>Smartphone &amp; Mobile SoCs</td><td>15</td><td>MediaTek Dimensity/Helio, ARM Cortex-A32, ARM Cortex-A64 (A53..X925), ARM Cortex-M, Qualcomm Snapdragon (Kryo/Oryon), Apple A-Series, Samsung Exynos, Google Tensor, HiSilicon Kirin, UNISOC Tiger, NVIDIA Tegra, Xiaomi Xring, TI OMAP, Marvell PXA/XScale, Intel Atom Mobile</td></tr>
-          <tr><td>Retro &amp; Regional OEMs</td><td>6</td><td>Amiga (M68k/AmigaOne), Atari 8-bit (2600..XE), Atari ST/STE/TT/Falcon/Jaguar, Frontech (G41..H510/A320), HCL Legacy (8C/Busybee/Horizon/Magnum), HCL Desktop (Infiniti/Beanstalk/Ezeebee/ME)</td></tr>
+          <tr><td>Retro, OEMs &amp; SHAKTI RISC-V</td><td>9</td><td>Amiga (M68k/AmigaOne), Atari 8-bit (2600..XE), Atari ST/STE/TT/Falcon/Jaguar, Frontech (G41..H510/A320), HCL Legacy (8C/Busybee/Horizon/Magnum), HCL Desktop (Infiniti/Beanstalk/Ezeebee/ME), IIT Madras SHAKTI E/C/I-Class (Pinaka, Parashu, Moushik, Vajra, RISECREEK)</td></tr>
         </tbody>
       </table>
 
@@ -96,7 +96,7 @@
 
     <section class="card">
       <h2>4. Sanitization &amp; CI/CD Policy</h2>
-      <p><code>gitleaks detect --no-git</code>: <strong>0 leaks found</strong> (<code>332.41 KB</code> scanned). All tests run exclusively in GitHub Actions CI/CD (<code>timeout-minutes: 4</code>).</p>
+      <p><code>gitleaks detect --no-git</code>: <strong>0 leaks found</strong> (<code>344.74 KB</code> scanned). All tests run exclusively in GitHub Actions CI/CD (<code>timeout-minutes: 4</code>).</p>
     </section>
   </div>
 </body>

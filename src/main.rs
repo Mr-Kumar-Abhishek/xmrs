@@ -55,7 +55,7 @@ fn print_arch_info() {
         "Host CPU: arch={} width={} isa={} endian={} brand={}",
         p.arch, p.bit_width, p.isa_class, p.endianness, p.brand
     );
-    println!("Supported architectures (81 CPUs: 2-bit to 64-bit CISC/RISC, Historical, Smartphone, Amiga/Atari/Frontech/HCL):");
+    println!("Supported architectures (84 CPUs: 2-bit to 64-bit CISC/RISC, Historical, Smartphone, Amiga/Atari/Frontech/HCL, SHAKTI):");
     for &arch in CpuArch::all_supported() {
         println!(
             "  {:<12} {:<6} {:<4} {:<13} {:<17} {}",

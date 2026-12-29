@@ -219,9 +219,13 @@ pub enum CpuArch {
     FrontechX86,
     HclHistorical,
     HclDesktop,
+    // IIT Madras SHAKTI RISC-V Processors (E-Class, C-Class, I/M/S/H/T-Class)
+    ShaktiEClass,
+    ShaktiCClass,
+    ShaktiIClass,
 }
 
-const ALL_ARCHES: [CpuArch; 81] = [
+const ALL_ARCHES: [CpuArch; 84] = [
     CpuArch::Intel3002,
     CpuArch::BitSlice2,
     CpuArch::Risc2,
@@ -303,6 +307,9 @@ const ALL_ARCHES: [CpuArch; 81] = [
     CpuArch::FrontechX86,
     CpuArch::HclHistorical,
     CpuArch::HclDesktop,
+    CpuArch::ShaktiEClass,
+    CpuArch::ShaktiCClass,
+    CpuArch::ShaktiIClass,
 ];
 
 impl CpuArch {
@@ -518,6 +525,14 @@ impl CpuArch {
             "hcl" | "hcl-infiniti" | "hcl-beanstalk" | "hcl-ezeebee" | "hcl-me" => {
                 Some(Self::HclDesktop)
             }
+            "shakti-e" | "shakti-eclass" | "pinaka" | "parashu" | "moushik" => {
+                Some(Self::ShaktiEClass)
+            }
+            "shakti" | "shakti-c" | "shakti-cclass" | "vajra" | "risecreek" | "shakti-iris" => {
+                Some(Self::ShaktiCClass)
+            }
+            "shakti-i" | "shakti-iclass" | "shakti-s" | "shakti-m" | "shakti-h"
+            | "shakti-t" => Some(Self::ShaktiIClass),
             _ => None,
         }
     }
@@ -605,6 +620,9 @@ impl CpuArch {
             Self::FrontechX86 => "frontech",
             Self::HclHistorical => "hcl-legacy",
             Self::HclDesktop => "hcl",
+            Self::ShaktiEClass => "shakti-e",
+            Self::ShaktiCClass => "shakti",
+            Self::ShaktiIClass => "shakti-i",
         }
     }
 
@@ -662,7 +680,8 @@ impl CpuArch {
             | Self::MarvellPxa
             | Self::IntelAtomMobile
             | Self::AmigaM68k
-            | Self::AtariStFalcon => BitWidth::Bit32,
+            | Self::AtariStFalcon
+            | Self::ShaktiEClass => BitWidth::Bit32,
             Self::X86_64
             | Self::S390x
             | Self::Aarch64
@@ -688,7 +707,9 @@ impl CpuArch {
             | Self::NvidiaTegra
             | Self::XiaomiXring
             | Self::FrontechX86
-            | Self::HclDesktop => BitWidth::Bit64,
+            | Self::HclDesktop
+            | Self::ShaktiCClass
+            | Self::ShaktiIClass => BitWidth::Bit64,
         }
     }
 
@@ -774,7 +795,10 @@ impl CpuArch {
             | Self::NvidiaTegra
             | Self::XiaomiXring
             | Self::TiOmap
-            | Self::MarvellPxa => IsaClass::Risc,
+            | Self::MarvellPxa
+            | Self::ShaktiEClass
+            | Self::ShaktiCClass
+            | Self::ShaktiIClass => IsaClass::Risc,
         }
     }
 
@@ -863,7 +887,8 @@ impl CpuArch {
             | Self::Avr
             | Self::Risc16
             | Self::RiscV32
-            | Self::Xtensa => CpuCategory::Embedded,
+            | Self::Xtensa
+            | Self::ShaktiEClass => CpuCategory::Embedded,
             Self::X86
             | Self::M68k
             | Self::S390
@@ -881,7 +906,9 @@ impl CpuArch {
             | Self::Mips64
             | Self::LoongArch64
             | Self::FrontechX86
-            | Self::HclDesktop => CpuCategory::DesktopServer,
+            | Self::HclDesktop
+            | Self::ShaktiCClass
+            | Self::ShaktiIClass => CpuCategory::DesktopServer,
         }
     }
 
@@ -968,6 +995,9 @@ impl CpuArch {
             Self::FrontechX86 => "Frontech Desktop/Motherboard Hardware (G41 / H61 / H81 / H110 / H310 / H510 / A320 x86 & x86_64)",
             Self::HclHistorical => "HCL 8C (8080/Z80), Busybee (8086/80286), Horizon & Magnum (M68k/MIPS UNIX)",
             Self::HclDesktop => "HCL Infiniti / Beanstalk / Ezeebee / ME Desktops & Laptops (x86 / x86_64)",
+            Self::ShaktiEClass => "IIT Madras SHAKTI E-Class (RV32IMAC: Pinaka / Parashu / Moushik)",
+            Self::ShaktiCClass => "IIT Madras SHAKTI C-Class (RV64GC: Vajra / RIMO / RISECREEK / IRIS)",
+            Self::ShaktiIClass => "IIT Madras SHAKTI I/M/S/H/T-Class (RV64GC Superscalar / Multi-Core / Security)",
         }
     }
 
@@ -1073,7 +1103,7 @@ mod tests {
 
     #[test]
     fn covers_historical_and_smartphone_cpus() {
-        assert_eq!(CpuArch::all_supported().len(), 81);
+        assert_eq!(CpuArch::all_supported().len(), 84);
         assert_eq!(CpuArch::parse("mediatek"), Some(CpuArch::MediaTekDimensity));
         assert_eq!(CpuArch::parse("dimensity-9400"), Some(CpuArch::MediaTekDimensity));
         assert_eq!(CpuArch::parse("snapdragon"), Some(CpuArch::QualcommSnapdragon));
@@ -1103,5 +1133,13 @@ mod tests {
         assert_eq!(CpuArch::parse("hcl-busybee"), Some(CpuArch::HclHistorical));
         assert_eq!(CpuArch::FrontechX86.category(), CpuCategory::DesktopServer);
         assert_eq!(CpuArch::HclDesktop.category(), CpuCategory::DesktopServer);
+
+        assert_eq!(CpuArch::parse("shakti-e"), Some(CpuArch::ShaktiEClass));
+        assert_eq!(CpuArch::parse("pinaka"), Some(CpuArch::ShaktiEClass));
+        assert_eq!(CpuArch::parse("shakti"), Some(CpuArch::ShaktiCClass));
+        assert_eq!(CpuArch::parse("vajra"), Some(CpuArch::ShaktiCClass));
+        assert_eq!(CpuArch::parse("shakti-i"), Some(CpuArch::ShaktiIClass));
+        assert_eq!(CpuArch::ShaktiEClass.category(), CpuCategory::Embedded);
+        assert_eq!(CpuArch::ShaktiCClass.category(), CpuCategory::DesktopServer);
     }
 }

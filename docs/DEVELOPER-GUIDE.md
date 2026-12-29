@@ -27,7 +27,7 @@
 | File | Scope | Responsibility |
 | :--- | :--- | :--- |
 | `src/lib.rs` | `#![no_std]` + `std` | Crate root; gates `std`-only modules behind `#[cfg(feature = "std")]` |
-| `src/arch.rs` | `#![no_std]` core + `std` `/proc/cpuinfo` | `81` `CpuArch` variants, `BitWidth` (`2`..`64`), `IsaClass` (`CISC`/`RISC`), `CpuCategory` (`Historical`, `Smartphone`, `Embedded`, `DesktopServer`), `CpuProfile::detect()` |
+| `src/arch.rs` | `#![no_std]` core + `std` `/proc/cpuinfo` | `84` `CpuArch` variants (incl. Historical, Smartphone, Amiga/Atari/Frontech/HCL, SHAKTI RISC-V), `BitWidth` (`2`..`64`), `IsaClass` (`CISC`/`RISC`), `CpuCategory`, `CpuProfile::detect()` |
 | `src/gpu.rs` | `#![no_std]` core + `std` `/sys/class/drm` | `32` `GpuModel` profiles, `GpuTier`, `GpuBackend`, `HOPPER_MAX_RUN_SECS = 4`, `HOPPER_STRICT_MAX_RUN_SECS = 2`, `effective_max_run_secs()`, `GpuDevice::detect_all()` |
 | `src/algorithm.rs` | `#![no_std]` | `37` `AlgorithmId` variants, family mapping, `effective_scratchpad(width)` |
 | `src/crypto/micro.rs` | `#![no_std]` | Zero-allocation `micro_pow_hash(input, width)` for `2`/`4`/`8`-bit targets |

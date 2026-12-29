@@ -1,6 +1,6 @@
 # User Guide — `xmrs`
 
-**`xmrs`** is a zero-dependency, pure-Rust (`edition = "2021"`, `std` + `#![no_std]` core) port of **XMRig (`v6.27.0`)** supporting **81 CPU architectures** (`2-bit` to `64-bit` CISC & RISC, historical mainframes, smartphone SoCs, Amiga, Atari, Frontech, HCL) and **32 GPU/chipset profiles** (all `14` Intel & AMD integrated GPU generations, Amiga/Atari chipsets, Frontech/HCL onboard GPUs, mobile GPUs, and NVIDIA H100/H200/B200).
+**`xmrs`** is a zero-dependency, pure-Rust (`edition = "2021"`, `std` + `#![no_std]` core) port of **XMRig (`v6.27.0`)** supporting **84 CPU architectures** (`2-bit` to `64-bit` CISC & RISC, historical mainframes, smartphone SoCs, Amiga, Atari, Frontech, HCL, IIT Madras SHAKTI RISC-V) and **32 GPU/chipset profiles** (all `14` Intel & AMD integrated GPU generations, Amiga/Atari chipsets, Frontech/HCL onboard GPUs, mobile GPUs, and NVIDIA H100/H200/B200).
 
 ---
 
@@ -127,7 +127,7 @@ For `2-bit`, `4-bit`, and `8-bit` targets, `micro_pow_hash(input, width)` runs i
 - **2-bit / 4-bit / 8-bit / 16-bit / 32-bit / 64-bit CISC & RISC**: `Intel 3002`, `BitSlice2`, `Risc2`, `Intel 4004`, `TMS1000`, `NEC uCOM-4`, `MARC4`, `HP Saturn`, `8080`, `Z80`, `6502`, `6800`, `8051`, `AVR`, `PIC`, `STM8`, `x86_16`, `MSP430`, `Z8000`, `PDP-11`, `x86`, `m68k`, `S390`, `ARM32`, `RISC-V 32/64`, `MIPS 32/64`, `PowerPC 32/64`, `SPARC 32/64`, `Xtensa`, `Wasm32`, `x86_64`, `S390x`, `AArch64`, `LoongArch64`.
 - **20+ Historical CPUs**: `ENIAC`, `IBM 704`, `IBM System/360 & 370`, `DEC PDP-8`, `DEC VAX`, `DEC Alpha`, `HP PA-RISC`, `Intel Itanium (IA-64)`, `Intel i960`, `SuperH`, `RCA CDP1802`, `Fairchild F8`, `WDC 65C816`, `TI TMS9900`, `NS32000`, `Acorn ARM2`, `Transputer`, `Cray-1 Vector`, `Elbrus E2K`, `Cell BBE`.
 - **15 Smartphone & Mobile SoCs**: `MediaTek Dimensity/Helio` (`mediatek`, `dimensity-9400`), `ARM Cortex-A32`, `ARM Cortex-A64` (`cortex-a53`..`cortex-x925`), `ARM Cortex-M`, `Qualcomm Snapdragon` (`snapdragon`, `sd8elite`, `oryon`), `Apple A-Series`, `Samsung Exynos`, `Google Tensor`, `HiSilicon Kirin`, `UNISOC Tiger`, `NVIDIA Tegra`, `Xiaomi Xring`, `TI OMAP`, `Marvell PXA/XScale`, `Intel Atom Mobile`.
-- **Amiga, Atari, Frontech & HCL**: `AmigaM68k` (`amiga`), `Atari8Bit` (`atari-8bit`, `atari-2600`), `AtariStFalcon` (`atari`, `atari-falcon`), `FrontechX86` (`frontech`), `HclHistorical` (`hcl-legacy`, `hcl-busybee`), `HclDesktop` (`hcl`, `hcl-infiniti`).
+- **Amiga, Atari, Frontech, HCL & SHAKTI**: `AmigaM68k` (`amiga`), `Atari8Bit` (`atari-8bit`, `atari-2600`), `AtariStFalcon` (`atari`, `atari-falcon`), `FrontechX86` (`frontech`), `HclHistorical` (`hcl-legacy`, `hcl-busybee`), `HclDesktop` (`hcl`, `hcl-infiniti`), `ShaktiEClass` (`shakti-e`, `pinaka`, `parashu`, `moushik`), `ShaktiCClass` (`shakti`, `vajra`, `risecreek`), `ShaktiIClass` (`shakti-i`).
 
 ### GPUs & Chipsets (`32` Profiles)
 - **All 7 Intel Integrated GPUs**: `intel-gma` (`128` MiB), `intel-hd-legacy` (`256` MiB), `intel-hd` (`512` MiB), `intel-iris` (`256` MiB), `intel-uhd` (`512` MiB), `intel-iris-xe` (`1024` MiB), `intel-arc-igpu` (`2048` MiB, `oneAPI`).
