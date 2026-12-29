@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xmrs — Unix Manual Pages (xmrs.1 &amp; xmrs.5)</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.75rem 0 1.25rem; }
+    nav a { background: var(--card); border: 1px solid var(--border); padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.9rem; }
+    pre { background: #010409; border: 1px solid var(--border); border-radius: 6px; padding: 0.85rem; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>xmrs — Unix Manual Pages</h1>
+    <nav aria-label="Navigation">
+      <a href="index.html">Home</a>
+      <a href="user-guide.html">User Guide</a>
+      <a href="developer-guide.html">Developer Guide</a>
+      <a href="xmrs.1">Raw xmrs(1)</a>
+      <a href="xmrs.5">Raw xmrs(5)</a>
+      <a href="cocomo.html">COCOMO (USD)</a>
+    </nav>
+
+    <section class="card">
+      <h2>Available Manual Sections</h2>
+      <ul>
+        <li><a href="xmrs.1"><strong>xmrs(1)</strong></a> — CLI flags, 81 CPUs, 32 GPUs, 4s/2s NVIDIA H100/H200 runtime cap, examples, and exit codes.</li>
+        <li><a href="xmrs.5"><strong>xmrs(5)</strong></a> — <code>config.json</code> schema and HTTP <code>/1/summary</code> &amp; <code>/2/summary</code> JSON API format.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Local Viewing &amp; User-Local Install (No sudo)</h2>
+      <pre>man -l man/xmrs.1
+man -l man/xmrs.5
+
+# User-local installation (no sudo required):
+mkdir -p ~/.local/share/man/man1 ~/.local/share/man/man5
+cp man/xmrs.1 ~/.local/share/man/man1/
+cp man/xmrs.5 ~/.local/share/man/man5/
+MANPATH="$HOME/.local/share/man:${MANPATH:-}" man 1 xmrs
+MANPATH="$HOME/.local/share/man:${MANPATH:-}" man 5 xmrs</pre>
+    </section>
+  </div>
+</body>
+</html>

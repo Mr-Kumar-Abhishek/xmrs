@@ -1,0 +1,103 @@
+.TH XMRS 1 "2026-12-30" "xmrs 0.1.0" "User Commands"
+.SH NAME
+xmrs \- pure-Rust port of XMRig supporting 81 CPUs and 32 GPU profiles
+.SH SYNOPSIS
+.B xmrs
+[\fIOPTIONS\fR]
+.SH DESCRIPTION
+.B xmrs
+is a zero-dependency, pure-Rust (\fIedition = "2021"\fR, \fIstd\fR + \fI#![no_std]\fR core) port of XMRig (v6.27.0) with Stratum JSON-RPC 2.0 failover, multi-threaded CPU workers, CryptoNight/RandomX/micro_pow_hash PoW engines, deterministic benchmarking, and an optional HTTP summary API.
+.SH OPTIONS
+.TP
+.BR \-o ", " \-\-url =\fIHOST:PORT\fR
+Stratum pool URL (overrides the first configured pool).
+.TP
+.BR \-u ", " \-\-user =\fIUSERNAME\fR
+Wallet address or pool username.
+.TP
+.BR \-p ", " \-\-pass =\fIPASSWORD\fR
+Pool password (default: \fBx\fR).
+.TP
+.BR \-a ", " \-\-algo =\fIALGO\fR
+PoW algorithm (\fBrx/0\fR, \fBrx/wow\fR, \fBrx/arq\fR, \fBcn/0\fR, \fBcn/1\fR, \fBcn/2\fR, \fBcn\-lite/0\fR, \fBcn\-pico\fR).
+.TP
+.BR \-t ", " \-\-threads =\fIN\fR
+Number of CPU worker threads (>= 1).
+.TP
+.BR \-c ", " \-\-config =\fIFILE\fR
+Load an XMRig-compatible JSON configuration file. See \fBxmrs\fR(5).
+.TP
+.BR \-\-bench [=N]
+Run deterministic hash benchmark for \fIN\fR hashes (default: 100) and exit.
+.TP
+.BR \-\-arch\-info
+Print host CPU profile and all 81 supported CPU architectures.
+.TP
+.BR \-\-gpu\-info
+Print detected \fI/sys/class/drm\fR GPUs and all 32 supported GPU/chipset profiles.
+.TP
+.BR \-\-gpu\-model =\fIMODEL\fR
+Select GPU profile (\fBh100\fR, \fBh200\fR, \fBintel\-arc\-igpu\fR, \fBamd\-rdna35\-igpu\fR, \fBamiga\-aga\fR, \fBatari\-gpu\fR, \fBfrontech\-gpu\fR, \fBhcl\-gpu\fR, etc.).
+.TP
+.BR \-\-hopper\-2s
+Tighten NVIDIA H100/H200 maximum run cap from 4 seconds to 2 seconds.
+.TP
+.BR \-\-max\-run\-secs =\fIN\fR
+Override maximum run duration in seconds (>= 1; H100/H200 clamped to <= 4s).
+.TP
+.BR \-\-opencl
+Enable OpenCL GPU backend.
+.TP
+.BR \-\-cuda
+Enable CUDA GPU backend.
+.TP
+.BR \-\-http\-enabled
+Enable loopback HTTP \fI/1/summary\fR and \fI/2/summary\fR API.
+.TP
+.BR \-\-http\-host =\fIHOST\fR
+HTTP API bind host (default: \fB127.0.0.1\fR).
+.TP
+.BR \-\-http\-port =\fIPORT\fR
+HTTP API bind port (0 assigns an ephemeral OS port).
+.TP
+.BR \-\-http\-access\-token =\fITOKEN\fR
+Require \fIAuthorization: Bearer <TOKEN>\fR on HTTP API requests.
+.TP
+.BR \-\-donate\-level =\fIN\fR
+Donate level percentage (default: 1).
+.TP
+.BR \-h ", " \-\-help
+Display help summary and exit.
+.TP
+.BR \-V ", " \-\-version
+Display version information and exit.
+.SH SUPPORTED HARDWARE
+.TP
+.B 81 CPU Architectures
+2-bit, 4-bit, 8-bit, 16-bit, 32-bit, and 64-bit CISC & RISC; 20+ historical CPUs (ENIAC, IBM 704, IBM System/360, DEC PDP-8, VAX, Alpha, HP PA-RISC, Itanium, Cray-1, Elbrus, Cell BBE); 15 smartphone SoCs (MediaTek Dimensity/Helio, ARM Cortex-A/X/M, Qualcomm Snapdragon, Apple A-Series, Samsung Exynos, Google Tensor, HiSilicon Kirin, UNISOC, NVIDIA Tegra, Xiaomi Xring, TI OMAP, Marvell PXA, Intel Atom Mobile); plus Amiga, Atari, Frontech, and HCL.
+.TP
+.B 32 GPU & Chipset Profiles
+All 7 Intel integrated GPUs (\fBintel\-gma\fR to \fBintel\-arc\-igpu\fR), all 7 AMD/ATI integrated GPUs (\fBati\-xpress\fR to \fBamd\-rdna35\-igpu\fR), Amiga OCS/ECS/AGA (\fBamiga\-aga\fR), Atari chipsets (\fBatari\-gpu\fR), Frontech (\fBfrontech\-gpu\fR), HCL (\fBhcl\-gpu\fR), ARM Mali, Qualcomm Adreno, Broadcom VideoCore, Apple Silicon GPU, discrete Intel Arc / GeForce / Radeon, AMD Instinct MI300X, and NVIDIA A100/H100/H200/B200.
+.SH HOPPER RUNTIME CAP
+NVIDIA H100 and H200 runs (selected via \fB\-\-gpu\-model\fR or detected via \fI/sys/class/drm\fR PCI IDs) are capped at \fB4 seconds\fR by default and tightened to \fB2 seconds\fR with \fB\-\-hopper\-2s\fR or \fB\-\-max\-run\-secs=2\fR.
+.SH EXAMPLES
+.nf
+xmrs \-\-arch\-info
+xmrs \-\-gpu\-info
+xmrs \-\-gpu\-model=h200 \-\-hopper\-2s \-\-bench=16 \-a cn\-pico \-t 2
+xmrs \-c config.json \-\-http\-enabled \-\-http\-port 8080
+.fi
+.SH EXIT STATUS
+.TP
+.B 0
+Clean exit (or Hopper runtime limit reached).
+.TP
+.B 1
+Invalid CLI option, configuration error, HTTP bind failure, or Stratum connection failure.
+.SH FILES
+.I config.json
+\- Default XMRig-compatible JSON configuration file.
+.SH SEE ALSO
+.BR xmrs (5)
+.PP
+Online docs: https://mr-kumar-abhishek.github.io/xmrs/

@@ -161,7 +161,14 @@ Key JSON fields returned:
 
 ---
 
-## 8. Troubleshooting
+## 8. Unix Manual Pages (`xmrs(1)` & `xmrs(5)`)
+View directly from the repository or install locally without `sudo`:
+```sh
+man -l man/xmrs.1
+man -l man/xmrs.5
+```
+
+## 9. Troubleshooting
 - **`--gpu-model` rejected**: Run `./target/release/xmrs --gpu-info` to list all `32` canonical names.
 - **401 Unauthorized on HTTP API**: Ensure `Authorization: Bearer <token>` matches `--http-access-token`.
 - **Stratum connection fails**: Check pool `url`, firewall rules, and failover pool entries in `config.json`.

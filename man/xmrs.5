@@ -1,0 +1,51 @@
+.TH XMRS 5 "2026-12-30" "xmrs 0.1.0" "File Formats"
+.SH NAME
+xmrs \- configuration file format and HTTP summary API schema for xmrs
+.SH DESCRIPTION
+.B xmrs
+accepts XMRig-compatible JSON configuration files via \fB\-c\fR / \fB\-\-config\fR and exposes a loopback HTTP/1.1 JSON summary API on \fI/1/summary\fR and \fI/2/summary\fR.
+.SH CONFIGURATION KEYS
+.TP
+.B api.worker\-id
+Optional string identifying this worker in HTTP summary responses.
+.TP
+.B http.enabled, http.host, http.port, http.access\-token, http.restricted
+Loopback HTTP server settings. When \fIaccess\-token\fR is set, requests must send \fIAuthorization: Bearer <token>\fR.
+.TP
+.B cpu.enabled, cpu.threads, cpu.huge\-pages, cpu.yield, cpu.priority
+CPU worker pool configuration.
+.TP
+.B opencl.enabled, cuda.enabled, cuda.model
+GPU backend toggles and optional CUDA GPU model string.
+.TP
+.B gpu\-model
+Top-level GPU profile selector (e.g., \fB"nvidia\-h200"\fR, \fB"intel\-arc\-igpu"\fR, \fB"amd\-rdna35\-igpu"\fR).
+.TP
+.B hopper\-2s
+Boolean; when \fBtrue\fR, tightens NVIDIA H100/H200 runs from 4s to 2s.
+.TP
+.B max\-run\-secs
+Integer (>= 1) overriding maximum run duration in seconds (H100/H200 clamped to <= 4s).
+.TP
+.B donate\-level, print\-time, retries, retry\-pause
+Pool failover and status reporting intervals.
+.TP
+.B pools
+Array of pool objects (\fIurl\fR, \fIuser\fR, \fIpass\fR, \fIrig\-id\fR, \fIalgo\fR, \fIcoin\fR, \fItls\fR, \fIkeepalive\fR, \fInicehash\fR, \fIenabled\fR).
+.SH HTTP SUMMARY API (/1/summary & /2/summary)
+Returns JSON containing \fIversion\fR, \fIkind\fR ("xmrs"), \fIarch\fR, \fIisa_class\fR, \fIbit_width\fR, \fIendianness\fR, \fIcpu_brand\fR, \fIgpu_devices_detected\fR, \fIgpu_profiles_supported\fR, \fIhopper_max_run_secs\fR (4), \fIhopper_strict_max_run_secs\fR (2), \fIworker_id\fR, \fIalgo\fR, \fIthreads\fR, \fIuptime\fR, \fIresults\fR (\fIshares_good\fR, \fIshares_total\fR, \fIhashes_total\fR), and \fIhashrate.total\fR.
+.SH EXAMPLE
+.nf
+{
+  "api": { "worker-id": "rig-01" },
+  "http": { "enabled": true, "host": "127.0.0.1", "port": 8080 },
+  "cpu": { "enabled": true, "threads": 4 },
+  "gpu-model": "nvidia-h200",
+  "hopper-2s": true,
+  "pools": [
+    { "url": "donate.v2.xmrig.com:3333", "user": "x", "pass": "x", "algo": "rx/0" }
+  ]
+}
+.fi
+.SH SEE ALSO
+.BR xmrs (1)

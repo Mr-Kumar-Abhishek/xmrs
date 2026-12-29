@@ -80,3 +80,4 @@ CI (`multi-arch-check`) cross-checks:
 - **Secret Hygiene**: Run `gitleaks detect --source . --no-git` before pushing (`0` leaks).
 - **COCOMO Reporting**: `COCOMO_REPORT.md` and `docs/cocomo.html` track SLOC and **USD-only** COCOMO II.2000 & COCOMO 81 estimates without AI-tools calibration.
 - **Text-Browser Verification**: Validate HTML pages with `lynx -dump`, `w3m -dump`, `links -dump`, and `elinks -dump`.
+- **Unix Man Pages**: Maintain `man/xmrs.1` and `man/xmrs.5` alongside `docs/xmrs.1`, `docs/xmrs.5`, and `docs/man.html`; verify with `man -l` / `nroff -man`.
