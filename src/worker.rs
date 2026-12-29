@@ -97,7 +97,13 @@ impl WorkerPool {
         for h in self.handles {
             let _ = h.join();
         }
-        self.stats()
+        let total = self.hashes.load(Ordering::Relaxed);
+        let elapsed = self.started_at.elapsed().as_secs_f64().max(1e-9);
+        HashrateStats {
+            total_hashes: total,
+            elapsed_secs: elapsed,
+            hashrate_hps: (total as f64) / elapsed,
+        }
     }
 }
 

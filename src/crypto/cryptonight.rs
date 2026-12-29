@@ -143,7 +143,7 @@ mod tests {
 
     #[test]
     fn cryptonight_is_deterministic_and_nonce_sensitive() {
-        let mut blob_a = vec![0x07u8; 76];
+        let blob_a = vec![0x07u8; 76];
         let mut blob_b = blob_a.clone();
         blob_b[39] = 1;
         let ha = cryptonight_hash(&blob_a, AlgorithmId::CnPico0);
