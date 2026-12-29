@@ -7,7 +7,7 @@
 | **Project** | `xmrs` (Pure-Rust port of XMRig `v6.27.0`) |
 | **Repository** | https://github.com/Mr-Kumar-Abhishek/xmrs |
 | **Web Portal** | https://mr-kumar-abhishek.github.io/xmrs/ |
-| **Release** | `v0.1.0` (`17` OS/embedded targets, `35` release assets) |
+| **Release** | `v0.2.0` (`17` OS/embedded targets, `35` release assets) |
 | **Language & Dependencies** | Rust (`edition = "2021"`, `std` + `#![no_std]` core, zero external crates) |
 | **Currency** | **USD only** (`$11,257.20` per Person-Month, `152` hrs/PM) |
 
@@ -46,7 +46,7 @@
 | **Retro & OEM Chipsets** | 4 | `amiga-aga` (OCS/ECS/AGA, `2` MiB), `atari-gpu` (TIA/GTIA/Shifter/VIDEL/Tom, `4` MiB), `frontech-gpu` (`256` MiB), `hcl-gpu` (`256` MiB) |
 | **Mobile, Discrete & Data Center** | 14 | `arm-mali`, `qualcomm-adreno`, `broadcom-videocore`, `apple-gpu`, `intel-arc`, `nvidia-entry`, `amd-radeon`, `nvidia-rtx`, `nvidia-a100`, `intel-max`, `amd-instinct`, `nvidia-h100` (**4s default / 2s strict**), `nvidia-h200` (**4s default / 2s strict**), `nvidia-b200` |
 
-### 4.3 Multi-OS CI/CD Release Targets (`v0.1.0` — `17` Targets)
+### 4.3 Multi-OS CI/CD Release Targets (`v0.2.0` — `17` Targets)
 
 - **Linux (`8`)**: `x86_64-unknown-linux-gnu`, `x86_64-unknown-linux-musl`, `i686-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `armv7-unknown-linux-gnueabihf`, `riscv64gc-unknown-linux-gnu`, `powerpc64le-unknown-linux-gnu`, `s390x-unknown-linux-gnu`.
 - **macOS (`2`)**: `aarch64-apple-darwin`, `x86_64-apple-darwin`.
