@@ -8,7 +8,7 @@ use std::thread;
 use std::time::Instant;
 
 use xmrs::algorithm::AlgorithmId;
-use xmrs::arch::{BitWidth, CpuArch, CpuProfile, IsaClass};
+use xmrs::arch::{BitWidth, CpuArch, CpuCategory, CpuProfile, IsaClass};
 use xmrs::api::{ApiMetrics, ApiServer};
 use xmrs::bench::{run_benchmark, run_benchmark_with_limit};
 use xmrs::config::{Config, PoolConfig};
@@ -283,4 +283,62 @@ fn tdd_all_intel_and_amd_integrated_gpus() {
     };
     assert_eq!(intel_arc.inferred_model(), Some(GpuModel::IntelArcIgpu));
     assert_eq!(amd_rdna35.inferred_model(), Some(GpuModel::AmdRdna35Igpu));
+}
+
+#[test]
+fn tdd_historical_and_smartphone_cpus() {
+    assert_eq!(CpuArch::all_supported().len(), 75);
+
+    let smartphone_aliases = [
+        ("mediatek", CpuArch::MediaTekDimensity),
+        ("dimensity-9400", CpuArch::MediaTekDimensity),
+        ("helio", CpuArch::MediaTekDimensity),
+        ("snapdragon", CpuArch::QualcommSnapdragon),
+        ("sd8elite", CpuArch::QualcommSnapdragon),
+        ("cortex-a64", CpuArch::ArmCortexA64),
+        ("cortex-x925", CpuArch::ArmCortexA64),
+        ("cortex-a32", CpuArch::ArmCortexA32),
+        ("cortex-m", CpuArch::ArmCortexM),
+        ("apple-a", CpuArch::AppleASeries),
+        ("exynos2400", CpuArch::SamsungExynos),
+        ("tensor-g4", CpuArch::GoogleTensor),
+        ("kirin9000", CpuArch::HiSiliconKirin),
+        ("unisoc", CpuArch::UnisocTiger),
+        ("tegra", CpuArch::NvidiaTegra),
+        ("xring", CpuArch::XiaomiXring),
+        ("omap", CpuArch::TiOmap),
+        ("pxa", CpuArch::MarvellPxa),
+        ("atom-mobile", CpuArch::IntelAtomMobile),
+    ];
+    for (alias, expected) in smartphone_aliases {
+        assert_eq!(CpuArch::parse(alias), Some(expected));
+        assert_eq!(expected.category(), CpuCategory::Smartphone);
+    }
+
+    let historical_aliases = [
+        ("eniac", CpuArch::EniacVacuum),
+        ("ibm704", CpuArch::Ibm704),
+        ("s360", CpuArch::IbmSystem360),
+        ("pdp8", CpuArch::DecPdp8),
+        ("vax", CpuArch::DecVax),
+        ("alpha", CpuArch::DecAlpha),
+        ("parisc", CpuArch::HpPaRisc),
+        ("ia64", CpuArch::IntelItanium),
+        ("i960", CpuArch::IntelI960),
+        ("sh", CpuArch::SuperH),
+        ("cdp1802", CpuArch::Rca1802),
+        ("f8", CpuArch::FairchildF8),
+        ("65816", CpuArch::Wdc65816),
+        ("tms9900", CpuArch::TiTms9900),
+        ("ns32k", CpuArch::Ns32000),
+        ("arm2", CpuArch::AcornArm2),
+        ("transputer", CpuArch::Transputer),
+        ("cray", CpuArch::CrayVector),
+        ("e2k", CpuArch::Elbrus),
+        ("cell", CpuArch::CellBbe),
+    ];
+    for (alias, expected) in historical_aliases {
+        assert_eq!(CpuArch::parse(alias), Some(expected));
+        assert_eq!(expected.category(), CpuCategory::Historical);
+    }
 }

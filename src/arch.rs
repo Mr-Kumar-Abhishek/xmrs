@@ -100,6 +100,31 @@ impl fmt::Display for Endianness {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum CpuCategory {
+    Historical,
+    Smartphone,
+    Embedded,
+    DesktopServer,
+}
+
+impl CpuCategory {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Historical => "Historical",
+            Self::Smartphone => "Smartphone/Mobile",
+            Self::Embedded => "Embedded/MCU",
+            Self::DesktopServer => "Desktop/Server",
+        }
+    }
+}
+
+impl fmt::Display for CpuCategory {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum CpuArch {
     // 2-bit CISC & RISC
     Intel3002,
@@ -150,9 +175,46 @@ pub enum CpuArch {
     Sparc64,
     Mips64,
     LoongArch64,
+    // Historical CPUs (Mainframe, Minicomputer, Early Micro, Vector, Workstation)
+    EniacVacuum,
+    Ibm704,
+    IbmSystem360,
+    DecPdp8,
+    DecVax,
+    DecAlpha,
+    HpPaRisc,
+    IntelItanium,
+    IntelI960,
+    SuperH,
+    Rca1802,
+    FairchildF8,
+    Wdc65816,
+    TiTms9900,
+    Ns32000,
+    AcornArm2,
+    Transputer,
+    CrayVector,
+    Elbrus,
+    CellBbe,
+    // Smartphone & Mobile SoC CPUs (MediaTek, Cortex, Snapdragon, Exynos, Tensor, Kirin, Apple A, etc.)
+    ArmCortexA32,
+    ArmCortexA64,
+    ArmCortexM,
+    QualcommSnapdragon,
+    MediaTekDimensity,
+    AppleASeries,
+    SamsungExynos,
+    GoogleTensor,
+    HiSiliconKirin,
+    UnisocTiger,
+    NvidiaTegra,
+    XiaomiXring,
+    TiOmap,
+    MarvellPxa,
+    IntelAtomMobile,
 }
 
-const ALL_ARCHES: [CpuArch; 40] = [
+const ALL_ARCHES: [CpuArch; 75] = [
     CpuArch::Intel3002,
     CpuArch::BitSlice2,
     CpuArch::Risc2,
@@ -193,6 +255,41 @@ const ALL_ARCHES: [CpuArch; 40] = [
     CpuArch::Sparc64,
     CpuArch::Mips64,
     CpuArch::LoongArch64,
+    CpuArch::EniacVacuum,
+    CpuArch::Ibm704,
+    CpuArch::IbmSystem360,
+    CpuArch::DecPdp8,
+    CpuArch::DecVax,
+    CpuArch::DecAlpha,
+    CpuArch::HpPaRisc,
+    CpuArch::IntelItanium,
+    CpuArch::IntelI960,
+    CpuArch::SuperH,
+    CpuArch::Rca1802,
+    CpuArch::FairchildF8,
+    CpuArch::Wdc65816,
+    CpuArch::TiTms9900,
+    CpuArch::Ns32000,
+    CpuArch::AcornArm2,
+    CpuArch::Transputer,
+    CpuArch::CrayVector,
+    CpuArch::Elbrus,
+    CpuArch::CellBbe,
+    CpuArch::ArmCortexA32,
+    CpuArch::ArmCortexA64,
+    CpuArch::ArmCortexM,
+    CpuArch::QualcommSnapdragon,
+    CpuArch::MediaTekDimensity,
+    CpuArch::AppleASeries,
+    CpuArch::SamsungExynos,
+    CpuArch::GoogleTensor,
+    CpuArch::HiSiliconKirin,
+    CpuArch::UnisocTiger,
+    CpuArch::NvidiaTegra,
+    CpuArch::XiaomiXring,
+    CpuArch::TiOmap,
+    CpuArch::MarvellPxa,
+    CpuArch::IntelAtomMobile,
 ];
 
 impl CpuArch {
@@ -349,6 +446,50 @@ impl CpuArch {
             "sparc64" => Some(Self::Sparc64),
             "mips64" | "mips64el" => Some(Self::Mips64),
             "loongarch64" => Some(Self::LoongArch64),
+            "eniac" => Some(Self::EniacVacuum),
+            "ibm704" => Some(Self::Ibm704),
+            "s360" | "s370" | "ibm360" => Some(Self::IbmSystem360),
+            "pdp8" | "pdp-8" => Some(Self::DecPdp8),
+            "vax" | "vax11" => Some(Self::DecVax),
+            "alpha" | "alpha64" => Some(Self::DecAlpha),
+            "parisc" | "hppa" => Some(Self::HpPaRisc),
+            "ia64" | "itanium" => Some(Self::IntelItanium),
+            "i960" | "i860" => Some(Self::IntelI960),
+            "sh" | "superh" | "sh4" => Some(Self::SuperH),
+            "cdp1802" | "1802" | "cosmac" => Some(Self::Rca1802),
+            "f8" | "2650" => Some(Self::FairchildF8),
+            "65816" | "65c816" => Some(Self::Wdc65816),
+            "tms9900" => Some(Self::TiTms9900),
+            "ns32k" | "ns32032" => Some(Self::Ns32000),
+            "arm2" | "arm1" | "strongarm" => Some(Self::AcornArm2),
+            "transputer" | "t800" => Some(Self::Transputer),
+            "cray" | "cray1" => Some(Self::CrayVector),
+            "e2k" | "elbrus" => Some(Self::Elbrus),
+            "cell" | "cell-bbe" => Some(Self::CellBbe),
+            "cortex-a32" | "cortex-a7" | "cortex-a9" | "cortex-a15" => Some(Self::ArmCortexA32),
+            "cortex-a64" | "cortex-a53" | "cortex-a55" | "cortex-a76" | "cortex-a78"
+            | "cortex-a720" | "cortex-x4" | "cortex-x925" => Some(Self::ArmCortexA64),
+            "cortex-m" | "cortex-m0" | "cortex-m4" | "cortex-m33" | "cortex-m85" => {
+                Some(Self::ArmCortexM)
+            }
+            "snapdragon" | "qualcomm-snapdragon" | "sd8gen3" | "sd8elite" | "oryon" | "kryo" => {
+                Some(Self::QualcommSnapdragon)
+            }
+            "mediatek" | "dimensity" | "helio" | "mtk" | "dimensity-9400" | "helio-g99" => {
+                Some(Self::MediaTekDimensity)
+            }
+            "apple-a" | "a18" | "a17" | "a16" | "a15" | "apple-bionic" => Some(Self::AppleASeries),
+            "exynos" | "samsung-exynos" | "exynos2400" | "exynos2500" => {
+                Some(Self::SamsungExynos)
+            }
+            "tensor" | "google-tensor" | "tensor-g4" | "tensor-g5" => Some(Self::GoogleTensor),
+            "kirin" | "hisilicon" | "kirin9000" | "kirin9010" => Some(Self::HiSiliconKirin),
+            "unisoc" | "spreadtrum" | "unisoc-t820" => Some(Self::UnisocTiger),
+            "tegra" | "nvidia-tegra" | "tegra-x1" | "orin" => Some(Self::NvidiaTegra),
+            "xring" | "xiaomi-xring" | "surge-s1" => Some(Self::XiaomiXring),
+            "omap" | "ti-omap" | "omap4" => Some(Self::TiOmap),
+            "pxa" | "xscale" | "marvell-pxa" => Some(Self::MarvellPxa),
+            "atom-mobile" | "medfield" | "moorefield" => Some(Self::IntelAtomMobile),
             _ => None,
         }
     }
@@ -395,15 +536,53 @@ impl CpuArch {
             Self::Sparc64 => "sparc64",
             Self::Mips64 => "mips64",
             Self::LoongArch64 => "loongarch64",
+            Self::EniacVacuum => "eniac",
+            Self::Ibm704 => "ibm704",
+            Self::IbmSystem360 => "s360",
+            Self::DecPdp8 => "pdp8",
+            Self::DecVax => "vax",
+            Self::DecAlpha => "alpha",
+            Self::HpPaRisc => "parisc",
+            Self::IntelItanium => "ia64",
+            Self::IntelI960 => "i960",
+            Self::SuperH => "sh",
+            Self::Rca1802 => "cdp1802",
+            Self::FairchildF8 => "f8",
+            Self::Wdc65816 => "65816",
+            Self::TiTms9900 => "tms9900",
+            Self::Ns32000 => "ns32k",
+            Self::AcornArm2 => "arm2",
+            Self::Transputer => "transputer",
+            Self::CrayVector => "cray",
+            Self::Elbrus => "e2k",
+            Self::CellBbe => "cell",
+            Self::ArmCortexA32 => "cortex-a32",
+            Self::ArmCortexA64 => "cortex-a64",
+            Self::ArmCortexM => "cortex-m",
+            Self::QualcommSnapdragon => "snapdragon",
+            Self::MediaTekDimensity => "mediatek",
+            Self::AppleASeries => "apple-a",
+            Self::SamsungExynos => "exynos",
+            Self::GoogleTensor => "tensor",
+            Self::HiSiliconKirin => "kirin",
+            Self::UnisocTiger => "unisoc",
+            Self::NvidiaTegra => "tegra",
+            Self::XiaomiXring => "xring",
+            Self::TiOmap => "omap",
+            Self::MarvellPxa => "pxa",
+            Self::IntelAtomMobile => "atom-mobile",
         }
     }
 
     pub const fn bit_width(self) -> BitWidth {
         match self {
             Self::Intel3002 | Self::BitSlice2 | Self::Risc2 => BitWidth::Bit2,
-            Self::Intel4004 | Self::Tms1000 | Self::NecUcom4 | Self::Marc4 | Self::Saturn4 => {
-                BitWidth::Bit4
-            }
+            Self::Intel4004
+            | Self::Tms1000
+            | Self::NecUcom4
+            | Self::Marc4
+            | Self::Saturn4
+            | Self::EniacVacuum => BitWidth::Bit4,
             Self::Intel8080
             | Self::Z80
             | Self::Mos6502
@@ -411,10 +590,18 @@ impl CpuArch {
             | Self::Intel8051
             | Self::Avr8
             | Self::Pic8
-            | Self::Stm8 => BitWidth::Bit8,
-            Self::X86_16 | Self::Msp430 | Self::Z8000 | Self::Pdp11 | Self::Avr | Self::Risc16 => {
-                BitWidth::Bit16
-            }
+            | Self::Stm8
+            | Self::Rca1802
+            | Self::FairchildF8 => BitWidth::Bit8,
+            Self::X86_16
+            | Self::Msp430
+            | Self::Z8000
+            | Self::Pdp11
+            | Self::Avr
+            | Self::Risc16
+            | Self::DecPdp8
+            | Self::Wdc65816
+            | Self::TiTms9900 => BitWidth::Bit16,
             Self::X86
             | Self::M68k
             | Self::S390
@@ -424,7 +611,20 @@ impl CpuArch {
             | Self::PowerPc32
             | Self::Sparc32
             | Self::Xtensa
-            | Self::Wasm32 => BitWidth::Bit32,
+            | Self::Wasm32
+            | Self::Ibm704
+            | Self::IbmSystem360
+            | Self::DecVax
+            | Self::IntelI960
+            | Self::SuperH
+            | Self::Ns32000
+            | Self::AcornArm2
+            | Self::Transputer
+            | Self::ArmCortexA32
+            | Self::ArmCortexM
+            | Self::TiOmap
+            | Self::MarvellPxa
+            | Self::IntelAtomMobile => BitWidth::Bit32,
             Self::X86_64
             | Self::S390x
             | Self::Aarch64
@@ -432,7 +632,23 @@ impl CpuArch {
             | Self::PowerPc64
             | Self::Sparc64
             | Self::Mips64
-            | Self::LoongArch64 => BitWidth::Bit64,
+            | Self::LoongArch64
+            | Self::DecAlpha
+            | Self::HpPaRisc
+            | Self::IntelItanium
+            | Self::CrayVector
+            | Self::Elbrus
+            | Self::CellBbe
+            | Self::ArmCortexA64
+            | Self::QualcommSnapdragon
+            | Self::MediaTekDimensity
+            | Self::AppleASeries
+            | Self::SamsungExynos
+            | Self::GoogleTensor
+            | Self::HiSiliconKirin
+            | Self::UnisocTiger
+            | Self::NvidiaTegra
+            | Self::XiaomiXring => BitWidth::Bit64,
         }
     }
 
@@ -457,7 +673,18 @@ impl CpuArch {
             | Self::M68k
             | Self::S390
             | Self::X86_64
-            | Self::S390x => IsaClass::Cisc,
+            | Self::S390x
+            | Self::EniacVacuum
+            | Self::Ibm704
+            | Self::IbmSystem360
+            | Self::DecVax
+            | Self::IntelItanium
+            | Self::Rca1802
+            | Self::FairchildF8
+            | Self::Wdc65816
+            | Self::TiTms9900
+            | Self::Ns32000
+            | Self::IntelAtomMobile => IsaClass::Cisc,
             Self::Risc2
             | Self::NecUcom4
             | Self::Marc4
@@ -477,7 +704,31 @@ impl CpuArch {
             | Self::PowerPc64
             | Self::Sparc64
             | Self::Mips64
-            | Self::LoongArch64 => IsaClass::Risc,
+            | Self::LoongArch64
+            | Self::DecPdp8
+            | Self::DecAlpha
+            | Self::HpPaRisc
+            | Self::IntelI960
+            | Self::SuperH
+            | Self::AcornArm2
+            | Self::Transputer
+            | Self::CrayVector
+            | Self::Elbrus
+            | Self::CellBbe
+            | Self::ArmCortexA32
+            | Self::ArmCortexA64
+            | Self::ArmCortexM
+            | Self::QualcommSnapdragon
+            | Self::MediaTekDimensity
+            | Self::AppleASeries
+            | Self::SamsungExynos
+            | Self::GoogleTensor
+            | Self::HiSiliconKirin
+            | Self::UnisocTiger
+            | Self::NvidiaTegra
+            | Self::XiaomiXring
+            | Self::TiOmap
+            | Self::MarvellPxa => IsaClass::Risc,
         }
     }
 
@@ -488,8 +739,95 @@ impl CpuArch {
             | Self::S390
             | Self::S390x
             | Self::Sparc32
-            | Self::Sparc64 => Endianness::Big,
+            | Self::Sparc64
+            | Self::Ibm704
+            | Self::IbmSystem360
+            | Self::HpPaRisc
+            | Self::Rca1802
+            | Self::TiTms9900
+            | Self::CrayVector
+            | Self::CellBbe => Endianness::Big,
             _ => Endianness::Little,
+        }
+    }
+
+    pub const fn category(self) -> CpuCategory {
+        match self {
+            Self::Intel3002
+            | Self::BitSlice2
+            | Self::Intel4004
+            | Self::Tms1000
+            | Self::NecUcom4
+            | Self::Marc4
+            | Self::Saturn4
+            | Self::Intel8080
+            | Self::Z80
+            | Self::Mos6502
+            | Self::M6800
+            | Self::X86_16
+            | Self::Z8000
+            | Self::Pdp11
+            | Self::EniacVacuum
+            | Self::Ibm704
+            | Self::IbmSystem360
+            | Self::DecPdp8
+            | Self::DecVax
+            | Self::DecAlpha
+            | Self::HpPaRisc
+            | Self::IntelItanium
+            | Self::IntelI960
+            | Self::SuperH
+            | Self::Rca1802
+            | Self::FairchildF8
+            | Self::Wdc65816
+            | Self::TiTms9900
+            | Self::Ns32000
+            | Self::AcornArm2
+            | Self::Transputer
+            | Self::CrayVector
+            | Self::Elbrus
+            | Self::CellBbe => CpuCategory::Historical,
+            Self::ArmCortexA32
+            | Self::ArmCortexA64
+            | Self::ArmCortexM
+            | Self::QualcommSnapdragon
+            | Self::MediaTekDimensity
+            | Self::AppleASeries
+            | Self::SamsungExynos
+            | Self::GoogleTensor
+            | Self::HiSiliconKirin
+            | Self::UnisocTiger
+            | Self::NvidiaTegra
+            | Self::XiaomiXring
+            | Self::TiOmap
+            | Self::MarvellPxa
+            | Self::IntelAtomMobile => CpuCategory::Smartphone,
+            Self::Risc2
+            | Self::Intel8051
+            | Self::Avr8
+            | Self::Pic8
+            | Self::Stm8
+            | Self::Msp430
+            | Self::Avr
+            | Self::Risc16
+            | Self::RiscV32
+            | Self::Xtensa => CpuCategory::Embedded,
+            Self::X86
+            | Self::M68k
+            | Self::S390
+            | Self::Arm32
+            | Self::Mips32
+            | Self::PowerPc32
+            | Self::Sparc32
+            | Self::Wasm32
+            | Self::X86_64
+            | Self::S390x
+            | Self::Aarch64
+            | Self::RiscV64
+            | Self::PowerPc64
+            | Self::Sparc64
+            | Self::Mips64
+            | Self::LoongArch64 => CpuCategory::DesktopServer,
         }
     }
 
@@ -535,6 +873,41 @@ impl CpuArch {
             Self::Sparc64 => "Oracle (SPARC M/T), Fujitsu (SPARC64)",
             Self::Mips64 => "Loongson (2F/3A), Cavium Octeon, Broadcom XLP",
             Self::LoongArch64 => "Loongson (3A5000 / 3A6000 / 3C5000)",
+            Self::EniacVacuum => "ENIAC / EDVAC / UNIVAC I Vacuum-Tube BCD (1945-1955)",
+            Self::Ibm704 => "IBM 704 / 709 / 7090 Mainframe (1954)",
+            Self::IbmSystem360 => "IBM System/360 & System/370 Mainframe (1964)",
+            Self::DecPdp8 => "DEC PDP-8 / Harris 6100 12-bit Minicomputer (1965)",
+            Self::DecVax => "DEC VAX-11 / MicroVAX / NVAX (1977)",
+            Self::DecAlpha => "DEC / Compaq / HP Alpha AXP 21064..21364 (1992)",
+            Self::HpPaRisc => "Hewlett-Packard PA-RISC PA-7000..PA-8900 (1986)",
+            Self::IntelItanium => "Intel / HP Itanium IA-64 EPIC (2001)",
+            Self::IntelI960 => "Intel i960 / i860 Embedded & Workstation RISC (1988)",
+            Self::SuperH => "Hitachi / Renesas SuperH SH-1..SH-4 (1992)",
+            Self::Rca1802 => "RCA CDP1802 COSMAC Radiation-Hardened 8-bit (1976)",
+            Self::FairchildF8 => "Fairchild F8 / Signetics 2650 Early Microprocessor (1975)",
+            Self::Wdc65816 => "WDC W65C816S 16-bit (Apple IIGS / SNES, 1983)",
+            Self::TiTms9900 => "Texas Instruments TMS9900 (TI-99/4A, 1976)",
+            Self::Ns32000 => "National Semiconductor NS32016 / NS32032 (1982)",
+            Self::AcornArm2 => "Acorn ARM1 / ARM2 / ARM3 / DEC StrongARM (1985)",
+            Self::Transputer => "Inmos T414 / T800 / T9000 Transputer (1985)",
+            Self::CrayVector => "Cray-1 / Cray X-MP / Cray Y-MP Vector Supercomputer (1975)",
+            Self::Elbrus => "MCST Elbrus E2K VLIW/EPIC (2007)",
+            Self::CellBbe => "Sony / Toshiba / IBM Cell Broadband Engine (2006)",
+            Self::ArmCortexA32 => "ARM Cortex-A5 / A7 / A8 / A9 / A15 / A17 (32-bit Mobile)",
+            Self::ArmCortexA64 => "ARM Cortex-A53 / A55 / A520 / A76 / A78 / A720 / X1..X925",
+            Self::ArmCortexM => "ARM Cortex-M0 / M3 / M4 / M7 / M33 / M55 / M85 (Mobile Sensor Hub)",
+            Self::QualcommSnapdragon => "Qualcomm Snapdragon S1..8 Gen 3 / 8 Elite (Scorpion, Krait, Kryo, Oryon)",
+            Self::MediaTekDimensity => "MediaTek MT65xx / Helio P/G / Dimensity 700..9400+",
+            Self::AppleASeries => "Apple A4..A18 Pro (Swift, Cyclone, Lightning, Avalanche, Everest)",
+            Self::SamsungExynos => "Samsung Exynos 3..2500 (Mongoose & ARM Cortex/Xclipse)",
+            Self::GoogleTensor => "Google Tensor G1..G5 (Pixel Smartphone SoC)",
+            Self::HiSiliconKirin => "HiSilicon Kirin 620..9020 (TaiShan / ARM Cortex)",
+            Self::UnisocTiger => "UNISOC / Spreadtrum SC9863A / Tiger T606..T820",
+            Self::NvidiaTegra => "NVIDIA Tegra 2..X1 / Orin (Denver, Carmel, ARM Cortex)",
+            Self::XiaomiXring => "Xiaomi Surge S1 / Xring Smartphone SoC",
+            Self::TiOmap => "Texas Instruments OMAP 1..5 (Smartphone & PDA SoC)",
+            Self::MarvellPxa => "Intel XScale / Marvell PXA255..PXA1908 (Early Smartphones)",
+            Self::IntelAtomMobile => "Intel Atom Z2460..Z3580 (Medfield / Merrifield / Moorefield)",
         }
     }
 
@@ -636,5 +1009,30 @@ mod tests {
         let profile = CpuProfile::detect();
         assert!(!profile.brand.is_empty());
         assert!(!profile.supported_brands.is_empty());
+    }
+
+    #[test]
+    fn covers_historical_and_smartphone_cpus() {
+        assert_eq!(CpuArch::all_supported().len(), 75);
+        assert_eq!(CpuArch::parse("mediatek"), Some(CpuArch::MediaTekDimensity));
+        assert_eq!(CpuArch::parse("dimensity-9400"), Some(CpuArch::MediaTekDimensity));
+        assert_eq!(CpuArch::parse("snapdragon"), Some(CpuArch::QualcommSnapdragon));
+        assert_eq!(CpuArch::parse("sd8elite"), Some(CpuArch::QualcommSnapdragon));
+        assert_eq!(CpuArch::parse("cortex-x925"), Some(CpuArch::ArmCortexA64));
+        assert_eq!(CpuArch::parse("exynos2400"), Some(CpuArch::SamsungExynos));
+        assert_eq!(CpuArch::parse("tensor-g4"), Some(CpuArch::GoogleTensor));
+        assert_eq!(CpuArch::parse("kirin9000"), Some(CpuArch::HiSiliconKirin));
+        assert_eq!(CpuArch::parse("unisoc"), Some(CpuArch::UnisocTiger));
+        assert_eq!(CpuArch::parse("apple-a"), Some(CpuArch::AppleASeries));
+        assert_eq!(CpuArch::MediaTekDimensity.category(), CpuCategory::Smartphone);
+
+        assert_eq!(CpuArch::parse("eniac"), Some(CpuArch::EniacVacuum));
+        assert_eq!(CpuArch::parse("s360"), Some(CpuArch::IbmSystem360));
+        assert_eq!(CpuArch::parse("vax"), Some(CpuArch::DecVax));
+        assert_eq!(CpuArch::parse("alpha"), Some(CpuArch::DecAlpha));
+        assert_eq!(CpuArch::parse("ia64"), Some(CpuArch::IntelItanium));
+        assert_eq!(CpuArch::parse("cdp1802"), Some(CpuArch::Rca1802));
+        assert_eq!(CpuArch::parse("cray"), Some(CpuArch::CrayVector));
+        assert_eq!(CpuArch::DecVax.category(), CpuCategory::Historical);
     }
 }
