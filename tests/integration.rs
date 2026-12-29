@@ -1,0 +1,146 @@
+//! End-to-end TDD integration tests for xmrs (run in CI/CD).
+
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpListener;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
+use std::thread;
+use std::time::Instant;
+
+use xmrs::algorithm::AlgorithmId;
+use xmrs::api::{ApiMetrics, ApiServer};
+use xmrs::bench::run_benchmark;
+use xmrs::config::{Config, PoolConfig};
+use xmrs::crypto::aes::aes128_encrypt_block;
+use xmrs::crypto::blake2b::blake2b_256;
+use xmrs::crypto::keccak::keccak256;
+use xmrs::job::encode_hex;
+use xmrs::stratum::StratumClient;
+use xmrs::worker::WorkerPool;
+
+#[test]
+fn tdd_crypto_vectors_end_to_end() {
+    assert_eq!(
+        encode_hex(&keccak256(b"")),
+        "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
+    );
+    assert_eq!(
+        encode_hex(&blake2b_256(b"abc")),
+        "bddd813c634239723171ef3fee98579b94964e3bb1cb3e427262c8c068d52319"
+    );
+    let key = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+    let pt = [
+        0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee,
+        0xff,
+    ];
+    assert_eq!(
+        encode_hex(&aes128_encrypt_block(&pt, &key)),
+        "69c4e0d86a7b0430d8cdb78070b4c55a"
+    );
+}
+
+#[test]
+fn tdd_mock_stratum_login_mine_and_submit() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+
+    let server = thread::spawn(move || {
+        let (mut sock, _) = listener.accept().unwrap();
+        let mut reader = BufReader::new(sock.try_clone().unwrap());
+
+        let mut login_req = String::new();
+        reader.read_line(&mut login_req).unwrap();
+        assert!(login_req.contains("\"method\":\"login\""));
+
+        let blob = "07".repeat(76);
+        let login_resp = format!(
+            r#"{{"id":1,"jsonrpc":"2.0","error":null,"result":{{"id":"c1","job":{{"job_id":"j99","blob":"{}","target":"ffffff7f","algo":"cn-pico"}}}}}}"#,
+            blob
+        );
+        writeln!(sock, "{}", login_resp).unwrap();
+        sock.flush().unwrap();
+
+        let mut submit_req = String::new();
+        reader.read_line(&mut submit_req).unwrap();
+        assert!(submit_req.contains("\"method\":\"submit\""));
+        assert!(submit_req.contains("\"job_id\":\"j99\""));
+
+        writeln!(
+            sock,
+            r#"{{"id":2,"jsonrpc":"2.0","error":null,"result":{{"status":"OK"}}}}"#
+        )
+        .unwrap();
+        sock.flush().unwrap();
+    });
+
+    let pool_cfg = PoolConfig {
+        url: addr.to_string(),
+        user: "test_wallet".to_string(),
+        pass: "x".to_string(),
+        algo: Some(AlgorithmId::CnPico0),
+        ..PoolConfig::default()
+    };
+    let mut client = StratumClient::connect_failover(&[pool_cfg], AlgorithmId::CnPico0).unwrap();
+    assert_eq!(client.client_id, "c1");
+    let mut job = xmrs::job::Job::new("j99", AlgorithmId::CnPico0);
+    job.client_id = client.client_id.clone();
+    job.set_blob_hex(&"07".repeat(76)).unwrap();
+    job.set_target_hex("ffffff7f").unwrap();
+
+    let (tx, rx) = std::sync::mpsc::channel();
+    let pool = WorkerPool::start(2, job, tx, Some(64));
+    let share = rx.recv().unwrap();
+    let _ = pool.stop();
+
+    let status = client.submit(&share).unwrap();
+    assert_eq!(status, "OK");
+    server.join().unwrap();
+}
+
+#[test]
+fn tdd_http_summary_api_with_bearer_auth() {
+    let metrics = ApiMetrics {
+        worker_id: "ci-worker".to_string(),
+        algo: AlgorithmId::Rx0,
+        threads: 2,
+        accepted: Arc::new(AtomicU64::new(3)),
+        rejected: Arc::new(AtomicU64::new(1)),
+        total_hashes: Arc::new(AtomicU64::new(200)),
+        started_at: Instant::now(),
+    };
+    let srv = ApiServer::start("127.0.0.1", 0, Some("secret123".to_string()), metrics).unwrap();
+    let addr = srv.addr;
+
+    // 1. Missing token -> 401
+    let mut s1 = std::net::TcpStream::connect(addr).unwrap();
+    s1.write_all(b"GET /2/summary HTTP/1.1\r\nHost: localhost\r\n\r\n")
+        .unwrap();
+    let mut r1 = String::new();
+    s1.read_to_string(&mut r1).unwrap();
+    assert!(r1.starts_with("HTTP/1.1 401"));
+
+    // 2. Valid Bearer token -> 200 JSON
+    let mut s2 = std::net::TcpStream::connect(addr).unwrap();
+    s2.write_all(
+        b"GET /2/summary HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer secret123\r\n\r\n",
+    )
+    .unwrap();
+    let mut r2 = String::new();
+    s2.read_to_string(&mut r2).unwrap();
+    assert!(r2.starts_with("HTTP/1.1 200"));
+    assert!(r2.contains("\"worker_id\":\"ci-worker\""));
+    assert!(r2.contains("\"shares_good\":3"));
+
+    srv.stop();
+}
+
+#[test]
+fn tdd_benchmark_and_config_json() {
+    let json = include_str!("../config.json");
+    let cfg = Config::from_json_str(json).unwrap();
+    assert_eq!(cfg.pools[0].url, "donate.v2.xmrig.com:3333");
+
+    let res = run_benchmark(AlgorithmId::CnPico0, 2, 16);
+    assert_eq!(res.hashes, 16);
+    assert!(res.hashrate_hps > 0.0);
+}

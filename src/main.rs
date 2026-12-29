@@ -1,0 +1,152 @@
+//! xmrs CLI entry point (XMRig-compatible flags, benchmark, HTTP API & Stratum loop).
+
+use std::env;
+use std::process;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{mpsc, Arc};
+use std::time::{Duration, Instant};
+
+use xmrs::api::{ApiMetrics, ApiServer};
+use xmrs::bench::run_benchmark;
+use xmrs::config::Config;
+use xmrs::stratum::{ServerMessage, StratumClient};
+use xmrs::worker::WorkerPool;
+
+fn print_version() {
+    println!(
+        "xmrs {} (pure-Rust port of XMRig 6.27.0)",
+        env!("CARGO_PKG_VERSION")
+    );
+}
+
+fn print_help() {
+    println!(
+        "Usage: xmrs [OPTIONS]\n\n\
+         Options:\n\
+           -o, --url=URL                Pool URL (host:port)\n\
+           -u, --user=USERNAME          Wallet / pool username\n\
+           -p, --pass=PASSWORD          Pool password\n\
+           -a, --algo=ALGO              PoW algorithm (rx/0, cn/0, cn/1, cn/2, cn-lite/0, cn-pico)\n\
+           -t, --threads=N              Number of CPU worker threads\n\
+           -c, --config=FILE            Load XMRig-compatible JSON configuration\n\
+               --bench[=N]              Run deterministic hash benchmark for N hashes\n\
+               --http-enabled           Enable HTTP summary API\n\
+               --http-host=HOST         HTTP API bind host (default 127.0.0.1)\n\
+               --http-port=PORT         HTTP API bind port\n\
+               --http-access-token=TOK  Bearer token for HTTP API\n\
+               --donate-level=N         Donate level percentage (default 1)\n\
+           -h, --help                   Display this help and exit\n\
+           -V, --version                Display version information and exit"
+    );
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    let cfg = match Config::from_args(&args) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("xmrs error: {}", e);
+            process::exit(1);
+        }
+    };
+
+    if cfg.show_version {
+        print_version();
+        return;
+    }
+    if cfg.show_help {
+        print_help();
+        return;
+    }
+
+    if let Some(n) = cfg.bench_hashes {
+        let res = run_benchmark(cfg.algo, cfg.cpu.threads, n);
+        println!(
+            "xmrs bench: algo={} threads={} hashes={} elapsed={:.4}s speed={:.2} H/s",
+            res.algo, res.threads, res.hashes, res.elapsed_secs, res.hashrate_hps
+        );
+        return;
+    }
+
+    let accepted = Arc::new(AtomicU64::new(0));
+    let rejected = Arc::new(AtomicU64::new(0));
+    let total_hashes = Arc::new(AtomicU64::new(0));
+
+    let _api = if cfg.http.enabled {
+        let metrics = ApiMetrics {
+            worker_id: cfg.worker_id.clone().unwrap_or_else(|| "xmrs".to_string()),
+            algo: cfg.algo,
+            threads: cfg.cpu.threads,
+            accepted: Arc::clone(&accepted),
+            rejected: Arc::clone(&rejected),
+            total_hashes: Arc::clone(&total_hashes),
+            started_at: Instant::now(),
+        };
+        match ApiServer::start(
+            &cfg.http.host,
+            cfg.http.port,
+            cfg.http.access_token.clone(),
+            metrics,
+        ) {
+            Ok(srv) => {
+                println!("http: listening on http://{}", srv.addr);
+                Some(srv)
+            }
+            Err(e) => {
+                eprintln!("http error: {}", e);
+                process::exit(1);
+            }
+        }
+    } else {
+        None
+    };
+
+    let mut client = match StratumClient::connect_failover(&cfg.pools, cfg.algo) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("stratum error: {}", e);
+            process::exit(1);
+        }
+    };
+
+    let mut active_pool: Option<WorkerPool> = None;
+    let (share_tx, share_rx) = mpsc::channel();
+
+    loop {
+        while let Ok(share) = share_rx.try_recv() {
+            match client.submit(&share) {
+                Ok(status) => {
+                    accepted.fetch_add(1, Ordering::Relaxed);
+                    println!("share accepted ({}) diff={}", status, share.diff);
+                }
+                Err(e) => {
+                    rejected.fetch_add(1, Ordering::Relaxed);
+                    eprintln!("share rejected: {}", e);
+                }
+            }
+        }
+
+        if let Some(ref pool) = active_pool {
+            total_hashes.store(pool.stats().total_hashes, Ordering::Relaxed);
+        }
+
+        match client.read_message() {
+            Ok(ServerMessage::JobNotification(job)) => {
+                if let Some(old) = active_pool.take() {
+                    let _ = old.stop();
+                }
+                println!("new job {} algo={} diff={}", job.id, job.algo, job.diff);
+                active_pool = Some(WorkerPool::start(
+                    cfg.cpu.threads,
+                    job,
+                    share_tx.clone(),
+                    None,
+                ));
+            }
+            Ok(_) => {}
+            Err(_) => {
+                std::thread::sleep(Duration::from_millis(100));
+            }
+        }
+    }
+}

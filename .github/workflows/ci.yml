@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install latest stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Print toolchain versions
+        run: |
+          rustc --version
+          cargo --version
+
+      - name: Run unit and integration tests (CI/CD only)
+        run: cargo test --verbose
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Smoke-test CLI and benchmark
+        run: |
+          ./target/release/xmrs --version
+          ./target/release/xmrs --help
+          ./target/release/xmrs --bench=16 -a cn-pico -t 2
