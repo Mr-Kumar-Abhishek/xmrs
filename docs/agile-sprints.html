@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xmrs — Agile Sprint Plan</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.75rem 0 1.25rem; }
+    nav a { background: var(--card); border: 1px solid var(--border); padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Agile Sprint Plan — xmrs</h1>
+    <nav aria-label="Navigation">
+      <a href="index.html">Home</a>
+      <a href="user-guide.html">User Guide</a>
+      <a href="developer-guide.html">Developer Guide</a>
+      <a href="sdlc.html">SDLC</a>
+      <a href="srs.html">SRS</a>
+      <a href="sdd.html">SDD</a>
+      <a href="tdd.html">TDD</a>
+      <a href="man.html">Man Pages</a>
+      <a href="cocomo.html">COCOMO (USD)</a>
+      <a href="https://github.com/Mr-Kumar-Abhishek/xmrs/releases/tag/v0.1.0">Releases (v0.1.0)</a>
+      <a href="AGILE-SPRINTS.md">Markdown Source</a>
+    </nav>
+
+    <section class="card">
+      <h2>Sprint 0: Governance &amp; Architecture</h2>
+      <ul>
+        <li><strong>Stories:</strong> Initialize <code>xmrs</code> repo, GPL-3.0 <code>LICENSE</code>, author <code>SDLC.md</code>, <code>SRS.md</code>, <code>SDD.md</code>, <code>TDD.md</code>, and <code>AGILE-SPRINTS.md</code>.</li>
+        <li><strong>Acceptance:</strong> All 5 engineering docs reviewed and committed before Rust implementation.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Sprint 1: Core Domain &amp; Configuration (<code>algorithm</code>, <code>json</code>, <code>config</code>, <code>job</code>)</h2>
+      <ul>
+        <li><strong>Stories:</strong> Port XMRig <code>Algorithm::Id</code> registry, implement recursive-descent JSON codec, parse XMRig <code>config.json</code> + CLI flags, implement <code>Job</code>/<code>JobResult</code> target &amp; difficulty math.</li>
+        <li><strong>Acceptance:</strong> <code>T-01</code> through <code>T-04</code> pass.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Sprint 2: Pure-Rust Cryptography &amp; PoW Engines</h2>
+      <ul>
+        <li><strong>Stories:</strong> Implement Keccak-256, RFC 7693 Blake2b, FIPS 197 AES-128, CryptoNight variants, RandomX VM interpreter, and 2/4/8-bit <code>micro_pow_hash</code>.</li>
+        <li><strong>Acceptance:</strong> <code>T-05</code> through <code>T-09</code> pass against published vectors.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Sprint 3: Networking &amp; Worker Concurrency</h2>
+      <ul>
+        <li><strong>Stories:</strong> Implement Stratum JSON-RPC 2.0 TCP client with failover, multi-threaded CPU <code>WorkerPool</code> with atomic hashrate counters.</li>
+        <li><strong>Acceptance:</strong> <code>T-10</code> and <code>T-11</code> pass against loopback TCP mock pool.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Sprint 4: Benchmark, HTTP API, Multi-Arch/GPU, Docs &amp; Release</h2>
+      <ul>
+        <li><strong>Stories:</strong> Implement <code>--bench</code>, HTTP <code>/1/summary</code> &amp; <code>/2/summary</code> API, 81 CPU architectures, 32 GPU profiles (with 4s/2s Hopper cap), User/Developer guides, Man pages, GitHub Pages, <code>COCOMO_REPORT.md</code>, CI/CD, and multi-OS release <code>v0.1.0</code>.</li>
+        <li><strong>Acceptance:</strong> <code>cargo test</code> 100% pass in CI, <code>gitleaks</code> 0 leaks, GitHub Actions CI, Pages, and Release <code>v0.1.0</code> green.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

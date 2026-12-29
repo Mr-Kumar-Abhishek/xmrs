@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xmrs — Software Development Life Cycle (SDLC)</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.75rem 0 1.25rem; }
+    nav a { background: var(--card); border: 1px solid var(--border); padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.65rem; text-align: left; }
+    th { background: #1f242c; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Software Development Life Cycle (SDLC) — xmrs</h1>
+    <nav aria-label="Navigation">
+      <a href="index.html">Home</a>
+      <a href="user-guide.html">User Guide</a>
+      <a href="developer-guide.html">Developer Guide</a>
+      <a href="srs.html">SRS</a>
+      <a href="sdd.html">SDD</a>
+      <a href="tdd.html">TDD</a>
+      <a href="agile-sprints.html">Agile Sprints</a>
+      <a href="man.html">Man Pages</a>
+      <a href="cocomo.html">COCOMO (USD)</a>
+      <a href="https://github.com/Mr-Kumar-Abhishek/xmrs/releases/tag/v0.1.0">Releases (v0.1.0)</a>
+      <a href="SDLC.md">Markdown Source</a>
+    </nav>
+
+    <section class="card">
+      <h2>1. Methodology</h2>
+      <p><code>xmrs</code> follows an <strong>Iterative TDD + Agile SDLC</strong> to port core <strong>XMRig (v6.27.0)</strong> subsystems into safe, zero-dependency Rust (<code>edition = "2021"</code>, <code>std</code> + <code>#![no_std]</code> core).</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Lifecycle Phases &amp; Quality Gates</h2>
+      <table>
+        <thead><tr><th>Phase</th><th>Deliverables</th><th>Exit Gate</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Requirements (SRS)</strong></td><td><code>docs/SRS.md</code> (<code>FR-1</code>..<code>FR-10</code>, <code>NFR-1</code>..<code>NFR-6</code>)</td><td>All XMRig interfaces &amp; vectors specified</td></tr>
+          <tr><td><strong>2. Design (SDD)</strong></td><td><code>docs/SDD.md</code> (architecture, module boundaries, wire protocol)</td><td>Zero-dependency module graph finalized</td></tr>
+          <tr><td><strong>3. Test Design (TDD)</strong></td><td><code>docs/TDD.md</code> (Red-Green-Refactor test matrix)</td><td>Standard crypto vectors &amp; mock I/O tests defined</td></tr>
+          <tr><td><strong>4. Sprint Implementation</strong></td><td><code>src/*.rs</code>, <code>src/crypto/*.rs</code>, <code>tests/integration.rs</code></td><td><code>cargo test</code> passes 100% in CI, zero compiler warnings</td></tr>
+          <tr><td><strong>5. Verification &amp; Security</strong></td><td><code>cargo build --release</code>, CLI <code>--bench</code>, <code>gitleaks detect</code></td><td><code>0</code> leaks, release binary passes smoke tests</td></tr>
+          <tr><td><strong>6. Documentation &amp; Release</strong></td><td><code>README.md</code>, User/Dev Guides, Man Pages, <code>COCOMO_REPORT.md</code>, CI</td><td>GitHub Actions CI &amp; multi-OS Release green</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. Requirements Traceability Matrix (RTM)</h2>
+      <table>
+        <thead><tr><th>Requirement</th><th>Module</th><th>Verification</th></tr></thead>
+        <tbody>
+          <tr><td><code>FR-1</code> Algorithm Registry</td><td><code>src/algorithm.rs</code></td><td>Unit tests for 37 IDs &amp; aliases</td></tr>
+          <tr><td><code>FR-2</code> JSON &amp; <code>config.json</code></td><td><code>src/json.rs</code>, <code>src/config.rs</code></td><td>Parse <code>config.json</code> + CLI flags</td></tr>
+          <tr><td><code>FR-3</code> Job / Target / Diff</td><td><code>src/job.rs</code></td><td>Hex blob, nonce offset, target expansion tests</td></tr>
+          <tr><td><code>FR-4</code> Crypto Primitives</td><td><code>src/crypto/{keccak,blake2b,aes}.rs</code></td><td>Keccak-256, RFC 7693, FIPS 197 vectors</td></tr>
+          <tr><td><code>FR-5</code> PoW Engines</td><td><code>src/crypto/{cryptonight,randomx,micro}.rs</code></td><td>Determinism, variant, 2/4/8-bit &amp; seed tests</td></tr>
+          <tr><td><code>FR-6</code> Stratum Client</td><td><code>src/stratum.rs</code></td><td>Mock loopback TCP login/job/submit test</td></tr>
+          <tr><td><code>FR-7</code> Multi-Thread Workers</td><td><code>src/worker.rs</code></td><td>Disjoint nonce search, Hopper 4s/2s cap &amp; share channel</td></tr>
+          <tr><td><code>FR-8</code> Benchmark Mode</td><td><code>src/bench.rs</code></td><td><code>--bench</code> CLI &amp; time-limit tests</td></tr>
+          <tr><td><code>FR-9</code> HTTP Summary API</td><td><code>src/api.rs</code></td><td>Live loopback <code>/2/summary</code> &amp; Bearer auth test</td></tr>
+          <tr><td><code>FR-10</code> Pool Failover</td><td><code>src/stratum.rs</code>, <code>src/config.rs</code></td><td>Pool rotation &amp; backoff unit tests</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>

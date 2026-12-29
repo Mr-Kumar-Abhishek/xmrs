@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xmrs — Software Requirements Specification (SRS)</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.75rem 0 1.25rem; }
+    nav a { background: var(--card); border: 1px solid var(--border); padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Software Requirements Specification (SRS) — xmrs</h1>
+    <nav aria-label="Navigation">
+      <a href="index.html">Home</a>
+      <a href="user-guide.html">User Guide</a>
+      <a href="developer-guide.html">Developer Guide</a>
+      <a href="sdlc.html">SDLC</a>
+      <a href="sdd.html">SDD</a>
+      <a href="tdd.html">TDD</a>
+      <a href="agile-sprints.html">Agile Sprints</a>
+      <a href="man.html">Man Pages</a>
+      <a href="cocomo.html">COCOMO (USD)</a>
+      <a href="https://github.com/Mr-Kumar-Abhishek/xmrs/releases/tag/v0.1.0">Releases (v0.1.0)</a>
+      <a href="SRS.md">Markdown Source</a>
+    </nav>
+
+    <section class="card">
+      <h2>1. Purpose</h2>
+      <p><code>xmrs</code> is a pure-Rust port of <strong>XMRig (v6.27.0)</strong> providing a memory-safe algorithm registry, XMRig-compatible configuration, Stratum JSON-RPC 2.0 client, pure-Rust cryptographic primitives and PoW engines (CryptoNight, RandomX, and 2/4/8-bit micro PoW), multi-threaded CPU worker pool, benchmark runner, and HTTP summary API.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Functional Requirements</h2>
+      <ul>
+        <li><strong>FR-1 Algorithm Registry:</strong> Support XMRig <code>Algorithm::Id</code> hex identifiers (<code>CN_0</code> <code>0x63150000</code>, <code>CN_1</code>, <code>CN_2</code>, <code>CN_R</code>, <code>CN_LITE_0</code>, <code>CN_LITE_1</code>, <code>CN_HEAVY_0</code>, <code>CN_PICO_0</code>, <code>RX_0</code> <code>0x72151200</code>, <code>RX_V2</code>, <code>RX_WOW</code>, <code>RX_ARQ</code>, <code>AR2_CHUKWA</code>, <code>KAWPOW_RVN</code>, <code>GHOSTRIDER_RTM</code>, etc.), family classification, scratchpad sizing, and iteration counts.</li>
+        <li><strong>FR-2 Configuration &amp; CLI:</strong> Parse XMRig's <code>config.json</code> format and standard CLI flags (<code>-c</code>, <code>-o</code>, <code>-u</code>, <code>-p</code>, <code>-a</code>, <code>-t</code>, <code>--bench</code>, <code>--arch-info</code>, <code>--gpu-info</code>, <code>--gpu-model</code>, <code>--hopper-2s</code>, <code>--max-run-secs</code>, <code>--http-*</code>, <code>--donate-level</code>, <code>-V</code>, <code>-h</code>).</li>
+        <li><strong>FR-3 Job &amp; Difficulty Math:</strong> Decode hex block blobs (up to 408 bytes), write 32/64-bit nonces at offset 39, expand 4/8-byte compact targets, compute <code>to_diff(target) = u64::MAX / target</code>, and verify <code>meets_target(hash)</code>.</li>
+        <li><strong>FR-4 Cryptographic Primitives:</strong> Implement Keccak-f[1600]/Keccak-256, RFC 7693 Blake2b-256/512, and FIPS 197 AES-128 in safe Rust.</li>
+        <li><strong>FR-5 PoW Engines:</strong> Implement CryptoNight, RandomX VM, and <code>micro_pow_hash</code>.</li>
+        <li><strong>FR-6 Stratum JSON-RPC 2.0:</strong> Implement <code>login</code>, <code>job</code> notification, <code>submit</code>, <code>keepalived</code>, and error parsing over TCP.</li>
+        <li><strong>FR-7 Multi-Threaded CPU Workers:</strong> Partition nonces across <code>N</code> worker threads with atomic stop flags, atomic hash counters, runtime limits, and <code>mpsc</code> share submission.</li>
+        <li><strong>FR-8 Benchmark Mode:</strong> Support <code>--bench=&lt;N&gt;</code> deterministic benchmarking reporting hashes, elapsed seconds, and <code>H/s</code>.</li>
+        <li><strong>FR-9 HTTP Summary API:</strong> Serve <code>GET /2/summary</code> and <code>GET /1/summary</code> JSON with optional <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+        <li><strong>FR-10 Pool Failover:</strong> Support multiple configured pools with sequential failover rotation.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>3. Non-Functional Requirements</h2>
+      <ul>
+        <li><strong>NFR-1 Memory Safety:</strong> Pure safe Rust with zero raw pointer arithmetic.</li>
+        <li><strong>NFR-2 Zero External Dependencies:</strong> Standard library (<code>std</code>) and <code>#![no_std]</code> core only in <code>Cargo.toml</code>.</li>
+        <li><strong>NFR-3 Multi-Architecture &amp; GPU Portability:</strong> Support <strong>81</strong> CPU architectures (2-bit to 64-bit CISC &amp; RISC, historical CPUs, 15 smartphone SoCs, Amiga, Atari, Frontech, HCL) and <strong>32</strong> GPU profiles (all 14 Intel &amp; AMD iGPUs, Amiga/Atari/Frontech/HCL chipsets, Mali/Adreno/VideoCore, up to NVIDIA H100/H200/B200 &amp; AMD Instinct MI300X), with a <strong>4-second</strong> default / <strong>2-second</strong> strict cap on NVIDIA H100 and H200 runs.</li>
+        <li><strong>NFR-4 Determinism:</strong> Crypto primitives match NIST / RFC / Ethereum test vectors bit-for-bit.</li>
+        <li><strong>NFR-5 Observability:</strong> Live hashrate and share acceptance/rejection counters.</li>
+        <li><strong>NFR-6 Security Hygiene:</strong> Zero hardcoded secrets; verified clean by <code>gitleaks</code>.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

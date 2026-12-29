@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xmrs — Test-Driven Development (TDD) Specification</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.75rem 0 1.25rem; }
+    nav a { background: var(--card); border: 1px solid var(--border); padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.65rem; text-align: left; }
+    th { background: #1f242c; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Test-Driven Development (TDD) Specification — xmrs</h1>
+    <nav aria-label="Navigation">
+      <a href="index.html">Home</a>
+      <a href="user-guide.html">User Guide</a>
+      <a href="developer-guide.html">Developer Guide</a>
+      <a href="sdlc.html">SDLC</a>
+      <a href="srs.html">SRS</a>
+      <a href="sdd.html">SDD</a>
+      <a href="agile-sprints.html">Agile Sprints</a>
+      <a href="man.html">Man Pages</a>
+      <a href="cocomo.html">COCOMO (USD)</a>
+      <a href="https://github.com/Mr-Kumar-Abhishek/xmrs/releases/tag/v0.1.0">Releases (v0.1.0)</a>
+      <a href="TDD.md">Markdown Source</a>
+    </nav>
+
+    <section class="card">
+      <h2>1. Red-Green-Refactor Workflow</h2>
+      <p>Every module is developed test-first: unit tests and standard test vectors are written alongside each module, followed by end-to-end integration tests in <code>tests/integration.rs</code>. All tests run exclusively in GitHub Actions CI/CD (<code>timeout-minutes: 4</code>).</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Test Matrix</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Suite / Module</th><th>Test Cases</th></tr></thead>
+        <tbody>
+          <tr><td><code>T-01</code></td><td><code>algorithm.rs</code></td><td>Canonical names, aliases (<code>rx/0</code>, <code>cn/r</code>, <code>cn-pico</code>), invalid names, L3 sizes</td></tr>
+          <tr><td><code>T-02</code></td><td><code>json.rs</code></td><td>Object/array/number/string/escape parsing and round-trip serialization</td></tr>
+          <tr><td><code>T-03</code></td><td><code>config.rs</code></td><td>Parse <code>config.json</code>, CLI flag overrides, pool failover list, <code>--gpu-model</code>, <code>--hopper-2s</code></td></tr>
+          <tr><td><code>T-04</code></td><td><code>job.rs</code></td><td>4-byte &amp; 8-byte target expansion, <code>to_diff</code>, nonce write at offset 39, <code>meets_target</code></td></tr>
+          <tr><td><code>T-05</code></td><td><code>crypto/keccak.rs</code></td><td><code>keccak256("")</code> and <code>keccak256("abc")</code> reference vectors</td></tr>
+          <tr><td><code>T-06</code></td><td><code>crypto/blake2b.rs</code></td><td>RFC 7693 <code>blake2b-512("")</code> and <code>blake2b-256("abc")</code> reference vectors</td></tr>
+          <tr><td><code>T-07</code></td><td><code>crypto/aes.rs</code></td><td>FIPS 197 Appendix B AES-128 encryption vector</td></tr>
+          <tr><td><code>T-08</code></td><td><code>crypto/cryptonight.rs</code></td><td><code>cn/0</code>, <code>cn/1</code>, <code>cn/2</code>, <code>cn-pico</code> determinism &amp; nonce sensitivity</td></tr>
+          <tr><td><code>T-09</code></td><td><code>crypto/randomx.rs</code></td><td><code>rx/0</code> seed cache determinism, seed sensitivity, VM determinism</td></tr>
+          <tr><td><code>T-10</code></td><td><code>stratum.rs</code></td><td>Mock loopback TCP pool: <code>login</code> &rarr; <code>job</code> &rarr; <code>submit</code> &rarr; <code>OK</code> ack</td></tr>
+          <tr><td><code>T-11</code></td><td><code>worker.rs</code></td><td>Multi-threaded worker pool finds valid share below easy target</td></tr>
+          <tr><td><code>T-12</code></td><td><code>api.rs</code></td><td>Loopback HTTP <code>GET /2/summary</code> (open &amp; Bearer token 401/200)</td></tr>
+          <tr><td><code>T-13</code></td><td><code>xmrs</code> CLI &amp; Hardware</td><td><code>--version</code>, <code>--help</code>, <code>--arch-info</code> (81 CPUs), <code>--gpu-info</code> (32 GPUs), <code>--bench</code>, 4s/2s Hopper cap</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>

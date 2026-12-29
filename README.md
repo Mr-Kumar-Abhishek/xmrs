@@ -4,7 +4,7 @@ A zero-dependency, pure-Rust (`edition = "2021"`, `std` + `#![no_std]` core) por
 
 ## Architecture & Engineering Docs
 - **Releases & Downloads (Linux, macOS, Windows, `#![no_std]` Embedded/WASM; excluding Android/iOS/HarmonyOS):** https://github.com/Mr-Kumar-Abhishek/xmrs/releases/latest
-- **GitHub Pages (HTML 1–5 & WML 1.1):** https://mr-kumar-abhishek.github.io/xmrs/ ([User Guide](https://mr-kumar-abhishek.github.io/xmrs/user-guide.html) · [Developer Guide](https://mr-kumar-abhishek.github.io/xmrs/developer-guide.html) · [Man Pages](https://mr-kumar-abhishek.github.io/xmrs/man.html) · [COCOMO](https://mr-kumar-abhishek.github.io/xmrs/cocomo.html))
+- **GitHub Pages (HTML 1–5 & WML 1.1):** https://mr-kumar-abhishek.github.io/xmrs/ ([User Guide](https://mr-kumar-abhishek.github.io/xmrs/user-guide.html) · [Developer Guide](https://mr-kumar-abhishek.github.io/xmrs/developer-guide.html) · [SDLC](https://mr-kumar-abhishek.github.io/xmrs/sdlc.html) · [SRS](https://mr-kumar-abhishek.github.io/xmrs/srs.html) · [SDD](https://mr-kumar-abhishek.github.io/xmrs/sdd.html) · [TDD](https://mr-kumar-abhishek.github.io/xmrs/tdd.html) · [Agile Sprints](https://mr-kumar-abhishek.github.io/xmrs/agile-sprints.html) · [Man Pages](https://mr-kumar-abhishek.github.io/xmrs/man.html) · [COCOMO](https://mr-kumar-abhishek.github.io/xmrs/cocomo.html))
 - **Markdown & Man Pages:** [User Guide](docs/USER-GUIDE.md) · [Developer Guide](docs/DEVELOPER-GUIDE.md) · [`xmrs(1)`](man/xmrs.1) · [`xmrs(5)`](man/xmrs.5) · [SDLC](docs/SDLC.md) · [SRS](docs/SRS.md) · [SDD](docs/SDD.md) · [TDD](docs/TDD.md) · [Agile Sprints](docs/AGILE-SPRINTS.md)
 - [COCOMO II.2000 & COCOMO 81 Report (USD)](COCOMO_REPORT.md)
 

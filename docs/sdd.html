@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xmrs — Software Design Document (SDD)</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.75rem 0 1.25rem; }
+    nav a { background: var(--card); border: 1px solid var(--border); padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.9rem; }
+    pre { background: #010409; border: 1px solid var(--border); border-radius: 6px; padding: 0.85rem; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Software Design Document (SDD) — xmrs</h1>
+    <nav aria-label="Navigation">
+      <a href="index.html">Home</a>
+      <a href="user-guide.html">User Guide</a>
+      <a href="developer-guide.html">Developer Guide</a>
+      <a href="sdlc.html">SDLC</a>
+      <a href="srs.html">SRS</a>
+      <a href="tdd.html">TDD</a>
+      <a href="agile-sprints.html">Agile Sprints</a>
+      <a href="man.html">Man Pages</a>
+      <a href="cocomo.html">COCOMO (USD)</a>
+      <a href="https://github.com/Mr-Kumar-Abhishek/xmrs/releases/tag/v0.1.0">Releases (v0.1.0)</a>
+      <a href="SDD.md">Markdown Source</a>
+    </nav>
+
+    <section class="card">
+      <h2>1. Architecture Overview</h2>
+      <pre>main.rs (CLI &amp; Config)
+  |--&gt; config.rs + json.rs
+  |--&gt; bench.rs (--bench) ----------&gt; crypto/mod.rs
+  |--&gt; api.rs (HTTP /1 &amp; /2/summary)
+  |--&gt; stratum.rs (TCP JSON-RPC 2.0) --&gt; job.rs --&gt; algorithm.rs (37 AlgorithmIds)
+  |--&gt; worker.rs (WorkerPool) -------&gt; job.rs + crypto/mod.rs
+                                         |--&gt; cryptonight.rs (Keccak + AES-128)
+                                         |--&gt; randomx.rs (Blake2b + 8-Reg VM)
+                                         |--&gt; micro.rs (2/4/8-bit #![no_std] PoW)</pre>
+    </section>
+
+    <section class="card">
+      <h2>2. Module Responsibilities</h2>
+      <ul>
+        <li><strong><code>algorithm.rs</code>:</strong> <code>AlgorithmId</code> enum, <code>AlgorithmFamily</code>, name/alias parser, L2/L3 scratchpad sizes, and iteration counts.</li>
+        <li><strong><code>json.rs</code>:</strong> Recursive-descent JSON parser &amp; serializer (<code>JsonValue</code>) for <code>config.json</code>, Stratum RPC, and HTTP API output.</li>
+        <li><strong><code>config.rs</code>:</strong> XMRig-compatible <code>Config</code> structs, JSON loader, defaults, and CLI argument overrides.</li>
+        <li><strong><code>job.rs</code>:</strong> <code>Job</code> (hex blob, seed hash, 4/8-byte target, difficulty, NiceHash mask) and <code>JobResult</code> (job ID, nonce, 32-byte result hash).</li>
+        <li><strong><code>crypto/</code>:</strong> Pure-Rust <code>keccak.rs</code>, <code>blake2b.rs</code>, <code>aes.rs</code>, <code>micro.rs</code>, <code>cryptonight.rs</code>, <code>randomx.rs</code>, and unified <code>hash_blob()</code> dispatcher.</li>
+        <li><strong><code>stratum.rs</code>:</strong> Non-blocking/timeout TCP Stratum JSON-RPC 2.0 client, codec, and failover pool rotation.</li>
+        <li><strong><code>worker.rs</code>:</strong> Multi-threaded <code>WorkerPool</code> with <code>Arc&lt;AtomicU64&gt;</code> hash counters, per-thread disjoint nonce strides, runtime caps, and <code>mpsc::Sender&lt;JobResult&gt;</code>.</li>
+        <li><strong><code>bench.rs</code>:</strong> Deterministic <code>--bench</code> runner reporting hashes, elapsed time, and <code>H/s</code>.</li>
+        <li><strong><code>api.rs</code>:</strong> Loopback HTTP/1.1 listener serving <code>/1/summary</code> and <code>/2/summary</code> with optional Bearer token auth.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
