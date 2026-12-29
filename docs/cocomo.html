@@ -3,50 +3,100 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>xmrs — COCOMO II.2000 &amp; COCOMO 81 Report (USD)</title>
+  <title>xmrs — COCOMO II.2000 &amp; Supported Hardware Report (USD)</title>
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; line-height: 1.6; }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 1.25rem; }
-    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
-    a { color: #58a6ff; }
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.75rem 0 1.25rem; }
+    nav a { background: var(--card); border: 1px solid var(--border); padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.9rem; }
     table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
-    th, td { border: 1px solid #30363d; padding: 0.5rem 0.65rem; text-align: left; white-space: nowrap; }
+    th, td { border: 1px solid var(--border); padding: 0.5rem 0.65rem; text-align: left; }
     th { background: #1f242c; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <p><a href="index.html">&larr; Back to xmrs Home</a></p>
-    <h1>COCOMO II.2000 &amp; COCOMO 81 Engineering Report — xmrs (USD)</h1>
+    <h1>COCOMO II.2000 &amp; Supported Hardware Report — xmrs (USD)</h1>
+    <nav aria-label="Navigation">
+      <a href="index.html">Home</a>
+      <a href="user-guide.html">User Guide</a>
+      <a href="developer-guide.html">Developer Guide</a>
+      <a href="sdlc.html">SDLC</a>
+      <a href="srs.html">SRS</a>
+      <a href="sdd.html">SDD</a>
+      <a href="tdd.html">TDD</a>
+      <a href="agile-sprints.html">Agile Sprints</a>
+      <a href="man.html">Man Pages</a>
+      <a href="https://github.com/Mr-Kumar-Abhishek/xmrs/releases/tag/v0.1.0">Releases (v0.1.0)</a>
+    </nav>
 
     <section class="card">
-      <h2>Project Overview</h2>
+      <h2>1. Project Overview</h2>
       <ul>
         <li><strong>Project:</strong> xmrs (Pure-Rust port of XMRig v6.27.0)</li>
         <li><strong>Files:</strong> 20 Rust files (<code>src/**/*.rs</code>, <code>tests/*.rs</code>)</li>
-        <li><strong>Total Lines / Blank / Comments / SLOC:</strong> 5,311 / 366 / 50 / <strong>4,895</strong> (<code>K = 4.895</code>)</li>
+        <li><strong>Total Lines / Blank / Comments / SLOC:</strong> 5,309 / 366 / 50 / <strong>4,893</strong> (<code>K = 4.893</code>)</li>
         <li><strong>Currency:</strong> USD only (<code>$11,257.20</code> per Person-Month, <code>152</code> hrs/PM)</li>
       </ul>
     </section>
 
     <section class="card">
-      <h2>Cost &amp; Effort Estimates (USD)</h2>
+      <h2>2. Cost &amp; Effort Estimates (USD)</h2>
       <table>
         <thead>
           <tr><th>Model</th><th>Effort E (PM)</th><th>Hours (@152 h/PM)</th><th>Schedule T (mo)</th><th>Team P</th><th>Est. Cost (USD)</th></tr>
         </thead>
         <tbody>
-          <tr><td>Basic COCOMO 81 — Organic</td><td>12.72</td><td>1,933.3</td><td>6.57</td><td>1.94</td><td>$143,180</td></tr>
-          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>17.77</td><td>2,700.8</td><td>6.84</td><td>2.60</td><td>$200,021</td></tr>
-          <tr><td>COCOMO II.2000 — Nominal</td><td>16.86</td><td>2,562.8</td><td>9.01</td><td>1.87</td><td>$189,801</td></tr>
-          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>7.82</strong></td><td><strong>1,189.4</strong></td><td><strong>7.06</strong></td><td><strong>1.11</strong></td><td><strong>$88,086</strong></td></tr>
+          <tr><td>Basic COCOMO 81 — Organic</td><td>12.71</td><td>1,932.5</td><td>6.57</td><td>1.94</td><td>$143,118</td></tr>
+          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>17.76</td><td>2,699.5</td><td>6.84</td><td>2.60</td><td>$199,929</td></tr>
+          <tr><td>COCOMO II.2000 — Nominal</td><td>16.85</td><td>2,561.6</td><td>9.01</td><td>1.87</td><td>$189,716</td></tr>
+          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>7.82</strong></td><td><strong>1,188.8</strong></td><td><strong>7.06</strong></td><td><strong>1.11</strong></td><td><strong>$88,046</strong></td></tr>
         </tbody>
       </table>
     </section>
 
     <section class="card">
-      <h2>Sanitization &amp; CI/CD Policy</h2>
-      <p><code>gitleaks detect --no-git</code>: <strong>0 leaks found</strong> (<code>241.63 KB</code> scanned). All tests run exclusively in GitHub Actions CI/CD (<code>timeout-minutes: 4</code>).</p>
+      <h2>3. Supported Hardware &amp; Multi-OS Release Matrix</h2>
+      <h3>3.1 CPU Architectures (81 Profiles, <code>#![no_std]</code> Core)</h3>
+      <table>
+        <thead><tr><th>Category</th><th>Count</th><th>Architectures &amp; Vendors</th></tr></thead>
+        <tbody>
+          <tr><td>2/4/8/16/32/64-bit CISC &amp; RISC</td><td>40</td><td>Intel 3002, BitSlice2, Risc2, Intel 4004, TMS1000, NEC uCOM-4, MARC4, HP Saturn, 8080, Z80, 6502, 6800, 8051, AVR, PIC, STM8, x86_16, MSP430, Z8000, PDP-11, x86, m68k, S390, ARM32, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, SPARC 32/64, Xtensa, Wasm32, x86_64, S390x, AArch64, LoongArch64</td></tr>
+          <tr><td>Historical Mainframes &amp; Micros</td><td>20</td><td>ENIAC, IBM 704, IBM System/360 &amp; 370, DEC PDP-8, VAX, Alpha, HP PA-RISC, Intel Itanium (IA-64), i960, SuperH, RCA CDP1802, Fairchild F8, WDC 65C816, TI TMS9900, NS32000, Acorn ARM2, Transputer, Cray-1, Elbrus E2K, Cell BBE</td></tr>
+          <tr><td>Smartphone &amp; Mobile SoCs</td><td>15</td><td>MediaTek Dimensity/Helio, ARM Cortex-A32, ARM Cortex-A64 (A53..X925), ARM Cortex-M, Qualcomm Snapdragon (Kryo/Oryon), Apple A-Series, Samsung Exynos, Google Tensor, HiSilicon Kirin, UNISOC Tiger, NVIDIA Tegra, Xiaomi Xring, TI OMAP, Marvell PXA/XScale, Intel Atom Mobile</td></tr>
+          <tr><td>Retro &amp; Regional OEMs</td><td>6</td><td>Amiga (M68k/AmigaOne), Atari 8-bit (2600..XE), Atari ST/STE/TT/Falcon/Jaguar, Frontech (G41..H510/A320), HCL Legacy (8C/Busybee/Horizon/Magnum), HCL Desktop (Infiniti/Beanstalk/Ezeebee/ME)</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:1rem;">3.2 GPU &amp; Chipset Profiles (32 Profiles)</h3>
+      <table>
+        <thead><tr><th>Category</th><th>Count</th><th>Models &amp; Runtime Caps</th></tr></thead>
+        <tbody>
+          <tr><td>Intel Integrated GPUs</td><td>7</td><td><code>intel-gma</code> (128 MiB), <code>intel-hd-legacy</code> (256 MiB), <code>intel-hd</code> (512 MiB), <code>intel-iris</code> (256 MiB), <code>intel-uhd</code> (512 MiB), <code>intel-iris-xe</code> (1024 MiB), <code>intel-arc-igpu</code> (2048 MiB, oneAPI)</td></tr>
+          <tr><td>AMD / ATI Integrated GPUs</td><td>7</td><td><code>ati-xpress</code> (128 MiB), <code>amd-terascale-apu</code> (256 MiB), <code>amd-gcn-apu</code> (512 MiB), <code>amd-igpu</code> Vega (512 MiB), <code>amd-rdna2-igpu</code> (1024 MiB), <code>amd-rdna3-igpu</code> (2048 MiB, ROCm), <code>amd-rdna35-igpu</code> (4096 MiB, ROCm)</td></tr>
+          <tr><td>Retro &amp; OEM Chipsets</td><td>4</td><td><code>amiga-aga</code> (OCS/ECS/AGA, 2 MiB), <code>atari-gpu</code> (TIA/GTIA/Shifter/VIDEL/Tom, 4 MiB), <code>frontech-gpu</code> (256 MiB), <code>hcl-gpu</code> (256 MiB)</td></tr>
+          <tr><td>Mobile, Discrete &amp; Data Center</td><td>14</td><td><code>arm-mali</code>, <code>qualcomm-adreno</code>, <code>broadcom-videocore</code>, <code>apple-gpu</code>, <code>intel-arc</code>, <code>nvidia-entry</code>, <code>amd-radeon</code>, <code>nvidia-rtx</code>, <code>nvidia-a100</code>, <code>intel-max</code>, <code>amd-instinct</code>, <code>nvidia-h100</code> (<strong>4s default / 2s strict</strong>), <code>nvidia-h200</code> (<strong>4s default / 2s strict</strong>), <code>nvidia-b200</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:1rem;">3.3 Multi-OS Release Targets (<code>v0.1.0</code> — 17 Targets)</h3>
+      <ul>
+        <li><strong>Linux (8):</strong> <code>x86_64</code> (gnu &amp; musl), <code>i686</code>, <code>aarch64</code>, <code>armv7</code>, <code>riscv64gc</code>, <code>powerpc64le</code>, <code>s390x</code></li>
+        <li><strong>macOS (2):</strong> <code>aarch64-apple-darwin</code>, <code>x86_64-apple-darwin</code></li>
+        <li><strong>Windows (3):</strong> <code>x86_64-pc-windows-msvc</code>, <code>i686-pc-windows-msvc</code>, <code>aarch64-pc-windows-msvc</code></li>
+        <li><strong>Bare-Metal / RTOS / WebAssembly (<code>#![no_std]</code>, 4):</strong> <code>thumbv6m-none-eabi</code>, <code>thumbv7em-none-eabihf</code>, <code>riscv32i-unknown-none-elf</code>, <code>wasm32-unknown-unknown</code></li>
+        <li><em>(Android, iOS, and HarmonyOS are excluded.)</em></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4. Sanitization &amp; CI/CD Policy</h2>
+      <p><code>gitleaks detect --no-git</code>: <strong>0 leaks found</strong> (<code>332.41 KB</code> scanned). All tests run exclusively in GitHub Actions CI/CD (<code>timeout-minutes: 4</code>).</p>
     </section>
   </div>
 </body>
