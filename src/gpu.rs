@@ -4,6 +4,9 @@ use core::fmt;
 
 use crate::algorithm::AlgorithmId;
 
+pub const HOPPER_MAX_RUN_SECS: u64 = 4;
+pub const HOPPER_STRICT_MAX_RUN_SECS: u64 = 2;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GpuVendor {
     Intel,
@@ -141,6 +144,7 @@ pub struct GpuLaunchConfig {
     pub workgroup_size: u32,
     pub batch_size: u32,
     pub vram_budget_mb: u32,
+    pub max_run_secs: Option<u64>,
 }
 
 impl GpuModel {
@@ -290,6 +294,20 @@ impl GpuModel {
         }
     }
 
+    pub const fn max_run_secs(self) -> Option<u64> {
+        match self {
+            Self::NvidiaHopperH100 | Self::NvidiaHopperH200 => Some(HOPPER_MAX_RUN_SECS),
+            _ => None,
+        }
+    }
+
+    pub const fn strict_max_run_secs(self) -> Option<u64> {
+        match self {
+            Self::NvidiaHopperH100 | Self::NvidiaHopperH200 => Some(HOPPER_STRICT_MAX_RUN_SECS),
+            _ => None,
+        }
+    }
+
     pub const fn launch_config(self, algo: AlgorithmId) -> GpuLaunchConfig {
         let _ = algo;
         let (workgroup_size, batch_size) = match self.tier() {
@@ -305,6 +323,7 @@ impl GpuModel {
             workgroup_size,
             batch_size,
             vram_budget_mb: self.vram_mb(),
+            max_run_secs: self.max_run_secs(),
         }
     }
 }
@@ -359,6 +378,49 @@ impl GpuDevice {
         }
         found
     }
+
+    pub fn inferred_model(&self) -> Option<GpuModel> {
+        if self.vendor != GpuVendor::Nvidia {
+            return None;
+        }
+        let id = self.device_id.trim().to_ascii_lowercase();
+        match id.as_str() {
+            "0x2330" | "0x2331" | "0x2322" | "0x2324" | "0x2339" | "0x233a" | "0x2321"
+            | "0x2329" => Some(GpuModel::NvidiaHopperH100),
+            "0x2335" | "0x233b" | "0x233d" => Some(GpuModel::NvidiaHopperH200),
+            _ => None,
+        }
+    }
+
+    pub fn max_run_secs(&self) -> Option<u64> {
+        self.inferred_model().and_then(GpuModel::max_run_secs)
+    }
+}
+
+#[cfg(feature = "std")]
+pub fn effective_max_run_secs(
+    selected: Option<GpuModel>,
+    detected: &[GpuDevice],
+    override_secs: Option<u64>,
+    strict_hopper: bool,
+) -> Option<u64> {
+    let hopper_limit = |m: GpuModel| {
+        if strict_hopper {
+            m.strict_max_run_secs()
+        } else {
+            m.max_run_secs()
+        }
+    };
+    selected
+        .and_then(hopper_limit)
+        .into_iter()
+        .chain(
+            detected
+                .iter()
+                .filter_map(|d| d.inferred_model().and_then(hopper_limit)),
+        )
+        .chain(override_secs.filter(|&s| s > 0))
+        .min()
 }
 
 #[cfg(test)]
@@ -383,5 +445,66 @@ mod tests {
         assert_eq!(h200.vram_budget_mb, 144_384);
         assert_eq!(h200.backend, GpuBackend::Cuda);
         assert_eq!(iris.backend, GpuBackend::OpenCl);
+    }
+
+    #[test]
+    fn hopper_h100_and_h200_limited_to_4_seconds() {
+        assert_eq!(GpuModel::NvidiaHopperH100.max_run_secs(), Some(4));
+        assert_eq!(GpuModel::NvidiaHopperH200.max_run_secs(), Some(4));
+        assert_eq!(GpuModel::IntelIris.max_run_secs(), None);
+        assert_eq!(GpuModel::NvidiaBlackwellB200.max_run_secs(), None);
+
+        let h100_cfg = GpuModel::NvidiaHopperH100.launch_config(AlgorithmId::Rx0);
+        let h200_cfg = GpuModel::NvidiaHopperH200.launch_config(AlgorithmId::Rx0);
+        let iris_cfg = GpuModel::IntelIris.launch_config(AlgorithmId::Rx0);
+        assert_eq!(h100_cfg.max_run_secs, Some(4));
+        assert_eq!(h200_cfg.max_run_secs, Some(4));
+        assert_eq!(iris_cfg.max_run_secs, None);
+
+        let h100_dev = GpuDevice {
+            node: "card0".to_string(),
+            vendor: GpuVendor::Nvidia,
+            device_id: "0x2330".to_string(),
+            backend: GpuBackend::Cuda,
+        };
+        let h200_dev = GpuDevice {
+            node: "card1".to_string(),
+            vendor: GpuVendor::Nvidia,
+            device_id: "0x2335".to_string(),
+            backend: GpuBackend::Cuda,
+        };
+        assert_eq!(h100_dev.inferred_model(), Some(GpuModel::NvidiaHopperH100));
+        assert_eq!(h200_dev.inferred_model(), Some(GpuModel::NvidiaHopperH200));
+        assert_eq!(GpuModel::NvidiaHopperH100.strict_max_run_secs(), Some(2));
+        assert_eq!(GpuModel::NvidiaHopperH200.strict_max_run_secs(), Some(2));
+        assert_eq!(GpuModel::IntelIris.strict_max_run_secs(), None);
+        assert_eq!(
+            effective_max_run_secs(None, &[h100_dev], None, false),
+            Some(4)
+        );
+        assert_eq!(
+            effective_max_run_secs(None, &[h200_dev], None, false),
+            Some(4)
+        );
+        assert_eq!(
+            effective_max_run_secs(Some(GpuModel::NvidiaHopperH200), &[], None, false),
+            Some(4)
+        );
+        assert_eq!(
+            effective_max_run_secs(Some(GpuModel::NvidiaHopperH200), &[], None, true),
+            Some(2)
+        );
+        assert_eq!(
+            effective_max_run_secs(Some(GpuModel::NvidiaHopperH100), &[], Some(2), false),
+            Some(2)
+        );
+        assert_eq!(
+            effective_max_run_secs(Some(GpuModel::NvidiaHopperH100), &[], Some(10), false),
+            Some(4)
+        );
+        assert_eq!(
+            effective_max_run_secs(Some(GpuModel::IntelIris), &[], None, true),
+            None
+        );
     }
 }

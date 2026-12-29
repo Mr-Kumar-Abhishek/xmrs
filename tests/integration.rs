@@ -10,7 +10,7 @@ use std::time::Instant;
 use xmrs::algorithm::AlgorithmId;
 use xmrs::arch::{BitWidth, CpuArch, CpuProfile, IsaClass};
 use xmrs::api::{ApiMetrics, ApiServer};
-use xmrs::bench::run_benchmark;
+use xmrs::bench::{run_benchmark, run_benchmark_with_limit};
 use xmrs::config::{Config, PoolConfig};
 use xmrs::crypto::aes::aes128_encrypt_block;
 use xmrs::crypto::blake2b::blake2b_256;
@@ -187,4 +187,57 @@ fn tdd_benchmark_and_config_json() {
     let res = run_benchmark(AlgorithmId::CnPico0, 2, 16);
     assert_eq!(res.hashes, 16);
     assert!(res.hashrate_hps > 0.0);
+}
+
+#[test]
+fn tdd_hopper_h100_h200_4s_run_limit() {
+    assert_eq!(GpuModel::NvidiaHopperH100.max_run_secs(), Some(4));
+    assert_eq!(GpuModel::NvidiaHopperH200.max_run_secs(), Some(4));
+    assert_eq!(GpuModel::NvidiaHopperH100.strict_max_run_secs(), Some(2));
+    assert_eq!(GpuModel::NvidiaHopperH200.strict_max_run_secs(), Some(2));
+    assert_eq!(GpuModel::IntelIris.max_run_secs(), None);
+    assert_eq!(GpuModel::NvidiaBlackwellB200.max_run_secs(), None);
+
+    let h100_args: Vec<String> = vec!["xmrs", "--gpu-model=h100"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    let h200_args: Vec<String> = vec!["xmrs", "--gpu-model=h200"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    let strict_args: Vec<String> = vec!["xmrs", "--gpu-model=h200", "--hopper-2s"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    let override_args: Vec<String> = vec!["xmrs", "--gpu-model=h100", "--max-run-secs=2"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    assert_eq!(
+        Config::from_args(&h100_args).unwrap().effective_max_run_secs(),
+        Some(4)
+    );
+    assert_eq!(
+        Config::from_args(&h200_args).unwrap().effective_max_run_secs(),
+        Some(4)
+    );
+    assert_eq!(
+        Config::from_args(&strict_args).unwrap().effective_max_run_secs(),
+        Some(2)
+    );
+    assert_eq!(
+        Config::from_args(&override_args).unwrap().effective_max_run_secs(),
+        Some(2)
+    );
+
+    let res = run_benchmark_with_limit(
+        AlgorithmId::CnPico0,
+        2,
+        u64::MAX,
+        GpuModel::NvidiaHopperH200.strict_max_run_secs(),
+    );
+    assert_eq!(res.max_run_secs, Some(2));
+    assert!(res.hashes > 0);
+    assert!(res.elapsed_secs >= 1.9 && res.elapsed_secs < 6.0);
 }

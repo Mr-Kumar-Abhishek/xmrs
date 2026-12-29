@@ -4,6 +4,7 @@ use std::fs;
 use std::thread;
 
 use crate::algorithm::AlgorithmId;
+use crate::gpu::GpuModel;
 use crate::json::JsonValue;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -96,6 +97,9 @@ pub struct Config {
     pub bench_hashes: Option<u64>,
     pub opencl_enabled: bool,
     pub cuda_enabled: bool,
+    pub gpu_model: Option<GpuModel>,
+    pub max_run_secs: Option<u64>,
+    pub hopper_strict_2s: bool,
     pub show_arch_info: bool,
     pub show_gpu_info: bool,
     pub show_help: bool,
@@ -117,6 +121,9 @@ impl Default for Config {
             bench_hashes: None,
             opencl_enabled: false,
             cuda_enabled: false,
+            gpu_model: None,
+            max_run_secs: None,
+            hopper_strict_2s: false,
             show_arch_info: false,
             show_gpu_info: false,
             show_help: false,
@@ -180,6 +187,24 @@ impl Config {
             if let Some(b) = cuda.get("enabled").and_then(|v| v.as_bool()) {
                 cfg.cuda_enabled = b;
             }
+            if let Some(m) = cuda.get("model").and_then(|v| v.as_str()) {
+                if let Some(model) = GpuModel::parse(m) {
+                    cfg.gpu_model = Some(model);
+                }
+            }
+        }
+        if let Some(m) = root.get("gpu-model").and_then(|v| v.as_str()) {
+            if let Some(model) = GpuModel::parse(m) {
+                cfg.gpu_model = Some(model);
+            }
+        }
+        if let Some(secs) = root.get("max-run-secs").and_then(|v| v.as_u64()) {
+            if secs > 0 {
+                cfg.max_run_secs = Some(secs);
+            }
+        }
+        if let Some(strict) = root.get("hopper-2s").and_then(|v| v.as_bool()) {
+            cfg.hopper_strict_2s = strict;
         }
         if let Some(d) = root.get("donate-level").and_then(|v| v.as_u64()) {
             cfg.donate_level = d as u8;
@@ -270,6 +295,38 @@ impl Config {
                 "--gpu-info" => cfg.show_gpu_info = true,
                 "--opencl" => cfg.opencl_enabled = true,
                 "--cuda" => cfg.cuda_enabled = true,
+                "--gpu-model" => {
+                    idx += 1;
+                    let val = args.get(idx).ok_or("--gpu-model requires a value")?;
+                    let model = GpuModel::parse(val)
+                        .ok_or_else(|| format!("unsupported gpu model '{}'", val))?;
+                    cfg.gpu_model = Some(model);
+                }
+                s if s.starts_with("--gpu-model=") => {
+                    let val = &s["--gpu-model=".len()..];
+                    let model = GpuModel::parse(val)
+                        .ok_or_else(|| format!("unsupported gpu model '{}'", val))?;
+                    cfg.gpu_model = Some(model);
+                }
+                "--hopper-2s" => cfg.hopper_strict_2s = true,
+                "--max-run-secs" => {
+                    idx += 1;
+                    let val = args.get(idx).ok_or("--max-run-secs requires a value")?;
+                    let secs: u64 = val.parse().map_err(|_| "invalid --max-run-secs")?;
+                    if secs == 0 {
+                        return Err("--max-run-secs must be >= 1".to_string());
+                    }
+                    cfg.max_run_secs = Some(secs);
+                }
+                s if s.starts_with("--max-run-secs=") => {
+                    let secs: u64 = s["--max-run-secs=".len()..]
+                        .parse()
+                        .map_err(|_| "invalid --max-run-secs")?;
+                    if secs == 0 {
+                        return Err("--max-run-secs must be >= 1".to_string());
+                    }
+                    cfg.max_run_secs = Some(secs);
+                }
                 "-c" | "--config" => idx += 1,
                 "-o" | "--url" => {
                     idx += 1;
@@ -341,6 +398,15 @@ impl Config {
         }
         Ok(cfg)
     }
+
+    pub fn effective_max_run_secs(&self) -> Option<u64> {
+        crate::gpu::effective_max_run_secs(
+            self.gpu_model,
+            &crate::gpu::GpuDevice::detect_all(),
+            self.max_run_secs,
+            self.hopper_strict_2s,
+        )
+    }
 }
 
 #[cfg(test)]
@@ -372,5 +438,38 @@ mod tests {
         assert_eq!(cfg.bench_hashes, Some(64));
         assert!(cfg.http.enabled);
         assert_eq!(cfg.http.port, 8080);
+    }
+
+    #[test]
+    fn parses_gpu_model_and_enforces_hopper_4s_limit() {
+        let h100_args: Vec<String> = vec!["xmrs", "--gpu-model=h100"]
+            .into_iter()
+            .map(String::from)
+            .collect();
+        let h100_cfg = Config::from_args(&h100_args).unwrap();
+        assert_eq!(h100_cfg.gpu_model, Some(GpuModel::NvidiaHopperH100));
+        assert_eq!(h100_cfg.effective_max_run_secs(), Some(4));
+
+        let h200_args: Vec<String> = vec!["xmrs", "--gpu-model", "nvidia-h200"]
+            .into_iter()
+            .map(String::from)
+            .collect();
+        let h200_cfg = Config::from_args(&h200_args).unwrap();
+        assert_eq!(h200_cfg.gpu_model, Some(GpuModel::NvidiaHopperH200));
+        assert_eq!(h200_cfg.effective_max_run_secs(), Some(4));
+
+        let strict_args: Vec<String> = vec!["xmrs", "--gpu-model=h200", "--hopper-2s"]
+            .into_iter()
+            .map(String::from)
+            .collect();
+        let strict_cfg = Config::from_args(&strict_args).unwrap();
+        assert_eq!(strict_cfg.effective_max_run_secs(), Some(2));
+
+        let override_args: Vec<String> = vec!["xmrs", "--gpu-model=h100", "--max-run-secs=2"]
+            .into_iter()
+            .map(String::from)
+            .collect();
+        let override_cfg = Config::from_args(&override_args).unwrap();
+        assert_eq!(override_cfg.effective_max_run_secs(), Some(2));
     }
 }

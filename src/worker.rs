@@ -3,7 +3,7 @@
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{mpsc, Arc};
 use std::thread::{self, JoinHandle};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crate::crypto::hash_blob;
 use crate::job::{Job, JobResult};
@@ -29,6 +29,16 @@ impl WorkerPool {
         share_tx: mpsc::Sender<JobResult>,
         max_hashes_per_thread: Option<u64>,
     ) -> Self {
+        Self::start_with_limit(threads, job, share_tx, max_hashes_per_thread, None)
+    }
+
+    pub fn start_with_limit(
+        threads: usize,
+        job: Job,
+        share_tx: mpsc::Sender<JobResult>,
+        max_hashes_per_thread: Option<u64>,
+        max_run_secs: Option<u64>,
+    ) -> Self {
         let count = threads.max(1);
         let stop = Arc::new(AtomicBool::new(false));
         let hashes = Arc::new(AtomicU64::new(0));
@@ -48,6 +58,11 @@ impl WorkerPool {
                 let mut done: u64 = 0;
 
                 while !stop_flag.load(Ordering::Relaxed) {
+                    if let Some(secs) = max_run_secs {
+                        if started_at.elapsed() >= Duration::from_secs(secs) {
+                            break;
+                        }
+                    }
                     if let Some(limit) = max_hashes_per_thread {
                         if done >= limit {
                             break;
@@ -83,6 +98,19 @@ impl WorkerPool {
     }
 
     pub fn stats(&self) -> HashrateStats {
+        let total = self.hashes.load(Ordering::Relaxed);
+        let elapsed = self.started_at.elapsed().as_secs_f64().max(1e-9);
+        HashrateStats {
+            total_hashes: total,
+            elapsed_secs: elapsed,
+            hashrate_hps: (total as f64) / elapsed,
+        }
+    }
+
+    pub fn wait(self) -> HashrateStats {
+        for h in self.handles {
+            let _ = h.join();
+        }
         let total = self.hashes.load(Ordering::Relaxed);
         let elapsed = self.started_at.elapsed().as_secs_f64().max(1e-9);
         HashrateStats {

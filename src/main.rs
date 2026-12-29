@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use xmrs::api::{ApiMetrics, ApiServer};
 use xmrs::arch::{CpuArch, CpuProfile};
-use xmrs::bench::run_benchmark;
+use xmrs::bench::run_benchmark_with_limit;
 use xmrs::config::Config;
 use xmrs::gpu::{GpuDevice, GpuModel};
 use xmrs::stratum::{ServerMessage, StratumClient};
@@ -34,6 +34,9 @@ fn print_help() {
                --bench[=N]              Run deterministic hash benchmark for N hashes\n\
                --arch-info              Print host CPU & 2/4/8/16/32/64-bit CISC/RISC support\n\
                --gpu-info               Print detected GPUs & Intel Iris -> NVIDIA H200 profiles\n\
+               --gpu-model=MODEL        Select GPU profile (h100/h200 capped at 4s, or 2s with --hopper-2s)\n\
+               --hopper-2s              Tighten NVIDIA H100/H200 run cap to 2 seconds\n\
+               --max-run-secs=N         Override maximum run duration in seconds\n\
                --opencl                 Enable OpenCL GPU backend\n\
                --cuda                   Enable CUDA GPU backend\n\
                --http-enabled           Enable HTTP summary API\n\
@@ -77,14 +80,19 @@ fn print_gpu_info(algo: xmrs::algorithm::AlgorithmId) {
     println!("Supported GPU profiles (lowest Intel Iris/Mali/VideoCore -> NVIDIA H200/B200):");
     for &gpu in GpuModel::all_supported() {
         let cfg = gpu.launch_config(algo);
+        let limit = match cfg.max_run_secs {
+            Some(s) => format!("{}s", s),
+            None => "unlimited".to_string(),
+        };
         println!(
-            "  {:<18} {:<20} {:<16} wg={:<3} batch={:<5} vram={}MiB  {}",
+            "  {:<18} {:<20} {:<16} wg={:<3} batch={:<5} vram={}MiB max_run={:<9} {}",
             gpu.name(),
             gpu.tier(),
             cfg.backend,
             cfg.workgroup_size,
             cfg.batch_size,
             cfg.vram_budget_mb,
+            limit,
             gpu.description()
         );
     }
@@ -117,12 +125,21 @@ fn main() {
         return;
     }
 
+    let max_run_secs = cfg.effective_max_run_secs();
+
     if let Some(n) = cfg.bench_hashes {
-        let res = run_benchmark(cfg.algo, cfg.cpu.threads, n);
-        println!(
-            "xmrs bench: algo={} threads={} hashes={} elapsed={:.4}s speed={:.2} H/s",
-            res.algo, res.threads, res.hashes, res.elapsed_secs, res.hashrate_hps
-        );
+        let res = run_benchmark_with_limit(cfg.algo, cfg.cpu.threads, n, max_run_secs);
+        if let Some(limit) = res.max_run_secs {
+            println!(
+                "xmrs bench: algo={} threads={} hashes={} elapsed={:.4}s speed={:.2} H/s max_run={}s",
+                res.algo, res.threads, res.hashes, res.elapsed_secs, res.hashrate_hps, limit
+            );
+        } else {
+            println!(
+                "xmrs bench: algo={} threads={} hashes={} elapsed={:.4}s speed={:.2} H/s",
+                res.algo, res.threads, res.hashes, res.elapsed_secs, res.hashrate_hps
+            );
+        }
         return;
     }
 
@@ -169,8 +186,19 @@ fn main() {
 
     let mut active_pool: Option<WorkerPool> = None;
     let (share_tx, share_rx) = mpsc::channel();
+    let run_start = Instant::now();
 
     loop {
+        if let Some(limit) = max_run_secs {
+            if run_start.elapsed() >= Duration::from_secs(limit) {
+                if let Some(old) = active_pool.take() {
+                    let _ = old.stop();
+                }
+                println!("xmrs: Hopper H100/H200 max_run={}s reached; stopping cleanly", limit);
+                return;
+            }
+        }
+
         while let Ok(share) = share_rx.try_recv() {
             match client.submit(&share) {
                 Ok(status) => {
@@ -194,11 +222,14 @@ fn main() {
                     let _ = old.stop();
                 }
                 println!("new job {} algo={} diff={}", job.id, job.algo, job.diff);
-                active_pool = Some(WorkerPool::start(
+                let remaining = max_run_secs
+                    .map(|l| l.saturating_sub(run_start.elapsed().as_secs()));
+                active_pool = Some(WorkerPool::start_with_limit(
                     cfg.cpu.threads,
                     job,
                     share_tx.clone(),
                     None,
+                    remaining,
                 ));
             }
             Ok(_) => {}

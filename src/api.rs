@@ -88,6 +88,14 @@ impl ApiMetrics {
             JsonValue::Number(GpuModel::all_supported().len() as f64),
         );
         root.insert(
+            "hopper_max_run_secs".to_string(),
+            JsonValue::Number(crate::gpu::HOPPER_MAX_RUN_SECS as f64),
+        );
+        root.insert(
+            "hopper_strict_max_run_secs".to_string(),
+            JsonValue::Number(crate::gpu::HOPPER_STRICT_MAX_RUN_SECS as f64),
+        );
+        root.insert(
             "worker_id".to_string(),
             JsonValue::String(self.worker_id.clone()),
         );
