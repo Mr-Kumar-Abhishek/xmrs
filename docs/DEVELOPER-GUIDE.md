@@ -5,7 +5,7 @@
 
 ## 2. Module Map
 - `src/arch.rs` — 2-bit, 4-bit, 8-bit, 16-bit, 32-bit, and 64-bit CISC & RISC architecture registry (`40` ISAs across all major vendors), host `/proc/cpuinfo` brand detection, and `no_std` scratchpad sizing.
-- `src/gpu.rs` — GPU registry & adaptive launch planner (`16` profiles from `Intel Iris` / `ARM Mali` / `Adreno` / `VideoCore` to `NVIDIA H200` / `B200` & `AMD Instinct`), `HOPPER_MAX_RUN_SECS = 4` / `HOPPER_STRICT_MAX_RUN_SECS = 2` runtime cap for `H100`/`H200`, and Linux `/sys/class/drm` PCI detection.
+- `src/gpu.rs` — GPU registry & adaptive launch planner (`28` profiles including all `14` Intel & AMD integrated GPU generations from `GMA` / `ATI Xpress` to `Arc Xe2-LPG` / `RDNA 3.5`, plus `ARM Mali`, `Adreno`, `VideoCore`, `NVIDIA H200` / `B200`, `AMD Instinct`), `HOPPER_MAX_RUN_SECS = 4` / `HOPPER_STRICT_MAX_RUN_SECS = 2` runtime cap for `H100`/`H200`, and Linux `/sys/class/drm` PCI detection.
 - `src/crypto/micro.rs` — Zero-allocation `2`/`4`/`8`-bit microcontroller PoW mixer (`micro_pow_hash`).
 - `src/algorithm.rs` — 37 `AlgorithmId` variants, family mapping, L2/L3 memory sizing, iteration counts.
 - `src/json.rs` — Recursive-descent JSON parser and serializer (`JsonValue`).

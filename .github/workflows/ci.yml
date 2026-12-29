@@ -48,6 +48,8 @@ jobs:
           timeout 240s ./target/release/xmrs --gpu-model=h100 --bench=16 -a cn-pico -t 2
           timeout 240s ./target/release/xmrs --gpu-model=h200 --bench=16 -a cn-pico -t 2
           timeout 240s ./target/release/xmrs --gpu-model=h200 --hopper-2s --bench=16 -a cn-pico -t 2
+          timeout 240s ./target/release/xmrs --gpu-model=intel-arc-igpu --bench=16 -a cn-pico -t 2
+          timeout 240s ./target/release/xmrs --gpu-model=amd-rdna35-igpu --bench=16 -a cn-pico -t 2
 
   multi-arch-check:
     runs-on: ubuntu-latest

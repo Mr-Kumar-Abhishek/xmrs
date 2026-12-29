@@ -100,14 +100,26 @@ impl fmt::Display for GpuTier {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GpuModel {
+    IntelGma,
+    IntelHdLegacy,
+    IntelHdModern,
     IntelIris,
+    IntelUhd,
+    IntelIrisXe,
+    IntelArcIgpu,
     IntelArc,
     IntelDataCenterMax,
     ArmMali,
     QualcommAdreno,
     BroadcomVideoCore,
     AppleSiliconGpu,
+    AtiRadeonXpress,
+    AmdTeraScaleApu,
+    AmdGcnApu,
     AmdRadeonIntegrated,
+    AmdRdna2Igpu,
+    AmdRdna3Igpu,
+    AmdRdna35Igpu,
     AmdRadeonDiscrete,
     AmdInstinct,
     NvidiaGeForceEntry,
@@ -118,12 +130,24 @@ pub enum GpuModel {
     NvidiaBlackwellB200,
 }
 
-const ALL_GPUS: [GpuModel; 16] = [
+const ALL_GPUS: [GpuModel; 28] = [
+    GpuModel::IntelGma,
+    GpuModel::IntelHdLegacy,
+    GpuModel::IntelHdModern,
     GpuModel::IntelIris,
+    GpuModel::IntelUhd,
+    GpuModel::IntelIrisXe,
+    GpuModel::IntelArcIgpu,
+    GpuModel::AtiRadeonXpress,
+    GpuModel::AmdTeraScaleApu,
+    GpuModel::AmdGcnApu,
+    GpuModel::AmdRadeonIntegrated,
+    GpuModel::AmdRdna2Igpu,
+    GpuModel::AmdRdna3Igpu,
+    GpuModel::AmdRdna35Igpu,
     GpuModel::ArmMali,
     GpuModel::QualcommAdreno,
     GpuModel::BroadcomVideoCore,
-    GpuModel::AmdRadeonIntegrated,
     GpuModel::AppleSiliconGpu,
     GpuModel::IntelArc,
     GpuModel::NvidiaGeForceEntry,
@@ -163,14 +187,44 @@ impl GpuModel {
         }
         let s = core::str::from_utf8(&buf[..bytes.len()]).ok()?;
         match s {
-            "intel-iris" | "iris" | "uhd" => Some(Self::IntelIris),
+            "intel-gma" | "gma" | "i810" | "i915" | "gma950" | "gma4500" => Some(Self::IntelGma),
+            "intel-hd-legacy" | "hd-graphics" | "hd2000" | "hd3000" | "hd4000" | "hd4600"
+            | "haswell" => Some(Self::IntelHdLegacy),
+            "intel-hd" | "hd520" | "hd530" | "hd620" | "hd630" | "skylake" | "kabylake" => {
+                Some(Self::IntelHdModern)
+            }
+            "intel-iris" | "iris" | "iris-pro" | "iris-plus" => Some(Self::IntelIris),
+            "intel-uhd" | "uhd" | "uhd620" | "uhd630" | "uhd730" | "uhd770" => {
+                Some(Self::IntelUhd)
+            }
+            "intel-iris-xe" | "iris-xe" | "xe-lp" | "tiger-lake" | "alder-lake" => {
+                Some(Self::IntelIrisXe)
+            }
+            "intel-arc-igpu" | "arc-igpu" | "meteor-lake" | "xe-lpg" | "lunar-lake"
+            | "xe2-lpg" | "arc-140v" | "arrow-lake" | "panther-lake" => Some(Self::IntelArcIgpu),
             "intel-arc" | "arc" => Some(Self::IntelArc),
             "intel-max" | "pvc" => Some(Self::IntelDataCenterMax),
             "arm-mali" | "mali" => Some(Self::ArmMali),
             "adreno" | "qualcomm-adreno" => Some(Self::QualcommAdreno),
             "videocore" | "broadcom-videocore" => Some(Self::BroadcomVideoCore),
             "apple-gpu" | "apple-silicon" => Some(Self::AppleSiliconGpu),
-            "amd-igpu" | "radeon-igpu" => Some(Self::AmdRadeonIntegrated),
+            "ati-xpress" | "radeon-xpress" | "xpress200" | "x1250" | "hd3200" | "hd4200" => {
+                Some(Self::AtiRadeonXpress)
+            }
+            "amd-terascale-apu" | "terascale" | "llano" | "trinity" | "richland" | "brazos"
+            | "hd7660d" => Some(Self::AmdTeraScaleApu),
+            "amd-gcn-apu" | "kaveri" | "carrizo" | "bristol-ridge" | "kabini"
+            | "stoney-ridge" => Some(Self::AmdGcnApu),
+            "amd-igpu" | "radeon-igpu" | "vega-igpu" | "vega8" | "vega11" | "renoir"
+            | "cezanne" => Some(Self::AmdRadeonIntegrated),
+            "amd-rdna2-igpu" | "rdna2-igpu" | "radeon-680m" | "radeon-660m" | "rembrandt"
+            | "raphael" | "vangogh" => Some(Self::AmdRdna2Igpu),
+            "amd-rdna3-igpu" | "rdna3-igpu" | "radeon-780m" | "radeon-760m" | "radeon-740m"
+            | "phoenix" | "hawk-point" | "z1-extreme" => Some(Self::AmdRdna3Igpu),
+            "amd-rdna35-igpu" | "rdna3.5-igpu" | "radeon-890m" | "radeon-880m"
+            | "radeon-8060s" | "strix-point" | "strix-halo" | "krackan-point" => {
+                Some(Self::AmdRdna35Igpu)
+            }
             "amd-radeon" | "radeon" => Some(Self::AmdRadeonDiscrete),
             "amd-instinct" | "mi300x" => Some(Self::AmdInstinct),
             "nvidia-entry" | "gt710" | "gtx1050" => Some(Self::NvidiaGeForceEntry),
@@ -185,14 +239,26 @@ impl GpuModel {
 
     pub const fn name(self) -> &'static str {
         match self {
+            Self::IntelGma => "intel-gma",
+            Self::IntelHdLegacy => "intel-hd-legacy",
+            Self::IntelHdModern => "intel-hd",
             Self::IntelIris => "intel-iris",
+            Self::IntelUhd => "intel-uhd",
+            Self::IntelIrisXe => "intel-iris-xe",
+            Self::IntelArcIgpu => "intel-arc-igpu",
             Self::IntelArc => "intel-arc",
             Self::IntelDataCenterMax => "intel-max",
             Self::ArmMali => "arm-mali",
             Self::QualcommAdreno => "qualcomm-adreno",
             Self::BroadcomVideoCore => "broadcom-videocore",
             Self::AppleSiliconGpu => "apple-gpu",
+            Self::AtiRadeonXpress => "ati-xpress",
+            Self::AmdTeraScaleApu => "amd-terascale-apu",
+            Self::AmdGcnApu => "amd-gcn-apu",
             Self::AmdRadeonIntegrated => "amd-igpu",
+            Self::AmdRdna2Igpu => "amd-rdna2-igpu",
+            Self::AmdRdna3Igpu => "amd-rdna3-igpu",
+            Self::AmdRdna35Igpu => "amd-rdna35-igpu",
             Self::AmdRadeonDiscrete => "amd-radeon",
             Self::AmdInstinct => "amd-instinct",
             Self::NvidiaGeForceEntry => "nvidia-entry",
@@ -206,14 +272,28 @@ impl GpuModel {
 
     pub const fn vendor(self) -> GpuVendor {
         match self {
-            Self::IntelIris | Self::IntelArc | Self::IntelDataCenterMax => GpuVendor::Intel,
+            Self::IntelGma
+            | Self::IntelHdLegacy
+            | Self::IntelHdModern
+            | Self::IntelIris
+            | Self::IntelUhd
+            | Self::IntelIrisXe
+            | Self::IntelArcIgpu
+            | Self::IntelArc
+            | Self::IntelDataCenterMax => GpuVendor::Intel,
             Self::ArmMali => GpuVendor::ArmMali,
             Self::QualcommAdreno => GpuVendor::QualcommAdreno,
             Self::BroadcomVideoCore => GpuVendor::BroadcomVideoCore,
             Self::AppleSiliconGpu => GpuVendor::Apple,
-            Self::AmdRadeonIntegrated | Self::AmdRadeonDiscrete | Self::AmdInstinct => {
-                GpuVendor::Amd
-            }
+            Self::AtiRadeonXpress
+            | Self::AmdTeraScaleApu
+            | Self::AmdGcnApu
+            | Self::AmdRadeonIntegrated
+            | Self::AmdRdna2Igpu
+            | Self::AmdRdna3Igpu
+            | Self::AmdRdna35Igpu
+            | Self::AmdRadeonDiscrete
+            | Self::AmdInstinct => GpuVendor::Amd,
             Self::NvidiaGeForceEntry
             | Self::NvidiaGeForceHigh
             | Self::NvidiaAmpereDataCenter
@@ -225,10 +305,24 @@ impl GpuModel {
 
     pub const fn tier(self) -> GpuTier {
         match self {
-            Self::IntelIris | Self::ArmMali | Self::QualcommAdreno | Self::BroadcomVideoCore => {
-                GpuTier::UltraLowIntegrated
-            }
-            Self::AmdRadeonIntegrated | Self::AppleSiliconGpu => GpuTier::MainstreamIntegrated,
+            Self::IntelGma
+            | Self::IntelHdLegacy
+            | Self::IntelHdModern
+            | Self::IntelIris
+            | Self::IntelUhd
+            | Self::AtiRadeonXpress
+            | Self::AmdTeraScaleApu
+            | Self::AmdGcnApu
+            | Self::ArmMali
+            | Self::QualcommAdreno
+            | Self::BroadcomVideoCore => GpuTier::UltraLowIntegrated,
+            Self::IntelIrisXe
+            | Self::IntelArcIgpu
+            | Self::AmdRadeonIntegrated
+            | Self::AmdRdna2Igpu
+            | Self::AmdRdna3Igpu
+            | Self::AmdRdna35Igpu
+            | Self::AppleSiliconGpu => GpuTier::MainstreamIntegrated,
             Self::IntelArc | Self::NvidiaGeForceEntry | Self::AmdRadeonDiscrete => {
                 GpuTier::DiscreteMainstream
             }
@@ -242,14 +336,31 @@ impl GpuModel {
         }
     }
 
+    pub const fn is_integrated(self) -> bool {
+        matches!(
+            self.tier(),
+            GpuTier::UltraLowIntegrated | GpuTier::MainstreamIntegrated
+        )
+    }
+
     pub const fn default_backend(self) -> GpuBackend {
         match self {
-            Self::IntelIris | Self::IntelArc => GpuBackend::OpenCl,
-            Self::IntelDataCenterMax => GpuBackend::OneApi,
+            Self::IntelGma | Self::AtiRadeonXpress => GpuBackend::CpuFallback,
+            Self::IntelHdLegacy
+            | Self::IntelHdModern
+            | Self::IntelIris
+            | Self::IntelUhd
+            | Self::IntelIrisXe
+            | Self::IntelArc => GpuBackend::OpenCl,
+            Self::IntelArcIgpu | Self::IntelDataCenterMax => GpuBackend::OneApi,
             Self::ArmMali | Self::QualcommAdreno | Self::BroadcomVideoCore => GpuBackend::Vulkan,
             Self::AppleSiliconGpu => GpuBackend::Metal,
-            Self::AmdRadeonIntegrated | Self::AmdRadeonDiscrete => GpuBackend::OpenCl,
-            Self::AmdInstinct => GpuBackend::Rocm,
+            Self::AmdTeraScaleApu
+            | Self::AmdGcnApu
+            | Self::AmdRadeonIntegrated
+            | Self::AmdRdna2Igpu
+            | Self::AmdRadeonDiscrete => GpuBackend::OpenCl,
+            Self::AmdRdna3Igpu | Self::AmdRdna35Igpu | Self::AmdInstinct => GpuBackend::Rocm,
             Self::NvidiaGeForceEntry
             | Self::NvidiaGeForceHigh
             | Self::NvidiaAmpereDataCenter
@@ -261,9 +372,20 @@ impl GpuModel {
 
     pub const fn vram_mb(self) -> u32 {
         match self {
-            Self::IntelIris | Self::ArmMali | Self::QualcommAdreno | Self::BroadcomVideoCore => 256,
-            Self::AmdRadeonIntegrated => 512,
-            Self::NvidiaGeForceEntry => 2048,
+            Self::IntelGma | Self::AtiRadeonXpress => 128,
+            Self::IntelHdLegacy
+            | Self::IntelIris
+            | Self::AmdTeraScaleApu
+            | Self::ArmMali
+            | Self::QualcommAdreno
+            | Self::BroadcomVideoCore => 256,
+            Self::IntelHdModern
+            | Self::IntelUhd
+            | Self::AmdGcnApu
+            | Self::AmdRadeonIntegrated => 512,
+            Self::IntelIrisXe | Self::AmdRdna2Igpu => 1024,
+            Self::IntelArcIgpu | Self::AmdRdna3Igpu | Self::NvidiaGeForceEntry => 2048,
+            Self::AmdRdna35Igpu => 4096,
             Self::IntelArc | Self::AmdRadeonDiscrete | Self::AppleSiliconGpu => 8192,
             Self::NvidiaGeForceHigh => 24_576,
             Self::NvidiaAmpereDataCenter | Self::NvidiaHopperH100 => 81_920,
@@ -275,14 +397,40 @@ impl GpuModel {
 
     pub const fn description(self) -> &'static str {
         match self {
-            Self::IntelIris => "Intel HD / UHD / Iris / Iris Plus / Iris Xe iGPU",
+            Self::IntelGma => "Intel Extreme Graphics / GMA 900..4500MHD (Gen1-Gen4)",
+            Self::IntelHdLegacy => "Intel HD Graphics 1000..5000 (Gen5 Ironlake - Gen7.5 Haswell)",
+            Self::IntelHdModern => "Intel HD Graphics 510..630 (Gen8 Broadwell - Gen9.5 Kaby Lake)",
+            Self::IntelIris => "Intel Iris / Iris Pro / Iris Plus iGPU (Gen7.5-Gen11)",
+            Self::IntelUhd => "Intel UHD Graphics 600..770 (Coffee Lake - Raptor Lake)",
+            Self::IntelIrisXe => "Intel Iris Xe / Xe-LP iGPU (11th-13th Gen Core)",
+            Self::IntelArcIgpu => {
+                "Intel Arc Integrated Graphics (Xe-LPG Meteor/Arrow & Xe2-LPG Lunar/Panther Lake)"
+            }
             Self::IntelArc => "Intel Arc A380..A770 / B580 Discrete",
             Self::IntelDataCenterMax => "Intel Data Center GPU Max (Ponte Vecchio)",
             Self::ArmMali => "ARM Mali-G31..Immortalis-G925 Mobile/SBC GPU",
             Self::QualcommAdreno => "Qualcomm Adreno 505..830 Mobile GPU",
             Self::BroadcomVideoCore => "Broadcom VideoCore IV/VI/VII (Raspberry Pi)",
             Self::AppleSiliconGpu => "Apple M1..M4 Ultra Unified Metal GPU",
-            Self::AmdRadeonIntegrated => "AMD Radeon Vega / RDNA2 / RDNA3 iGPU",
+            Self::AtiRadeonXpress => "ATI/AMD Radeon Xpress 200 / X1200 / HD 3000-4290 Chipset IGP",
+            Self::AmdTeraScaleApu => {
+                "AMD Radeon HD 6000D/7000D/8000D APU (TeraScale 2/3: Brazos/Llano/Trinity/Richland)"
+            }
+            Self::AmdGcnApu => {
+                "AMD Radeon R2..R7 APU (GCN 1-3: Kabini/Kaveri/Carrizo/Bristol/Stoney Ridge)"
+            }
+            Self::AmdRadeonIntegrated => {
+                "AMD Radeon Vega 3..11 iGPU (GCN 5: Ryzen 2000G-5000G / Athlon)"
+            }
+            Self::AmdRdna2Igpu => {
+                "AMD Radeon 610M / 660M / 680M / Raphael & Van Gogh RDNA 2 iGPU"
+            }
+            Self::AmdRdna3Igpu => {
+                "AMD Radeon 740M / 760M / 780M RDNA 3 iGPU (Ryzen 7040/8040/8000G)"
+            }
+            Self::AmdRdna35Igpu => {
+                "AMD Radeon 840M..890M / 8050S / 8060S RDNA 3.5 iGPU (Ryzen AI 300 Strix/Krackan)"
+            }
             Self::AmdRadeonDiscrete => "AMD Radeon RX 400..9000 Discrete",
             Self::AmdInstinct => "AMD Instinct MI100 / MI250X / MI300X / MI325X",
             Self::NvidiaGeForceEntry => "NVIDIA GT 710 / GTX 750 / GTX 1050 / RTX 3050",
@@ -380,14 +528,33 @@ impl GpuDevice {
     }
 
     pub fn inferred_model(&self) -> Option<GpuModel> {
-        if self.vendor != GpuVendor::Nvidia {
-            return None;
-        }
         let id = self.device_id.trim().to_ascii_lowercase();
-        match id.as_str() {
-            "0x2330" | "0x2331" | "0x2322" | "0x2324" | "0x2339" | "0x233a" | "0x2321"
-            | "0x2329" => Some(GpuModel::NvidiaHopperH100),
-            "0x2335" | "0x233b" | "0x233d" => Some(GpuModel::NvidiaHopperH200),
+        match self.vendor {
+            GpuVendor::Nvidia => match id.as_str() {
+                "0x2330" | "0x2331" | "0x2322" | "0x2324" | "0x2339" | "0x233a" | "0x2321"
+                | "0x2329" => Some(GpuModel::NvidiaHopperH100),
+                "0x2335" | "0x233b" | "0x233d" => Some(GpuModel::NvidiaHopperH200),
+                _ => None,
+            },
+            GpuVendor::Intel => match id.as_str() {
+                "0x2a42" | "0x2772" | "0x29c2" => Some(GpuModel::IntelGma),
+                "0x0166" | "0x0412" | "0x0a16" => Some(GpuModel::IntelHdLegacy),
+                "0x1912" | "0x5912" | "0x5916" => Some(GpuModel::IntelHdModern),
+                "0x3e92" | "0x9bc5" | "0x4680" | "0xa780" => Some(GpuModel::IntelUhd),
+                "0x9a49" | "0x46a6" | "0xa7a0" => Some(GpuModel::IntelIrisXe),
+                "0x7d55" | "0x7dd5" | "0x64a0" => Some(GpuModel::IntelArcIgpu),
+                _ => None,
+            },
+            GpuVendor::Amd => match id.as_str() {
+                "0x9710" | "0x9610" | "0x791e" => Some(GpuModel::AtiRadeonXpress),
+                "0x9901" | "0x9802" | "0x9640" => Some(GpuModel::AmdTeraScaleApu),
+                "0x130f" | "0x9851" | "0x9874" => Some(GpuModel::AmdGcnApu),
+                "0x15dd" | "0x1636" | "0x1638" | "0x15d8" => Some(GpuModel::AmdRadeonIntegrated),
+                "0x1681" | "0x164e" | "0x163f" => Some(GpuModel::AmdRdna2Igpu),
+                "0x15bf" | "0x15c8" => Some(GpuModel::AmdRdna3Igpu),
+                "0x150e" | "0x1586" => Some(GpuModel::AmdRdna35Igpu),
+                _ => None,
+            },
             _ => None,
         }
     }
@@ -434,7 +601,7 @@ mod tests {
             assert_eq!(GpuModel::parse(gpu.name()), Some(gpu));
             let cfg = gpu.launch_config(AlgorithmId::KawPowRvn);
             assert!(cfg.workgroup_size >= 64);
-            assert!(cfg.vram_budget_mb >= 256);
+            assert!(cfg.vram_budget_mb >= 128);
             seen_tiers[gpu.tier() as usize] = true;
         }
         assert!(seen_tiers.iter().all(|&x| x));
@@ -506,5 +673,37 @@ mod tests {
             effective_max_run_secs(Some(GpuModel::IntelIris), &[], None, true),
             None
         );
+    }
+
+    #[test]
+    fn covers_all_intel_and_amd_integrated_gpus() {
+        let intel_igpus = [
+            GpuModel::IntelGma,
+            GpuModel::IntelHdLegacy,
+            GpuModel::IntelHdModern,
+            GpuModel::IntelIris,
+            GpuModel::IntelUhd,
+            GpuModel::IntelIrisXe,
+            GpuModel::IntelArcIgpu,
+        ];
+        let amd_igpus = [
+            GpuModel::AtiRadeonXpress,
+            GpuModel::AmdTeraScaleApu,
+            GpuModel::AmdGcnApu,
+            GpuModel::AmdRadeonIntegrated,
+            GpuModel::AmdRdna2Igpu,
+            GpuModel::AmdRdna3Igpu,
+            GpuModel::AmdRdna35Igpu,
+        ];
+        for g in intel_igpus {
+            assert_eq!(g.vendor(), GpuVendor::Intel);
+            assert!(g.is_integrated());
+            assert_eq!(GpuModel::parse(g.name()), Some(g));
+        }
+        for g in amd_igpus {
+            assert_eq!(g.vendor(), GpuVendor::Amd);
+            assert!(g.is_integrated());
+            assert_eq!(GpuModel::parse(g.name()), Some(g));
+        }
     }
 }

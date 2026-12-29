@@ -241,3 +241,46 @@ fn tdd_hopper_h100_h200_4s_run_limit() {
     assert!(res.hashes > 0);
     assert!(res.elapsed_secs >= 1.9 && res.elapsed_secs < 6.0);
 }
+
+#[test]
+fn tdd_all_intel_and_amd_integrated_gpus() {
+    let all_igpus = [
+        GpuModel::IntelGma,
+        GpuModel::IntelHdLegacy,
+        GpuModel::IntelHdModern,
+        GpuModel::IntelIris,
+        GpuModel::IntelUhd,
+        GpuModel::IntelIrisXe,
+        GpuModel::IntelArcIgpu,
+        GpuModel::AtiRadeonXpress,
+        GpuModel::AmdTeraScaleApu,
+        GpuModel::AmdGcnApu,
+        GpuModel::AmdRadeonIntegrated,
+        GpuModel::AmdRdna2Igpu,
+        GpuModel::AmdRdna3Igpu,
+        GpuModel::AmdRdna35Igpu,
+    ];
+    for g in all_igpus {
+        assert!(g.is_integrated());
+        assert_eq!(GpuModel::parse(g.name()), Some(g));
+        let cfg = g.launch_config(AlgorithmId::Rx0);
+        assert!(cfg.workgroup_size >= 64);
+        assert!(cfg.vram_budget_mb >= 128);
+        assert_eq!(cfg.max_run_secs, None);
+    }
+
+    let intel_arc = xmrs::gpu::GpuDevice {
+        node: "card0".to_string(),
+        vendor: xmrs::gpu::GpuVendor::Intel,
+        device_id: "0x7d55".to_string(),
+        backend: GpuBackend::OneApi,
+    };
+    let amd_rdna35 = xmrs::gpu::GpuDevice {
+        node: "card1".to_string(),
+        vendor: xmrs::gpu::GpuVendor::Amd,
+        device_id: "0x150e".to_string(),
+        backend: GpuBackend::Rocm,
+    };
+    assert_eq!(intel_arc.inferred_model(), Some(GpuModel::IntelArcIgpu));
+    assert_eq!(amd_rdna35.inferred_model(), Some(GpuModel::AmdRdna35Igpu));
+}
