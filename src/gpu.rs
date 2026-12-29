@@ -313,8 +313,6 @@ impl GpuModel {
             Self::ArmMali => GpuVendor::ArmMali,
             Self::QualcommAdreno => GpuVendor::QualcommAdreno,
             Self::BroadcomVideoCore => GpuVendor::BroadcomVideoCore,
-            Self::Commodore => GpuVendor::Commodore,
-            Self::Atari => GpuVendor::Atari,
             Self::AppleSiliconGpu => GpuVendor::Apple,
             Self::AtiRadeonXpress
             | Self::AmdTeraScaleApu
