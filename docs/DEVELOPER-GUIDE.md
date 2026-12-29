@@ -4,6 +4,7 @@
 `xmrs` is a pure-Rust (`std`-only, `edition = "2021"`) port of **XMRig (`v6.27.0`)** with zero external crate dependencies.
 
 ## 2. Module Map
+- `src/arch.rs` — 16-bit, 32-bit, and 64-bit CISC & RISC architecture registry (`24` ISAs across all major vendors), host `/proc/cpuinfo` brand detection, and `no_std` scratchpad sizing.
 - `src/algorithm.rs` — 37 `AlgorithmId` variants, family mapping, L2/L3 memory sizing, iteration counts.
 - `src/json.rs` — Recursive-descent JSON parser and serializer (`JsonValue`).
 - `src/config.rs` — XMRig `config.json` loader and CLI argument parser.

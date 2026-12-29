@@ -1,6 +1,8 @@
-//! XMRig-compatible PoW algorithm registry and metadata.
+//! XMRig-compatible PoW algorithm registry and metadata (no_std compatible).
 
-use std::fmt;
+use core::fmt;
+
+use crate::arch::BitWidth;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u32)]
@@ -167,23 +169,49 @@ impl AlgorithmId {
         }
     }
 
-    pub const fn l3_memory(self) -> usize {
+    pub const fn l3_memory_u64(self) -> u64 {
         let pow = ((self as u32) >> 16) & 0xff;
         if pow == 0 || pow > 30 {
+            0
+        } else {
+            1u64 << pow
+        }
+    }
+
+    pub const fn l3_memory(self) -> usize {
+        let pow = ((self as u32) >> 16) & 0xff;
+        if pow == 0 || pow >= (usize::BITS as u32) {
             0
         } else {
             1usize << pow
         }
     }
 
-    pub const fn l2_memory(self) -> usize {
+    pub const fn l2_memory_u64(self) -> u64 {
         if matches!(self.family(), AlgorithmFamily::RandomX) {
             let pow = ((self as u32) >> 8) & 0xff;
             if pow > 0 && pow <= 30 {
+                return 1u64 << pow;
+            }
+        }
+        0
+    }
+
+    pub const fn l2_memory(self) -> usize {
+        if matches!(self.family(), AlgorithmFamily::RandomX) {
+            let pow = ((self as u32) >> 8) & 0xff;
+            if pow > 0 && pow < (usize::BITS as u32) {
                 return 1usize << pow;
             }
         }
         0
+    }
+
+    pub const fn effective_scratchpad(self, width: BitWidth) -> usize {
+        match width {
+            BitWidth::Bit16 => 4096,
+            BitWidth::Bit32 | BitWidth::Bit64 => self.l3_memory(),
+        }
     }
 
     pub const fn cn_iterations(self) -> usize {

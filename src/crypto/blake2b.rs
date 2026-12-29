@@ -69,10 +69,10 @@ fn compress(h: &mut [u64; 8], block: &[u8; 128], t: u128, last: bool) {
     }
 }
 
-pub fn blake2b(input: &[u8], out_len: usize) -> Vec<u8> {
-    assert!((1..=64).contains(&out_len));
+pub fn blake2b_fixed<const N: usize>(input: &[u8]) -> [u8; N] {
+    assert!((1..=64).contains(&N));
     let mut h = IV;
-    h[0] ^= 0x0101_0000 ^ (out_len as u64);
+    h[0] ^= 0x0101_0000 ^ (N as u64);
 
     let mut offset = 0usize;
     let mut t: u128 = 0;
@@ -94,17 +94,17 @@ pub fn blake2b(input: &[u8], out_len: usize) -> Vec<u8> {
     for i in 0..8 {
         full[i * 8..(i + 1) * 8].copy_from_slice(&h[i].to_le_bytes());
     }
-    full[..out_len].to_vec()
+    let mut out = [0u8; N];
+    out.copy_from_slice(&full[..N]);
+    out
 }
 
 pub fn blake2b_256(input: &[u8]) -> [u8; 32] {
-    let v = blake2b(input, 32);
-    v.try_into().unwrap()
+    blake2b_fixed::<32>(input)
 }
 
 pub fn blake2b_512(input: &[u8]) -> [u8; 64] {
-    let v = blake2b(input, 64);
-    v.try_into().unwrap()
+    blake2b_fixed::<64>(input)
 }
 
 #[cfg(test)]

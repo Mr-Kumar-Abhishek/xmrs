@@ -18,7 +18,7 @@
 ## 3. Non-Functional Requirements
 - **`NFR-1` Memory Safety:** Pure safe Rust (`#![forbid(unsafe_code)]` where practical, zero raw pointer arithmetic).
 - **`NFR-2` Zero External Dependencies:** Standard library (`std`) only in `Cargo.toml`.
-- **`NFR-3` Portability:** Builds cleanly on `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-gnu`.
+- **`NFR-3` Multi-Architecture Portability (16-bit to 64-bit CISC & RISC):** Support `16-bit`, `32-bit`, and `64-bit` processors across all major CISC (`x86_16`, `msp430`, `z8000`, `pdp11`, `x86`, `m68k`, `s390`, `x86_64`, `s390x`) and RISC (`avr`, `risc16`, `arm32`, `riscv32`, `mips32`, `powerpc32`, `sparc32`, `xtensa`, `wasm32`, `aarch64`, `riscv64`, `powerpc64`, `sparc64`, `mips64`, `loongarch64`) families and vendors, with `#![no_std]` core support and endian-safe little-endian byte codecs.
 - **`NFR-4` Determinism:** Crypto primitives match published NIST / RFC / Ethereum test vectors bit-for-bit.
 - **`NFR-5` Observability:** Live hashrate (`10s`, `60s`, total) and share acceptance/rejection counters.
 - **`NFR-6` Security Hygiene:** Zero hardcoded secrets; verified clean by `gitleaks`.

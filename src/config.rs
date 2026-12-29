@@ -94,6 +94,7 @@ pub struct Config {
     pub retry_pause: u64,
     pub algo: AlgorithmId,
     pub bench_hashes: Option<u64>,
+    pub show_arch_info: bool,
     pub show_help: bool,
     pub show_version: bool,
 }
@@ -111,6 +112,7 @@ impl Default for Config {
             retry_pause: 5,
             algo: AlgorithmId::Rx0,
             bench_hashes: None,
+            show_arch_info: false,
             show_help: false,
             show_version: false,
         }
@@ -248,6 +250,7 @@ impl Config {
             match arg {
                 "-h" | "--help" => cfg.show_help = true,
                 "-V" | "--version" => cfg.show_version = true,
+                "--arch-info" => cfg.show_arch_info = true,
                 "-c" | "--config" => idx += 1,
                 "-o" | "--url" => {
                     idx += 1;

@@ -37,9 +37,54 @@ jobs:
         timeout-minutes: 4
         run: cargo build --release
 
-      - name: Smoke-test CLI and benchmark
+      - name: Smoke-test CLI, multi-arch info, and benchmark
         timeout-minutes: 4
         run: |
           timeout 240s ./target/release/xmrs --version
           timeout 240s ./target/release/xmrs --help
+          timeout 240s ./target/release/xmrs --arch-info
           timeout 240s ./target/release/xmrs --bench=16 -a cn-pico -t 2
+
+  multi-arch-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install latest stable Rust toolchain + 32/64/embedded CISC & RISC targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: >
+            aarch64-unknown-linux-gnu,
+            riscv64gc-unknown-linux-gnu,
+            powerpc64le-unknown-linux-gnu,
+            loongarch64-unknown-linux-gnu,
+            s390x-unknown-linux-gnu,
+            i686-unknown-linux-gnu,
+            armv7-unknown-linux-gnueabihf,
+            thumbv6m-none-eabi,
+            riscv32i-unknown-none-elf
+
+      - name: Cross-check 32-bit & 64-bit CISC/RISC Linux targets
+        timeout-minutes: 4
+        run: |
+          for target in \
+            aarch64-unknown-linux-gnu \
+            riscv64gc-unknown-linux-gnu \
+            powerpc64le-unknown-linux-gnu \
+            loongarch64-unknown-linux-gnu \
+            s390x-unknown-linux-gnu \
+            i686-unknown-linux-gnu \
+            armv7-unknown-linux-gnueabihf; do
+            echo "=== Checking $target ==="
+            cargo check --target "$target"
+          done
+
+      - name: Cross-check no_std core (16-bit/embedded constrained RISC)
+        timeout-minutes: 4
+        run: |
+          for target in thumbv6m-none-eabi riscv32i-unknown-none-elf; do
+            echo "=== Checking no_std $target ==="
+            cargo check --lib --no-default-features --target "$target"
+          done

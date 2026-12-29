@@ -1,13 +1,18 @@
-//! Unified PoW hashing dispatcher.
+//! Unified PoW hashing dispatcher (std & no_std core).
 
 pub mod aes;
 pub mod blake2b;
-pub mod cryptonight;
 pub mod keccak;
+
+#[cfg(feature = "std")]
+pub mod cryptonight;
+#[cfg(feature = "std")]
 pub mod randomx;
 
+#[cfg(feature = "std")]
 use crate::algorithm::{AlgorithmFamily, AlgorithmId};
 
+#[cfg(feature = "std")]
 pub fn hash_blob(algo: AlgorithmId, blob: &[u8], seed: &[u8; 32]) -> [u8; 32] {
     match algo.family() {
         AlgorithmFamily::RandomX => randomx::randomx_hash(blob, seed, algo),

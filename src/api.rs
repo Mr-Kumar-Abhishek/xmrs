@@ -9,6 +9,7 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use crate::algorithm::AlgorithmId;
+use crate::arch::CpuProfile;
 use crate::json::JsonValue;
 
 #[derive(Clone)]
@@ -53,12 +54,30 @@ impl ApiMetrics {
             ]),
         );
 
+        let profile = CpuProfile::detect();
         let mut root = BTreeMap::new();
         root.insert(
             "version".to_string(),
             JsonValue::String(env!("CARGO_PKG_VERSION").to_string()),
         );
         root.insert("kind".to_string(), JsonValue::String("xmrs".to_string()));
+        root.insert(
+            "arch".to_string(),
+            JsonValue::String(profile.arch.name().to_string()),
+        );
+        root.insert(
+            "isa_class".to_string(),
+            JsonValue::String(profile.isa_class.as_str().to_string()),
+        );
+        root.insert(
+            "bit_width".to_string(),
+            JsonValue::Number(profile.bit_width.bits() as f64),
+        );
+        root.insert(
+            "endianness".to_string(),
+            JsonValue::String(profile.endianness.as_str().to_string()),
+        );
+        root.insert("cpu_brand".to_string(), JsonValue::String(profile.brand));
         root.insert(
             "worker_id".to_string(),
             JsonValue::String(self.worker_id.clone()),

@@ -7,6 +7,7 @@ use std::sync::{mpsc, Arc};
 use std::time::{Duration, Instant};
 
 use xmrs::api::{ApiMetrics, ApiServer};
+use xmrs::arch::{CpuArch, CpuProfile};
 use xmrs::bench::run_benchmark;
 use xmrs::config::Config;
 use xmrs::stratum::{ServerMessage, StratumClient};
@@ -30,6 +31,7 @@ fn print_help() {
            -t, --threads=N              Number of CPU worker threads\n\
            -c, --config=FILE            Load XMRig-compatible JSON configuration\n\
                --bench[=N]              Run deterministic hash benchmark for N hashes\n\
+               --arch-info              Print host CPU & 16/32/64-bit CISC/RISC support\n\
                --http-enabled           Enable HTTP summary API\n\
                --http-host=HOST         HTTP API bind host (default 127.0.0.1)\n\
                --http-port=PORT         HTTP API bind port\n\
@@ -38,6 +40,25 @@ fn print_help() {
            -h, --help                   Display this help and exit\n\
            -V, --version                Display version information and exit"
     );
+}
+
+fn print_arch_info() {
+    let p = CpuProfile::detect();
+    println!(
+        "Host CPU: arch={} width={} isa={} endian={} brand={}",
+        p.arch, p.bit_width, p.isa_class, p.endianness, p.brand
+    );
+    println!("Supported architectures (16-bit to 64-bit CISC & RISC):");
+    for &arch in CpuArch::all_supported() {
+        println!(
+            "  {:<12} {:<6} {:<4} {:<13} {}",
+            arch.name(),
+            arch.bit_width(),
+            arch.isa_class(),
+            arch.default_endian(),
+            arch.brands()
+        );
+    }
 }
 
 fn main() {
@@ -56,6 +77,10 @@ fn main() {
     }
     if cfg.show_help {
         print_help();
+        return;
+    }
+    if cfg.show_arch_info {
+        print_arch_info();
         return;
     }
 

@@ -1,11 +1,22 @@
-//! xmrs — Pure-Rust port of XMRig.
+//! xmrs — Pure-Rust port of XMRig (16-bit to 64-bit CISC & RISC).
+
+#![cfg_attr(not(feature = "std"), no_std)]
 
 pub mod algorithm;
-pub mod api;
-pub mod bench;
-pub mod config;
+pub mod arch;
 pub mod crypto;
+
+#[cfg(feature = "std")]
+pub mod api;
+#[cfg(feature = "std")]
+pub mod bench;
+#[cfg(feature = "std")]
+pub mod config;
+#[cfg(feature = "std")]
 pub mod job;
+#[cfg(feature = "std")]
 pub mod json;
+#[cfg(feature = "std")]
 pub mod stratum;
+#[cfg(feature = "std")]
 pub mod worker;

@@ -8,6 +8,7 @@ use std::thread;
 use std::time::Instant;
 
 use xmrs::algorithm::AlgorithmId;
+use xmrs::arch::{BitWidth, CpuArch, CpuProfile, IsaClass};
 use xmrs::api::{ApiMetrics, ApiServer};
 use xmrs::bench::run_benchmark;
 use xmrs::config::{Config, PoolConfig};
@@ -130,8 +131,25 @@ fn tdd_http_summary_api_with_bearer_auth() {
     assert!(r2.starts_with("HTTP/1.1 200"));
     assert!(r2.contains("\"worker_id\":\"ci-worker\""));
     assert!(r2.contains("\"shares_good\":3"));
+    assert!(r2.contains("\"isa_class\":\""));
+    assert!(r2.contains("\"bit_width\":"));
 
     srv.stop();
+}
+
+#[test]
+fn tdd_multi_arch_cisc_risc_16_to_64_bit() {
+    let profile = CpuProfile::detect();
+    assert!(!profile.brand.is_empty());
+    assert!(CpuArch::all_supported().len() >= 24);
+    assert_eq!(CpuArch::X86_16.bit_width(), BitWidth::Bit16);
+    assert_eq!(CpuArch::X86_16.isa_class(), IsaClass::Cisc);
+    assert_eq!(CpuArch::Avr.bit_width(), BitWidth::Bit16);
+    assert_eq!(CpuArch::Avr.isa_class(), IsaClass::Risc);
+    assert_eq!(CpuArch::S390x.isa_class(), IsaClass::Cisc);
+    assert_eq!(CpuArch::Aarch64.isa_class(), IsaClass::Risc);
+    assert_eq!(CpuArch::RiscV64.isa_class(), IsaClass::Risc);
+    assert_eq!(AlgorithmId::Cn0.effective_scratchpad(BitWidth::Bit16), 4096);
 }
 
 #[test]
