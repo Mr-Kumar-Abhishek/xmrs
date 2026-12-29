@@ -4,7 +4,7 @@
   <card id="home" title="xmrs">
     <p>xmrs v0.1.0 - Pure-Rust XMRig port.</p>
     <p>81 CPUs (2-64 bit, Historical, Smartphone, Amiga, Atari, Frontech, HCL) &amp; 32 GPUs (Intel/AMD iGPUs, H100/H200 4s/2s cap).</p>
-    <p><a href="#cocomo">COCOMO (USD)</a> | <a href="index.html">HTML5</a></p>
+    <p><a href="#cocomo">COCOMO (USD)</a> | <a href="user-guide.html">User Guide</a> | <a href="developer-guide.html">Dev Guide</a> | <a href="index.html">HTML5</a></p>
   </card>
   <card id="cocomo" title="xmrs COCOMO">
     <p>SLOC: 4,895 (20 files)</p>

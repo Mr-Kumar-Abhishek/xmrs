@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xmrs — Developer Guide</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.75rem 0 1.25rem; }
+    nav a { background: var(--card); border: 1px solid var(--border); padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.9rem; }
+    pre { background: #010409; border: 1px solid var(--border); border-radius: 6px; padding: 0.85rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.65rem; text-align: left; }
+    th { background: #1f242c; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>xmrs — Developer Guide</h1>
+    <nav aria-label="Documentation Navigation">
+      <a href="index.html">Home</a>
+      <a href="user-guide.html">User Guide</a>
+      <a href="DEVELOPER-GUIDE.md">Markdown Source</a>
+      <a href="SRS.md">SRS</a>
+      <a href="SDD.md">SDD</a>
+      <a href="TDD.md">TDD</a>
+      <a href="cocomo.html">COCOMO (USD)</a>
+    </nav>
+
+    <section class="card">
+      <h2>1. Architecture &amp; Data Flow</h2>
+      <pre>config.json / CLI flags
+       |
+       v
+ Config::from_args --&gt; effective_max_run_secs() (H100/H200: 4s default / 2s strict)
+       |
+       +--&gt; --bench --&gt; run_benchmark_with_limit() --&gt; WorkerPool::start_with_limit() --&gt; pool.wait()
+       |
+       +--&gt; StratumClient::connect_failover()
+                 +--&gt; JobNotification --&gt; WorkerPool::start_with_limit() --&gt; hash_blob()
+                 +--&lt; share_rx (mpsc)
+                 +--&gt; ApiServer (/1/summary, /2/summary)</pre>
+    </section>
+
+    <section class="card">
+      <h2>2. Module Map</h2>
+      <table>
+        <thead><tr><th>Module</th><th>Scope</th><th>Responsibility</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/arch.rs</code></td><td><code>#![no_std]</code> + <code>std</code></td><td>81 <code>CpuArch</code> variants, <code>BitWidth</code> (2..64), <code>IsaClass</code>, <code>CpuCategory</code>, <code>/proc/cpuinfo</code></td></tr>
+          <tr><td><code>src/gpu.rs</code></td><td><code>#![no_std]</code> + <code>std</code></td><td>32 <code>GpuModel</code> profiles, <code>HOPPER_MAX_RUN_SECS=4</code>, <code>HOPPER_STRICT_MAX_RUN_SECS=2</code>, <code>/sys/class/drm</code></td></tr>
+          <tr><td><code>src/algorithm.rs</code></td><td><code>#![no_std]</code></td><td>37 <code>AlgorithmId</code> variants, <code>effective_scratchpad(width)</code></td></tr>
+          <tr><td><code>src/crypto/micro.rs</code></td><td><code>#![no_std]</code></td><td>Zero-allocation <code>micro_pow_hash(input, width)</code> for 2/4/8-bit CPUs</td></tr>
+          <tr><td><code>src/crypto/*</code></td><td><code>#![no_std]</code> / <code>std</code></td><td>Keccak-256, Blake2b-256/512, AES-128, CryptoNight, RandomX VM</td></tr>
+          <tr><td><code>src/config.rs</code></td><td><code>std</code></td><td>XMRig JSON &amp; CLI parser (<code>--gpu-model</code>, <code>--hopper-2s</code>, <code>--max-run-secs</code>)</td></tr>
+          <tr><td><code>src/worker.rs</code> &amp; <code>src/bench.rs</code></td><td><code>std</code></td><td><code>WorkerPool::start_with_limit</code>, <code>wait()</code>, <code>stop()</code>, <code>run_benchmark_with_limit</code></td></tr>
+          <tr><td><code>src/api.rs</code></td><td><code>std</code></td><td>HTTP/1.1 <code>/1/summary</code> &amp; <code>/2/summary</code> with Bearer auth</td></tr>
+          <tr><td><code>tests/integration.rs</code></td><td><code>std</code></td><td>End-to-end TDD suite (executed exclusively in CI/CD)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. Extending xmrs &amp; CI/CD Policy</h2>
+      <ul>
+        <li><strong>Adding a CPU:</strong> Add to <code>CpuArch</code> &amp; <code>ALL_ARCHES</code> in <code>src/arch.rs</code>, update <code>parse</code>/<code>name</code>/<code>bit_width</code>/<code>isa_class</code>/<code>default_endian</code>/<code>category</code>/<code>brands</code>, and update count assertions.</li>
+        <li><strong>Adding a GPU:</strong> Add to <code>GpuModel</code> &amp; <code>ALL_GPUS</code> in <code>src/gpu.rs</code>, keeping core <code>#![no_std]</code>-clean.</li>
+        <li><strong>CI/CD &amp; Security:</strong> All <code>cargo test --verbose</code>, release builds, 7 Linux multi-arch targets, 2 <code>#![no_std]</code> embedded targets (<code>thumbv6m-none-eabi</code>, <code>riscv32i-unknown-none-elf</code>), and <code>gitleaks</code> checks run with <code>timeout-minutes: 4</code>.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

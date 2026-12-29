@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xmrs — User Guide</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.75rem 0 1.25rem; }
+    nav a { background: var(--card); border: 1px solid var(--border); padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.9rem; }
+    pre { background: #010409; border: 1px solid var(--border); border-radius: 6px; padding: 0.85rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.65rem; text-align: left; }
+    th { background: #1f242c; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>xmrs — User Guide</h1>
+    <nav aria-label="Documentation Navigation">
+      <a href="index.html">Home</a>
+      <a href="developer-guide.html">Developer Guide</a>
+      <a href="USER-GUIDE.md">Markdown Source</a>
+      <a href="cocomo.html">COCOMO (USD)</a>
+      <a href="https://github.com/Mr-Kumar-Abhishek/xmrs">GitHub Repo</a>
+    </nav>
+
+    <section class="card">
+      <h2>1. Building &amp; Quick Start</h2>
+      <pre>git clone https://github.com/Mr-Kumar-Abhishek/xmrs.git
+cd xmrs
+cargo build --release
+./target/release/xmrs --version
+./target/release/xmrs --arch-info
+./target/release/xmrs --gpu-info</pre>
+    </section>
+
+    <section class="card">
+      <h2>2. CLI Flag Reference</h2>
+      <table>
+        <thead><tr><th>Flag</th><th>Value</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>-o, --url</code></td><td><code>HOST:PORT</code></td><td>Stratum pool address</td></tr>
+          <tr><td><code>-u, --user</code></td><td><code>USERNAME</code></td><td>Wallet or pool username</td></tr>
+          <tr><td><code>-p, --pass</code></td><td><code>PASSWORD</code></td><td>Pool password</td></tr>
+          <tr><td><code>-a, --algo</code></td><td><code>ALGO</code></td><td><code>rx/0</code>, <code>rx/wow</code>, <code>rx/arq</code>, <code>cn/0</code>, <code>cn/1</code>, <code>cn/2</code>, <code>cn-lite/0</code>, <code>cn-pico</code></td></tr>
+          <tr><td><code>-t, --threads</code></td><td><code>N</code></td><td>CPU worker thread count</td></tr>
+          <tr><td><code>-c, --config</code></td><td><code>FILE</code></td><td>Load XMRig-compatible <code>config.json</code></td></tr>
+          <tr><td><code>--bench[=N]</code></td><td><code>[N]</code></td><td>Deterministic hash benchmark</td></tr>
+          <tr><td><code>--arch-info</code></td><td>—</td><td>List all 81 supported CPU architectures</td></tr>
+          <tr><td><code>--gpu-info</code></td><td>—</td><td>List detected DRM/PCI GPUs &amp; all 32 GPU profiles</td></tr>
+          <tr><td><code>--gpu-model</code></td><td><code>MODEL</code></td><td>Select GPU profile (<code>h100</code>, <code>h200</code>, <code>intel-arc-igpu</code>, <code>amd-rdna35-igpu</code>, <code>amiga-aga</code>, <code>atari-gpu</code>, <code>frontech-gpu</code>, <code>hcl-gpu</code>)</td></tr>
+          <tr><td><code>--hopper-2s</code></td><td>—</td><td>Tighten NVIDIA H100/H200 run cap to 2 seconds</td></tr>
+          <tr><td><code>--max-run-secs</code></td><td><code>N</code></td><td>Override maximum run duration in seconds (H100/H200 clamped to &le; 4s)</td></tr>
+          <tr><td><code>--opencl / --cuda</code></td><td>—</td><td>Enable OpenCL / CUDA backend</td></tr>
+          <tr><td><code>--http-enabled</code></td><td>—</td><td>Enable HTTP <code>/1/summary</code> &amp; <code>/2/summary</code> API</td></tr>
+          <tr><td><code>--http-host / --http-port</code></td><td><code>HOST / PORT</code></td><td>HTTP API bind host &amp; port</td></tr>
+          <tr><td><code>--http-access-token</code></td><td><code>TOKEN</code></td><td>Bearer token for HTTP API authentication</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. Hardware Support Summary</h2>
+      <ul>
+        <li><strong>81 CPU Architectures:</strong> 2-bit to 64-bit CISC &amp; RISC, 20+ historical CPUs (ENIAC, IBM 360, VAX, Alpha, Cray, Itanium), 15 smartphone SoCs (MediaTek Dimensity/Helio, ARM Cortex-A/X/M, Qualcomm Snapdragon, Apple A-Series, Samsung Exynos, Google Tensor, HiSilicon Kirin, UNISOC, NVIDIA Tegra, Xiaomi Xring), plus Amiga, Atari, Frontech, and HCL.</li>
+        <li><strong>32 GPU Profiles:</strong> All 14 Intel &amp; AMD integrated GPU generations (Intel GMA to Arc Xe2-LPG; ATI Xpress to AMD RDNA 3.5), Amiga OCS/ECS/AGA, Atari chipsets, Frontech/HCL onboard GPUs, ARM Mali, Adreno, VideoCore, up to NVIDIA H100/H200/B200 &amp; AMD Instinct MI300X.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4. NVIDIA H100 &amp; H200 Safety Cap (4s Default / 2s Strict)</h2>
+      <p>NVIDIA H100 and H200 runs are capped at <strong>4 seconds</strong> by default and can be tightened to <strong>2 seconds</strong> via <code>--hopper-2s</code> or <code>--max-run-secs=2</code>:</p>
+      <pre>./target/release/xmrs --gpu-model=h200 --hopper-2s --bench=1000000 -a cn-pico -t 2</pre>
+    </section>
+
+    <section class="card">
+      <h2>5. HTTP Summary API</h2>
+      <pre>curl -H "Authorization: Bearer mytoken" http://127.0.0.1:8080/2/summary</pre>
+      <p>Returns JSON with <code>arch</code>, <code>isa_class</code>, <code>bit_width</code>, <code>gpu_devices_detected</code>, <code>gpu_profiles_supported</code>, <code>hopper_max_run_secs</code> (<code>4</code>), <code>hopper_strict_max_run_secs</code> (<code>2</code>), <code>results</code>, and <code>hashrate</code>.</p>
+    </section>
+  </div>
+</body>
+</html>
