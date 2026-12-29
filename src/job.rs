@@ -192,6 +192,7 @@ mod tests {
 
         let mut easy = [0xffu8; 32];
         easy[31] = 0x00;
+        easy[30] = 0x00;
         assert!(job.meets_target(&easy));
     }
 }

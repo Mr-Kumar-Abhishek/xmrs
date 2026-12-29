@@ -28,7 +28,7 @@ pub fn run_benchmark(algo: AlgorithmId, threads: usize, total_hashes: u64) -> Be
     let start = Instant::now();
     let (tx, _rx) = mpsc::channel();
     let pool = WorkerPool::start(t, job, tx, Some(per_thread));
-    drop(pool.handles_wait());
+    let _ = pool.stop();
     let elapsed = start.elapsed().as_secs_f64().max(1e-9);
     let hashes = per_thread * (t as u64);
     BenchResult {
@@ -37,15 +37,5 @@ pub fn run_benchmark(algo: AlgorithmId, threads: usize, total_hashes: u64) -> Be
         hashes,
         elapsed_secs: elapsed,
         hashrate_hps: (hashes as f64) / elapsed,
-    }
-}
-
-trait WaitHelper {
-    fn handles_wait(self) -> ();
-}
-
-impl WaitHelper for WorkerPool {
-    fn handles_wait(self) {
-        let _ = self.stop();
     }
 }
