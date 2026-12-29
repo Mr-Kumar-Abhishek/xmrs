@@ -280,7 +280,7 @@ impl CpuArch {
             "arm" | "arm32" | "armv7" | "armv7l" => Some(Self::Arm32),
             "riscv32" | "rv32" => Some(Self::RiscV32),
             "mips" | "mips32" => Some(Self::Mips32),
-            "powerpc" | "ppc" | "ppc32" => Some(Self::PowerPc32),
+            "powerpc" | "powerpc32" | "ppc" | "ppc32" => Some(Self::PowerPc32),
             "sparc" | "sparc32" => Some(Self::Sparc32),
             "xtensa" => Some(Self::Xtensa),
             "wasm32" => Some(Self::Wasm32),

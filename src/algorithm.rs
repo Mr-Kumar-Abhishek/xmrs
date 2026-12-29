@@ -64,7 +64,19 @@ pub enum AlgorithmFamily {
 
 impl AlgorithmId {
     pub fn parse(name: &str) -> Self {
-        match name.trim().to_ascii_lowercase().as_str() {
+        let mut buf = [0u8; 32];
+        let trimmed = name.trim();
+        let bytes = trimmed.as_bytes();
+        if bytes.len() > buf.len() {
+            return Self::Invalid;
+        }
+        for (i, &b) in bytes.iter().enumerate() {
+            buf[i] = b.to_ascii_lowercase();
+        }
+        let Ok(lower) = core::str::from_utf8(&buf[..bytes.len()]) else {
+            return Self::Invalid;
+        };
+        match lower {
             "cn/0" | "cryptonight" => Self::Cn0,
             "cn/1" | "cryptonight/1" => Self::Cn1,
             "cn/2" | "cryptonight/2" => Self::Cn2,
