@@ -16,6 +16,8 @@ pub enum GpuVendor {
     ArmMali,
     QualcommAdreno,
     BroadcomVideoCore,
+    Commodore,
+    Atari,
     Other,
 }
 
@@ -29,6 +31,8 @@ impl GpuVendor {
             Self::ArmMali => "ARM",
             Self::QualcommAdreno => "Qualcomm",
             Self::BroadcomVideoCore => "Broadcom",
+            Self::Commodore => "Commodore/Amiga",
+            Self::Atari => "Atari",
             Self::Other => "Other",
         }
     }
@@ -128,9 +132,13 @@ pub enum GpuModel {
     NvidiaHopperH100,
     NvidiaHopperH200,
     NvidiaBlackwellB200,
+    AmigaCustomChipset,
+    AtariChipset,
+    FrontechOnboardGpu,
+    HclOnboardGpu,
 }
 
-const ALL_GPUS: [GpuModel; 28] = [
+const ALL_GPUS: [GpuModel; 32] = [
     GpuModel::IntelGma,
     GpuModel::IntelHdLegacy,
     GpuModel::IntelHdModern,
@@ -159,6 +167,10 @@ const ALL_GPUS: [GpuModel; 28] = [
     GpuModel::NvidiaHopperH100,
     GpuModel::NvidiaHopperH200,
     GpuModel::NvidiaBlackwellB200,
+    GpuModel::AmigaCustomChipset,
+    GpuModel::AtariChipset,
+    GpuModel::FrontechOnboardGpu,
+    GpuModel::HclOnboardGpu,
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -233,6 +245,17 @@ impl GpuModel {
             "nvidia-h100" | "h100" => Some(Self::NvidiaHopperH100),
             "nvidia-h200" | "h200" => Some(Self::NvidiaHopperH200),
             "nvidia-b200" | "b200" | "gb200" => Some(Self::NvidiaBlackwellB200),
+            "amiga-aga" | "amiga-ocs" | "amiga-ecs" | "amiga-gpu" | "amiga-blitter" => {
+                Some(Self::AmigaCustomChipset)
+            }
+            "atari-gpu" | "atari-tia" | "atari-gtia" | "atari-shifter" | "atari-videl"
+            | "atari-tom" => Some(Self::AtariChipset),
+            "frontech-gpu" | "frontech-igpu" | "frontech-g41" | "frontech-h61" => {
+                Some(Self::FrontechOnboardGpu)
+            }
+            "hcl-gpu" | "hcl-igpu" | "hcl-infiniti-gpu" | "hcl-me-gpu" => {
+                Some(Self::HclOnboardGpu)
+            }
             _ => None,
         }
     }
@@ -267,6 +290,10 @@ impl GpuModel {
             Self::NvidiaHopperH100 => "nvidia-h100",
             Self::NvidiaHopperH200 => "nvidia-h200",
             Self::NvidiaBlackwellB200 => "nvidia-b200",
+            Self::AmigaCustomChipset => "amiga-aga",
+            Self::AtariChipset => "atari-gpu",
+            Self::FrontechOnboardGpu => "frontech-gpu",
+            Self::HclOnboardGpu => "hcl-gpu",
         }
     }
 
@@ -280,10 +307,14 @@ impl GpuModel {
             | Self::IntelIrisXe
             | Self::IntelArcIgpu
             | Self::IntelArc
-            | Self::IntelDataCenterMax => GpuVendor::Intel,
+            | Self::IntelDataCenterMax
+            | Self::FrontechOnboardGpu
+            | Self::HclOnboardGpu => GpuVendor::Intel,
             Self::ArmMali => GpuVendor::ArmMali,
             Self::QualcommAdreno => GpuVendor::QualcommAdreno,
             Self::BroadcomVideoCore => GpuVendor::BroadcomVideoCore,
+            Self::Commodore => GpuVendor::Commodore,
+            Self::Atari => GpuVendor::Atari,
             Self::AppleSiliconGpu => GpuVendor::Apple,
             Self::AtiRadeonXpress
             | Self::AmdTeraScaleApu
@@ -300,6 +331,8 @@ impl GpuModel {
             | Self::NvidiaHopperH100
             | Self::NvidiaHopperH200
             | Self::NvidiaBlackwellB200 => GpuVendor::Nvidia,
+            Self::AmigaCustomChipset => GpuVendor::Commodore,
+            Self::AtariChipset => GpuVendor::Atari,
         }
     }
 
@@ -315,7 +348,11 @@ impl GpuModel {
             | Self::AmdGcnApu
             | Self::ArmMali
             | Self::QualcommAdreno
-            | Self::BroadcomVideoCore => GpuTier::UltraLowIntegrated,
+            | Self::BroadcomVideoCore
+            | Self::AmigaCustomChipset
+            | Self::AtariChipset
+            | Self::FrontechOnboardGpu
+            | Self::HclOnboardGpu => GpuTier::UltraLowIntegrated,
             Self::IntelIrisXe
             | Self::IntelArcIgpu
             | Self::AmdRadeonIntegrated
@@ -345,13 +382,17 @@ impl GpuModel {
 
     pub const fn default_backend(self) -> GpuBackend {
         match self {
-            Self::IntelGma | Self::AtiRadeonXpress => GpuBackend::CpuFallback,
+            Self::IntelGma | Self::AtiRadeonXpress | Self::AmigaCustomChipset | Self::AtariChipset => {
+                GpuBackend::CpuFallback
+            }
             Self::IntelHdLegacy
             | Self::IntelHdModern
             | Self::IntelIris
             | Self::IntelUhd
             | Self::IntelIrisXe
-            | Self::IntelArc => GpuBackend::OpenCl,
+            | Self::IntelArc
+            | Self::FrontechOnboardGpu
+            | Self::HclOnboardGpu => GpuBackend::OpenCl,
             Self::IntelArcIgpu | Self::IntelDataCenterMax => GpuBackend::OneApi,
             Self::ArmMali | Self::QualcommAdreno | Self::BroadcomVideoCore => GpuBackend::Vulkan,
             Self::AppleSiliconGpu => GpuBackend::Metal,
@@ -372,13 +413,17 @@ impl GpuModel {
 
     pub const fn vram_mb(self) -> u32 {
         match self {
+            Self::AmigaCustomChipset => 2,
+            Self::AtariChipset => 4,
             Self::IntelGma | Self::AtiRadeonXpress => 128,
             Self::IntelHdLegacy
             | Self::IntelIris
             | Self::AmdTeraScaleApu
             | Self::ArmMali
             | Self::QualcommAdreno
-            | Self::BroadcomVideoCore => 256,
+            | Self::BroadcomVideoCore
+            | Self::FrontechOnboardGpu
+            | Self::HclOnboardGpu => 256,
             Self::IntelHdModern
             | Self::IntelUhd
             | Self::AmdGcnApu
@@ -439,6 +484,16 @@ impl GpuModel {
             Self::NvidiaHopperH100 => "NVIDIA H100 SXM/PCIe (80 GiB HBM3, sm_90)",
             Self::NvidiaHopperH200 => "NVIDIA H200 SXM/NVL (141 GiB HBM3e, 4.8 TB/s, sm_90)",
             Self::NvidiaBlackwellB200 => "NVIDIA B200 / GB200 (192 GiB HBM3e, sm_100)",
+            Self::AmigaCustomChipset => {
+                "Commodore Amiga OCS / ECS / AGA Custom Chipset (Denise/Lisa/Blitter)"
+            }
+            Self::AtariChipset => "Atari TIA / ANTIC / GTIA / ST Shifter / Falcon VIDEL / Jaguar Tom",
+            Self::FrontechOnboardGpu => {
+                "Frontech Motherboard Onboard Graphics (Intel GMA/HD/UHD & SiS/VIA Integrated)"
+            }
+            Self::HclOnboardGpu => {
+                "HCL Infiniti / Beanstalk / ME Integrated Graphics (Intel GMA/HD & AMD/VIA/SiS)"
+            }
         }
     }
 
@@ -601,7 +656,7 @@ mod tests {
             assert_eq!(GpuModel::parse(gpu.name()), Some(gpu));
             let cfg = gpu.launch_config(AlgorithmId::KawPowRvn);
             assert!(cfg.workgroup_size >= 64);
-            assert!(cfg.vram_budget_mb >= 128);
+            assert!(cfg.vram_budget_mb >= 1);
             seen_tiers[gpu.tier() as usize] = true;
         }
         assert!(seen_tiers.iter().all(|&x| x));
@@ -704,6 +759,21 @@ mod tests {
             assert_eq!(g.vendor(), GpuVendor::Amd);
             assert!(g.is_integrated());
             assert_eq!(GpuModel::parse(g.name()), Some(g));
+        }
+    }
+
+    #[test]
+    fn covers_amiga_atari_frontech_hcl_gpus() {
+        let profiles = [
+            GpuModel::AmigaCustomChipset,
+            GpuModel::AtariChipset,
+            GpuModel::FrontechOnboardGpu,
+            GpuModel::HclOnboardGpu,
+        ];
+        for g in profiles {
+            assert!(g.is_integrated());
+            assert_eq!(GpuModel::parse(g.name()), Some(g));
+            assert_eq!(g.max_run_secs(), None);
         }
     }
 }

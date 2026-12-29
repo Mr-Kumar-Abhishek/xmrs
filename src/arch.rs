@@ -212,9 +212,16 @@ pub enum CpuArch {
     TiOmap,
     MarvellPxa,
     IntelAtomMobile,
+    // Retro & Regional OEM Hardware (Amiga, Atari, Frontech, HCL)
+    AmigaM68k,
+    Atari8Bit,
+    AtariStFalcon,
+    FrontechX86,
+    HclHistorical,
+    HclDesktop,
 }
 
-const ALL_ARCHES: [CpuArch; 75] = [
+const ALL_ARCHES: [CpuArch; 81] = [
     CpuArch::Intel3002,
     CpuArch::BitSlice2,
     CpuArch::Risc2,
@@ -290,6 +297,12 @@ const ALL_ARCHES: [CpuArch; 75] = [
     CpuArch::TiOmap,
     CpuArch::MarvellPxa,
     CpuArch::IntelAtomMobile,
+    CpuArch::AmigaM68k,
+    CpuArch::Atari8Bit,
+    CpuArch::AtariStFalcon,
+    CpuArch::FrontechX86,
+    CpuArch::HclHistorical,
+    CpuArch::HclDesktop,
 ];
 
 impl CpuArch {
@@ -490,6 +503,21 @@ impl CpuArch {
             "omap" | "ti-omap" | "omap4" => Some(Self::TiOmap),
             "pxa" | "xscale" | "marvell-pxa" => Some(Self::MarvellPxa),
             "atom-mobile" | "medfield" | "moorefield" => Some(Self::IntelAtomMobile),
+            "amiga" | "amiga-500" | "amiga-1200" | "amiga-4000" | "amiga-m68k" | "amigaone" => {
+                Some(Self::AmigaM68k)
+            }
+            "atari-8bit" | "atari-2600" | "atari-800" | "atari-xl" | "atari-xe"
+            | "sally-6502" => Some(Self::Atari8Bit),
+            "atari" | "atari-st" | "atari-ste" | "atari-tt" | "atari-falcon"
+            | "atari-jaguar" => Some(Self::AtariStFalcon),
+            "frontech" | "frontech-pc" | "frontech-x86" | "frontech-h61" | "frontech-h81"
+            | "frontech-h110" => Some(Self::FrontechX86),
+            "hcl-legacy" | "hcl-8c" | "hcl-busybee" | "hcl-horizon" | "hcl-magnum" => {
+                Some(Self::HclHistorical)
+            }
+            "hcl" | "hcl-infiniti" | "hcl-beanstalk" | "hcl-ezeebee" | "hcl-me" => {
+                Some(Self::HclDesktop)
+            }
             _ => None,
         }
     }
@@ -571,6 +599,12 @@ impl CpuArch {
             Self::TiOmap => "omap",
             Self::MarvellPxa => "pxa",
             Self::IntelAtomMobile => "atom-mobile",
+            Self::AmigaM68k => "amiga",
+            Self::Atari8Bit => "atari-8bit",
+            Self::AtariStFalcon => "atari",
+            Self::FrontechX86 => "frontech",
+            Self::HclHistorical => "hcl-legacy",
+            Self::HclDesktop => "hcl",
         }
     }
 
@@ -592,7 +626,8 @@ impl CpuArch {
             | Self::Pic8
             | Self::Stm8
             | Self::Rca1802
-            | Self::FairchildF8 => BitWidth::Bit8,
+            | Self::FairchildF8
+            | Self::Atari8Bit => BitWidth::Bit8,
             Self::X86_16
             | Self::Msp430
             | Self::Z8000
@@ -601,7 +636,8 @@ impl CpuArch {
             | Self::Risc16
             | Self::DecPdp8
             | Self::Wdc65816
-            | Self::TiTms9900 => BitWidth::Bit16,
+            | Self::TiTms9900
+            | Self::HclHistorical => BitWidth::Bit16,
             Self::X86
             | Self::M68k
             | Self::S390
@@ -624,7 +660,9 @@ impl CpuArch {
             | Self::ArmCortexM
             | Self::TiOmap
             | Self::MarvellPxa
-            | Self::IntelAtomMobile => BitWidth::Bit32,
+            | Self::IntelAtomMobile
+            | Self::AmigaM68k
+            | Self::AtariStFalcon => BitWidth::Bit32,
             Self::X86_64
             | Self::S390x
             | Self::Aarch64
@@ -648,7 +686,9 @@ impl CpuArch {
             | Self::HiSiliconKirin
             | Self::UnisocTiger
             | Self::NvidiaTegra
-            | Self::XiaomiXring => BitWidth::Bit64,
+            | Self::XiaomiXring
+            | Self::FrontechX86
+            | Self::HclDesktop => BitWidth::Bit64,
         }
     }
 
@@ -684,7 +724,13 @@ impl CpuArch {
             | Self::Wdc65816
             | Self::TiTms9900
             | Self::Ns32000
-            | Self::IntelAtomMobile => IsaClass::Cisc,
+            | Self::IntelAtomMobile
+            | Self::AmigaM68k
+            | Self::Atari8Bit
+            | Self::AtariStFalcon
+            | Self::FrontechX86
+            | Self::HclHistorical
+            | Self::HclDesktop => IsaClass::Cisc,
             Self::Risc2
             | Self::NecUcom4
             | Self::Marc4
@@ -746,7 +792,9 @@ impl CpuArch {
             | Self::Rca1802
             | Self::TiTms9900
             | Self::CrayVector
-            | Self::CellBbe => Endianness::Big,
+            | Self::CellBbe
+            | Self::AmigaM68k
+            | Self::AtariStFalcon => Endianness::Big,
             _ => Endianness::Little,
         }
     }
@@ -786,7 +834,11 @@ impl CpuArch {
             | Self::Transputer
             | Self::CrayVector
             | Self::Elbrus
-            | Self::CellBbe => CpuCategory::Historical,
+            | Self::CellBbe
+            | Self::AmigaM68k
+            | Self::Atari8Bit
+            | Self::AtariStFalcon
+            | Self::HclHistorical => CpuCategory::Historical,
             Self::ArmCortexA32
             | Self::ArmCortexA64
             | Self::ArmCortexM
@@ -827,7 +879,9 @@ impl CpuArch {
             | Self::PowerPc64
             | Self::Sparc64
             | Self::Mips64
-            | Self::LoongArch64 => CpuCategory::DesktopServer,
+            | Self::LoongArch64
+            | Self::FrontechX86
+            | Self::HclDesktop => CpuCategory::DesktopServer,
         }
     }
 
@@ -908,6 +962,12 @@ impl CpuArch {
             Self::TiOmap => "Texas Instruments OMAP 1..5 (Smartphone & PDA SoC)",
             Self::MarvellPxa => "Intel XScale / Marvell PXA255..PXA1908 (Early Smartphones)",
             Self::IntelAtomMobile => "Intel Atom Z2460..Z3580 (Medfield / Merrifield / Moorefield)",
+            Self::AmigaM68k => "Commodore Amiga (500/600/1200/2000/3000/4000 M68k & AmigaOne PowerPC)",
+            Self::Atari8Bit => "Atari 2600 / 5200 / 7800 / 400 / 800 / XL / XE (6507 / 6502C Sally)",
+            Self::AtariStFalcon => "Atari ST / STE / TT030 / Falcon030 (M68k) & Jaguar (Tom/Jerry RISC)",
+            Self::FrontechX86 => "Frontech Desktop/Motherboard Hardware (G41 / H61 / H81 / H110 / H310 / H510 / A320 x86 & x86_64)",
+            Self::HclHistorical => "HCL 8C (8080/Z80), Busybee (8086/80286), Horizon & Magnum (M68k/MIPS UNIX)",
+            Self::HclDesktop => "HCL Infiniti / Beanstalk / Ezeebee / ME Desktops & Laptops (x86 / x86_64)",
         }
     }
 
@@ -1013,7 +1073,7 @@ mod tests {
 
     #[test]
     fn covers_historical_and_smartphone_cpus() {
-        assert_eq!(CpuArch::all_supported().len(), 75);
+        assert_eq!(CpuArch::all_supported().len(), 81);
         assert_eq!(CpuArch::parse("mediatek"), Some(CpuArch::MediaTekDimensity));
         assert_eq!(CpuArch::parse("dimensity-9400"), Some(CpuArch::MediaTekDimensity));
         assert_eq!(CpuArch::parse("snapdragon"), Some(CpuArch::QualcommSnapdragon));
@@ -1034,5 +1094,14 @@ mod tests {
         assert_eq!(CpuArch::parse("cdp1802"), Some(CpuArch::Rca1802));
         assert_eq!(CpuArch::parse("cray"), Some(CpuArch::CrayVector));
         assert_eq!(CpuArch::DecVax.category(), CpuCategory::Historical);
+
+        assert_eq!(CpuArch::parse("amiga"), Some(CpuArch::AmigaM68k));
+        assert_eq!(CpuArch::parse("atari"), Some(CpuArch::AtariStFalcon));
+        assert_eq!(CpuArch::parse("atari-2600"), Some(CpuArch::Atari8Bit));
+        assert_eq!(CpuArch::parse("frontech"), Some(CpuArch::FrontechX86));
+        assert_eq!(CpuArch::parse("hcl"), Some(CpuArch::HclDesktop));
+        assert_eq!(CpuArch::parse("hcl-busybee"), Some(CpuArch::HclHistorical));
+        assert_eq!(CpuArch::FrontechX86.category(), CpuCategory::DesktopServer);
+        assert_eq!(CpuArch::HclDesktop.category(), CpuCategory::DesktopServer);
     }
 }

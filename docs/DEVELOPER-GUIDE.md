@@ -4,8 +4,8 @@
 `xmrs` is a pure-Rust (`std`-only, `edition = "2021"`) port of **XMRig (`v6.27.0`)** with zero external crate dependencies.
 
 ## 2. Module Map
-- `src/arch.rs` — 2-bit, 4-bit, 8-bit, 16-bit, 32-bit, and 64-bit CISC & RISC architecture registry (`75` CPUs including `20` historical CPUs and `15` smartphone SoCs: `MediaTek`, `ARM Cortex`, `Snapdragon`, `Exynos`, `Tensor`, `Kirin`, `UNISOC`, `Apple A-Series`), host `/proc/cpuinfo` brand detection, and `no_std` scratchpad sizing.
-- `src/gpu.rs` — GPU registry & adaptive launch planner (`28` profiles including all `14` Intel & AMD integrated GPU generations from `GMA` / `ATI Xpress` to `Arc Xe2-LPG` / `RDNA 3.5`, plus `ARM Mali`, `Adreno`, `VideoCore`, `NVIDIA H200` / `B200`, `AMD Instinct`), `HOPPER_MAX_RUN_SECS = 4` / `HOPPER_STRICT_MAX_RUN_SECS = 2` runtime cap for `H100`/`H200`, and Linux `/sys/class/drm` PCI detection.
+- `src/arch.rs` — 2-bit, 4-bit, 8-bit, 16-bit, 32-bit, and 64-bit CISC & RISC architecture registry (`81` CPUs including historical CPUs, `Amiga`, `Atari`, `Frontech`, `HCL`, and `15` smartphone SoCs: `MediaTek`, `ARM Cortex`, `Snapdragon`, `Exynos`, `Tensor`, `Kirin`, `UNISOC`, `Apple A-Series`), host `/proc/cpuinfo` brand detection, and `no_std` scratchpad sizing.
+- `src/gpu.rs` — GPU registry & adaptive launch planner (`32` profiles including all `14` Intel & AMD integrated GPU generations from `GMA` / `ATI Xpress` to `Arc Xe2-LPG` / `RDNA 3.5`, `Amiga OCS/ECS/AGA`, `Atari` chipsets, `Frontech`/`HCL` onboard GPUs, plus `ARM Mali`, `Adreno`, `VideoCore`, `NVIDIA H200` / `B200`, `AMD Instinct`), `HOPPER_MAX_RUN_SECS = 4` / `HOPPER_STRICT_MAX_RUN_SECS = 2` runtime cap for `H100`/`H200`, and Linux `/sys/class/drm` PCI detection.
 - `src/crypto/micro.rs` — Zero-allocation `2`/`4`/`8`-bit microcontroller PoW mixer (`micro_pow_hash`).
 - `src/algorithm.rs` — 37 `AlgorithmId` variants, family mapping, L2/L3 memory sizing, iteration counts.
 - `src/json.rs` — Recursive-descent JSON parser and serializer (`JsonValue`).

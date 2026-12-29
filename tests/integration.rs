@@ -287,7 +287,7 @@ fn tdd_all_intel_and_amd_integrated_gpus() {
 
 #[test]
 fn tdd_historical_and_smartphone_cpus() {
-    assert_eq!(CpuArch::all_supported().len(), 75);
+    assert_eq!(CpuArch::all_supported().len(), 81);
 
     let smartphone_aliases = [
         ("mediatek", CpuArch::MediaTekDimensity),
@@ -340,5 +340,42 @@ fn tdd_historical_and_smartphone_cpus() {
     for (alias, expected) in historical_aliases {
         assert_eq!(CpuArch::parse(alias), Some(expected));
         assert_eq!(expected.category(), CpuCategory::Historical);
+    }
+}
+
+#[test]
+fn tdd_amiga_atari_frontech_hcl_hardware() {
+    let cpu_cases = [
+        ("amiga", CpuArch::AmigaM68k, CpuCategory::Historical),
+        ("amiga-1200", CpuArch::AmigaM68k, CpuCategory::Historical),
+        ("atari-2600", CpuArch::Atari8Bit, CpuCategory::Historical),
+        ("atari", CpuArch::AtariStFalcon, CpuCategory::Historical),
+        ("atari-falcon", CpuArch::AtariStFalcon, CpuCategory::Historical),
+        ("frontech", CpuArch::FrontechX86, CpuCategory::DesktopServer),
+        ("frontech-h61", CpuArch::FrontechX86, CpuCategory::DesktopServer),
+        ("hcl-busybee", CpuArch::HclHistorical, CpuCategory::Historical),
+        ("hcl", CpuArch::HclDesktop, CpuCategory::DesktopServer),
+        ("hcl-infiniti", CpuArch::HclDesktop, CpuCategory::DesktopServer),
+    ];
+    for (alias, expected_arch, expected_cat) in cpu_cases {
+        let parsed = CpuArch::parse(alias).unwrap();
+        assert_eq!(parsed, expected_arch);
+        assert_eq!(parsed.category(), expected_cat);
+    }
+
+    let gpu_cases = [
+        ("amiga-aga", GpuModel::AmigaCustomChipset),
+        ("amiga-ocs", GpuModel::AmigaCustomChipset),
+        ("atari-gpu", GpuModel::AtariChipset),
+        ("atari-videl", GpuModel::AtariChipset),
+        ("frontech-gpu", GpuModel::FrontechOnboardGpu),
+        ("frontech-g41", GpuModel::FrontechOnboardGpu),
+        ("hcl-gpu", GpuModel::HclOnboardGpu),
+        ("hcl-infiniti-gpu", GpuModel::HclOnboardGpu),
+    ];
+    for (alias, expected_gpu) in gpu_cases {
+        let parsed = GpuModel::parse(alias).unwrap();
+        assert_eq!(parsed, expected_gpu);
+        assert!(parsed.is_integrated());
     }
 }
