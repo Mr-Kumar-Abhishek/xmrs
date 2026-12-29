@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!DOCTYPE wml PUBLIC "-//WAPFORUM//DTD WML 1.1//EN" "http://www.wapforum.org/DTD/wml_1.1.xml">
+<wml>
+  <card id="home" title="xmrs">
+    <p>xmrs v0.1.0 - Pure-Rust XMRig port.</p>
+    <p>81 CPUs (2-64 bit, Historical, Smartphone, Amiga, Atari, Frontech, HCL) &amp; 32 GPUs (Intel/AMD iGPUs, H100/H200 4s/2s cap).</p>
+    <p><a href="#cocomo">COCOMO (USD)</a> | <a href="index.html">HTML5</a></p>
+  </card>
+  <card id="cocomo" title="xmrs COCOMO">
+    <p>SLOC: 4,895 (20 files)</p>
+    <p>Classical: $88,086 USD (7.82 PM)</p>
+    <p>Nominal: $189,801 USD (16.86 PM)</p>
+    <p><a href="#home">Back</a></p>
+  </card>
+</wml>

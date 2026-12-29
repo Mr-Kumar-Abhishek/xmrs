@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xmrs — COCOMO II.2000 &amp; COCOMO 81 Report (USD)</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; line-height: 1.6; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 1.25rem; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    a { color: #58a6ff; }
+    table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+    th, td { border: 1px solid #30363d; padding: 0.5rem 0.65rem; text-align: left; white-space: nowrap; }
+    th { background: #1f242c; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="index.html">&larr; Back to xmrs Home</a></p>
+    <h1>COCOMO II.2000 &amp; COCOMO 81 Engineering Report — xmrs (USD)</h1>
+
+    <section class="card">
+      <h2>Project Overview</h2>
+      <ul>
+        <li><strong>Project:</strong> xmrs (Pure-Rust port of XMRig v6.27.0)</li>
+        <li><strong>Files:</strong> 20 Rust files (<code>src/**/*.rs</code>, <code>tests/*.rs</code>)</li>
+        <li><strong>Total Lines / Blank / Comments / SLOC:</strong> 5,311 / 366 / 50 / <strong>4,895</strong> (<code>K = 4.895</code>)</li>
+        <li><strong>Currency:</strong> USD only (<code>$11,257.20</code> per Person-Month, <code>152</code> hrs/PM)</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Cost &amp; Effort Estimates (USD)</h2>
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Effort E (PM)</th><th>Hours (@152 h/PM)</th><th>Schedule T (mo)</th><th>Team P</th><th>Est. Cost (USD)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Basic COCOMO 81 — Organic</td><td>12.72</td><td>1,933.3</td><td>6.57</td><td>1.94</td><td>$143,180</td></tr>
+          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>17.77</td><td>2,700.8</td><td>6.84</td><td>2.60</td><td>$200,021</td></tr>
+          <tr><td>COCOMO II.2000 — Nominal</td><td>16.86</td><td>2,562.8</td><td>9.01</td><td>1.87</td><td>$189,801</td></tr>
+          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>7.82</strong></td><td><strong>1,189.4</strong></td><td><strong>7.06</strong></td><td><strong>1.11</strong></td><td><strong>$88,086</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Sanitization &amp; CI/CD Policy</h2>
+      <p><code>gitleaks detect --no-git</code>: <strong>0 leaks found</strong> (<code>241.63 KB</code> scanned). All tests run exclusively in GitHub Actions CI/CD (<code>timeout-minutes: 4</code>).</p>
+    </section>
+  </div>
+</body>
+</html>
