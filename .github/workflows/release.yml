@@ -81,33 +81,28 @@ jobs:
   build-macos:
     runs-on: macos-latest
     timeout-minutes: 4
-    strategy:
-      fail-fast: false
-      matrix:
-        target:
-          - aarch64-apple-darwin
-          - x86_64-apple-darwin
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
-      - name: Build release binary
-        run: cargo build --release --target "${{ matrix.target }}"
-      - name: Package archive
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Build and package macOS binaries (arm64 + x86_64)
         run: |
           TAG="${GITHUB_REF_NAME#v}"
-          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="0.1.0"; fi
-          PKG="xmrs-v${TAG}-${{ matrix.target }}"
-          mkdir -p "dist/${PKG}/man"
-          cp "target/${{ matrix.target }}/release/xmrs" "dist/${PKG}/"
-          cp config.json README.md "dist/${PKG}/"
-          cp man/xmrs.1 man/xmrs.5 "dist/${PKG}/man/"
-          tar -C dist -czf "${PKG}.tar.gz" "${PKG}"
-          shasum -a 256 "${PKG}.tar.gz" > "${PKG}.tar.gz.sha256"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="0.2.0"; fi
+          for target in aarch64-apple-darwin x86_64-apple-darwin; do
+            cargo build --release --target "$target"
+            PKG="xmrs-v${TAG}-${target}"
+            mkdir -p "dist/${PKG}/man"
+            cp "target/${target}/release/xmrs" "dist/${PKG}/"
+            cp config.json README.md "dist/${PKG}/"
+            cp man/xmrs.1 man/xmrs.5 "dist/${PKG}/man/"
+            tar -C dist -czf "${PKG}.tar.gz" "${PKG}"
+            shasum -a 256 "${PKG}.tar.gz" > "${PKG}.tar.gz.sha256"
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: release-macos-${{ matrix.target }}
+          name: release-macos
           path: |
             *.tar.gz
             *.sha256
