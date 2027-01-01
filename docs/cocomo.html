@@ -39,8 +39,8 @@
       <h2>1. Project Overview</h2>
       <ul>
         <li><strong>Project:</strong> xmrs (Pure-Rust port of XMRig v6.27.0)</li>
-        <li><strong>Files:</strong> 20 Rust files (<code>src/**/*.rs</code>, <code>tests/*.rs</code>)</li>
-        <li><strong>Total Lines / Blank / Comments / SLOC:</strong> 5,368 / 368 / 51 / <strong>4,949</strong> (<code>K = 4.949</code>)</li>
+        <li><strong>Files:</strong> 25 Rust files (<code>src/**/*.rs</code>, <code>tests/*.rs</code>; <strong>+5</strong> files vs. 20-file baseline)</li>
+        <li><strong>Total Lines / Blank / Comments / SLOC:</strong> 9,751 / 682 / 102 / <strong>8,967</strong> (<code>K = 8.967</code>, <strong>+4,018 SLOC / +81.2%</strong> vs. <code>4,949</code> baseline)</li>
         <li><strong>Currency:</strong> USD only (<code>$11,257.20</code> per Person-Month, <code>152</code> hrs/PM)</li>
       </ul>
     </section>
@@ -49,13 +49,13 @@
       <h2>2. Cost &amp; Effort Estimates (USD)</h2>
       <table>
         <thead>
-          <tr><th>Model</th><th>Effort E (PM)</th><th>Hours (@152 h/PM)</th><th>Schedule T (mo)</th><th>Team P</th><th>Est. Cost (USD)</th></tr>
+          <tr><th>Model</th><th>Effort E (PM)</th><th>Hours (@152 h/PM)</th><th>Schedule T (mo)</th><th>Team P</th><th>Est. Cost (USD)</th><th>Cost Added (vs. 4,949 SLOC)</th></tr>
         </thead>
         <tbody>
-          <tr><td>Basic COCOMO 81 — Organic</td><td>12.87</td><td>1,955.7</td><td>6.60</td><td>1.95</td><td>$144,839</td></tr>
-          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>17.99</td><td>2,734.2</td><td>6.87</td><td>2.62</td><td>$202,494</td></tr>
-          <tr><td>COCOMO II.2000 — Nominal</td><td>17.07</td><td>2,593.9</td><td>9.04</td><td>1.89</td><td>$192,105</td></tr>
-          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>7.92</strong></td><td><strong>1,203.8</strong></td><td><strong>7.09</strong></td><td><strong>1.12</strong></td><td><strong>$89,155</strong></td></tr>
+          <tr><td>Basic COCOMO 81 — Organic</td><td>24.02</td><td>3,650.3</td><td>8.37</td><td>2.87</td><td>$270,347</td><td>+$125,508</td></tr>
+          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>35.00</td><td>5,320.2</td><td>8.68</td><td>4.03</td><td>$394,018</td><td>+$191,524</td></tr>
+          <tr><td>COCOMO II.2000 — Nominal</td><td>32.81</td><td>4,986.7</td><td>11.13</td><td>2.95</td><td>$369,321</td><td>+$177,216</td></tr>
+          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>15.23</strong></td><td><strong>2,314.3</strong></td><td><strong>8.72</strong></td><td><strong>1.75</strong></td><td><strong>$171,400</strong></td><td><strong>+$82,245</strong></td></tr>
         </tbody>
       </table>
     </section>
@@ -97,7 +97,7 @@
 
     <section class="card">
       <h2>4. Sanitization &amp; CI/CD Policy</h2>
-      <p><code>gitleaks detect --no-git</code>: <strong>0 leaks found</strong> (<code>344.74 KB</code> scanned). All tests run exclusively in GitHub Actions CI/CD (<code>timeout-minutes: 4</code>).</p>
+      <p><code>gitleaks detect --no-git</code>: <strong>0 leaks found</strong> (<code>510.12 KB</code> scanned). All tests run exclusively in GitHub Actions CI/CD (<code>timeout-minutes: 4</code>).</p>
     </section>
   </div>
 </body>

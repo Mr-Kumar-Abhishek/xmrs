@@ -15,16 +15,18 @@
 
 | Category | Files | Total Lines | Blank | Comments | SLOC |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Rust Source & Tests (`src/**/*.rs`, `tests/*.rs`) | 20 | 5,368 | 368 | 51 | **4,949** |
+| Previous Baseline (`v0.2.0` stubs) | 20 | 5,368 | 368 | 51 | 4,949 |
+| **Added Real Implementations (Phases 1–6)** | **+5** | **+4,383** | **+314** | **+51** | **+4,018** |
+| **Rust Source & Tests (`src/**/*.rs`, `tests/*.rs`)** | **25** | **9,751** | **682** | **102** | **8,967** |
 
-## 3. COCOMO II.2000 & COCOMO 81 Estimates (`K = 4.949`, USD)
+## 3. COCOMO II.2000 & COCOMO 81 Estimates (`K = 8.967`, USD)
 
-| Model | Effort $E$ (PM) | Hours (@152 h/PM) | Schedule $T$ (mo) | Team $P$ | Est. Cost (USD) |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| Basic COCOMO 81 — Organic | 12.87 | 1,955.7 | 6.60 | 1.95 | **$144,839** |
-| Basic COCOMO 81 — Semi-Detached | 17.99 | 2,734.2 | 6.87 | 2.62 | **$202,494** |
-| **COCOMO II.2000 — Nominal** | 17.07 | 2,593.9 | 9.04 | 1.89 | **$192,105** |
-| **COCOMO II.2000 — Classical Calibrated** (`EAF = 0.464095`) | **7.92** | **1,203.8** | **7.09** | **1.12** | **$89,155** |
+| Model | Effort $E$ (PM) | Hours (@152 h/PM) | Schedule $T$ (mo) | Team $P$ | Est. Cost (USD) | Cost Added (vs. `K = 4.949`) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Basic COCOMO 81 — Organic | 24.02 | 3,650.3 | 8.37 | 2.87 | **$270,347** | **+$125,508** |
+| Basic COCOMO 81 — Semi-Detached | 35.00 | 5,320.2 | 8.68 | 4.03 | **$394,018** | **+$191,524** |
+| **COCOMO II.2000 — Nominal** | 32.81 | 4,986.7 | 11.13 | 2.95 | **$369,321** | **+$177,216** |
+| **COCOMO II.2000 — Classical Calibrated** (`EAF = 0.464095`) | **15.23** | **2,314.3** | **8.72** | **1.75** | **$171,400** | **+$82,245** |
 
 ## 4. Supported Hardware & Multi-OS Release Matrix
 
@@ -56,5 +58,5 @@
 - *(Android, iOS, and HarmonyOS are excluded.)*
 
 ## 5. Sanitization & CI/CD Policy
-- `gitleaks detect --no-git`: **0 leaks found** (`344.74 KB` scanned).
+- `gitleaks detect --no-git`: **0 leaks found** (`510.12 KB` scanned).
 - All unit & integration tests (`cargo test --verbose`), release builds, `--arch-info`, `--gpu-info`, `--bench=16`, and multi-architecture cross-checks run exclusively in GitHub Actions CI/CD (`.github/workflows/ci.yml`, `timeout-minutes: 4`).
