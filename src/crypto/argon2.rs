@@ -16,27 +16,27 @@ fn fbla_mka(x: u64, y: u64) -> u64 {
 }
 
 #[inline(always)]
-fn g_mix(a: &mut u64, b: &mut u64, c: &mut u64, d: &mut u64) {
-    *a = fbla_mka(*a, *b);
-    *d = (*d ^ *a).rotate_right(32);
-    *c = fbla_mka(*c, *d);
-    *b = (*b ^ *c).rotate_right(24);
-    *a = fbla_mka(*a, *b);
-    *d = (*d ^ *a).rotate_right(16);
-    *c = fbla_mka(*c, *d);
-    *b = (*b ^ *c).rotate_right(63);
+fn g_mix(v: &mut [u64; 16], a: usize, b: usize, c: usize, d: usize) {
+    v[a] = fbla_mka(v[a], v[b]);
+    v[d] = (v[d] ^ v[a]).rotate_right(32);
+    v[c] = fbla_mka(v[c], v[d]);
+    v[b] = (v[b] ^ v[c]).rotate_right(24);
+    v[a] = fbla_mka(v[a], v[b]);
+    v[d] = (v[d] ^ v[a]).rotate_right(16);
+    v[c] = fbla_mka(v[c], v[d]);
+    v[b] = (v[b] ^ v[c]).rotate_right(63);
 }
 
 #[inline(always)]
 fn blake2_round_fn(v: &mut [u64; 16]) {
-    g_mix(&mut v[0], &mut v[4], &mut v[8], &mut v[12]);
-    g_mix(&mut v[1], &mut v[5], &mut v[9], &mut v[13]);
-    g_mix(&mut v[2], &mut v[6], &mut v[10], &mut v[14]);
-    g_mix(&mut v[3], &mut v[7], &mut v[11], &mut v[15]);
-    g_mix(&mut v[0], &mut v[5], &mut v[10], &mut v[15]);
-    g_mix(&mut v[1], &mut v[6], &mut v[11], &mut v[12]);
-    g_mix(&mut v[2], &mut v[7], &mut v[8], &mut v[13]);
-    g_mix(&mut v[3], &mut v[4], &mut v[9], &mut v[14]);
+    g_mix(v, 0, 4, 8, 12);
+    g_mix(v, 1, 5, 9, 13);
+    g_mix(v, 2, 6, 10, 14);
+    g_mix(v, 3, 7, 11, 15);
+    g_mix(v, 0, 5, 10, 15);
+    g_mix(v, 1, 6, 11, 12);
+    g_mix(v, 2, 7, 8, 13);
+    g_mix(v, 3, 4, 9, 14);
 }
 
 fn fill_block(
