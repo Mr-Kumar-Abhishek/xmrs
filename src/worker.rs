@@ -174,6 +174,28 @@ impl WorkerPool {
         huge_pages: bool,
         yield_cpu: bool,
     ) -> Self {
+        Self::start_with_duration(
+            threads,
+            job,
+            share_tx,
+            max_hashes_per_thread,
+            max_run_secs.map(Duration::from_secs),
+            existing_rx_cache,
+            huge_pages,
+            yield_cpu,
+        )
+    }
+
+    pub fn start_with_duration(
+        threads: usize,
+        job: Job,
+        share_tx: mpsc::Sender<JobResult>,
+        max_hashes_per_thread: Option<u64>,
+        max_run_duration: Option<Duration>,
+        existing_rx_cache: Option<Arc<RandomXCache>>,
+        huge_pages: bool,
+        yield_cpu: bool,
+    ) -> Self {
         let count = threads.max(1);
         let stop = Arc::new(AtomicBool::new(false));
         let hashes = Arc::new(AtomicU64::new(0));
@@ -211,8 +233,8 @@ impl WorkerPool {
                 let mut scratch = ScratchpadBuf::new(scratch_len, huge_pages);
 
                 while !stop_flag.load(Ordering::Relaxed) {
-                    if let Some(secs) = max_run_secs {
-                        if started_at.elapsed() >= Duration::from_secs(secs) {
+                    if let Some(limit) = max_run_duration {
+                        if started_at.elapsed() >= limit {
                             break;
                         }
                     }

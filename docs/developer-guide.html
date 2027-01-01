@@ -154,6 +154,17 @@
         <li><strong>CI &amp; GitHub Pages:</strong> <code>.github/workflows/pages.yml</code> and the <code>scss-build</code> job in <code>.github/workflows/ci.yml</code> source <code>nvm.sh</code> (<code>nvm install &amp;&amp; nvm use</code> Node 24), run <code>npm ci</code>, and validate/transpile <code>docs/scss/style.scss</code> &rarr; <code>docs/style.css</code> before deploying <code>docs/</code>.</li>
       </ul>
     </section>
+
+    <section class="card">
+      <h2>9. WASM (GitHub Pages Only) vs Native ASM/LLVM Builds &amp; Benchmark Caps</h2>
+      <table>
+        <thead><tr><th>Build Mode</th><th>Pipeline</th><th>Target Scope</th><th>Benchmark Time Limit</th></tr></thead>
+        <tbody>
+          <tr><td><strong>WASM (<code>wasm32-unknown-unknown</code>)</strong></td><td><code>cargo rustc --release --lib --no-default-features --target wasm32-unknown-unknown --crate-type cdylib</code> (<code>src/wasm.rs</code>)</td><td><strong>GitHub Pages browser portal ONLY</strong> (<code>docs/wasm/xmrs.wasm</code>), verified via Node 24 <code>WebAssembly.instantiate</code> in CI.</td><td>Browser sandbox only (no native ISA / CUDA / OpenCL).</td></tr>
+          <tr><td><strong>Native ASM / LLVM</strong></td><td><code>cargo build --release</code> &amp; <code>cargo rustc --release --lib -- --emit=asm</code></td><td>All <strong>126 CPU architectures</strong> (incl. 42 legacy 4..64-bit CPUs) &amp; all <strong>32 GPU profiles</strong>: NVIDIA <strong>H100/H200</strong>, <strong>RTX 20/30/40/50</strong> gaming GPUs, <strong>Intel Iris/Iris Xe/UHD/Arc iGPUs</strong>, and <strong>AMD Radeon Vega/RDNA 2/3/3.5 iGPUs</strong>.</td><td><strong>H100 &amp; H200: <code>1 ns</code></strong> (<code>--max-run-ns=1</code>); <strong>All other GPUs &amp; CPUs: <code>4 s</code></strong> (<code>--max-run-secs=4</code>).</td></tr>
+        </tbody>
+      </table>
+    </section>
   </div>
 </body>
 </html>

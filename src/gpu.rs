@@ -6,6 +6,8 @@ use crate::algorithm::AlgorithmId;
 
 pub const HOPPER_MAX_RUN_SECS: u64 = 4;
 pub const HOPPER_STRICT_MAX_RUN_SECS: u64 = 2;
+pub const HOPPER_BENCH_MAX_RUN_NS: u64 = 1;
+pub const DEFAULT_BENCH_MAX_RUN_SECS: u64 = 4;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GpuVendor {
@@ -240,7 +242,11 @@ impl GpuModel {
             "amd-radeon" | "radeon" => Some(Self::AmdRadeonDiscrete),
             "amd-instinct" | "mi300x" => Some(Self::AmdInstinct),
             "nvidia-entry" | "gt710" | "gtx1050" => Some(Self::NvidiaGeForceEntry),
-            "nvidia-rtx" | "rtx4090" | "rtx5090" => Some(Self::NvidiaGeForceHigh),
+            "nvidia-rtx" | "rtx2060" | "rtx2070" | "rtx2080" | "rtx2080ti" | "rtx3050"
+            | "rtx3060" | "rtx3070" | "rtx3080" | "rtx3090" | "rtx4060" | "rtx4070"
+            | "rtx4080" | "rtx4090" | "rtx5070" | "rtx5080" | "rtx5090" => {
+                Some(Self::NvidiaGeForceHigh)
+            }
             "nvidia-a100" | "a100" | "l40s" => Some(Self::NvidiaAmpereDataCenter),
             "nvidia-h100" | "h100" => Some(Self::NvidiaHopperH100),
             "nvidia-h200" | "h200" => Some(Self::NvidiaHopperH200),
@@ -509,6 +515,14 @@ impl GpuModel {
         }
     }
 
+    /// Benchmark runtime cap in nanoseconds: 1 ns for H100/H200, 4 s (4,000,000,000 ns) for all others.
+    pub const fn bench_max_run_nanos(self) -> u64 {
+        match self {
+            Self::NvidiaHopperH100 | Self::NvidiaHopperH200 => HOPPER_BENCH_MAX_RUN_NS,
+            _ => DEFAULT_BENCH_MAX_RUN_SECS * 1_000_000_000,
+        }
+    }
+
     pub const fn launch_config(self, algo: AlgorithmId) -> GpuLaunchConfig {
         let _ = algo;
         let (workgroup_size, batch_size) = match self.tier() {
@@ -773,5 +787,25 @@ mod tests {
             assert_eq!(GpuModel::parse(g.name()), Some(g));
             assert_eq!(g.max_run_secs(), None);
         }
+    }
+
+    #[test]
+    fn covers_rtx_gaming_and_nanosecond_bench_caps() {
+        for rtx in [
+            "rtx2060", "rtx2070", "rtx2080", "rtx2080ti", "rtx3050", "rtx3060", "rtx3070",
+            "rtx3080", "rtx3090", "rtx4060", "rtx4070", "rtx4080", "rtx4090", "rtx5070",
+            "rtx5080", "rtx5090",
+        ] {
+            let parsed = GpuModel::parse(rtx).expect("rtx alias should parse");
+            assert_eq!(parsed, GpuModel::NvidiaGeForceHigh);
+            assert_eq!(parsed.bench_max_run_nanos(), 4_000_000_000);
+        }
+        assert_eq!(GpuModel::NvidiaHopperH100.bench_max_run_nanos(), 1);
+        assert_eq!(GpuModel::NvidiaHopperH200.bench_max_run_nanos(), 1);
+        assert_eq!(GpuModel::IntelIris.bench_max_run_nanos(), 4_000_000_000);
+        assert_eq!(GpuModel::IntelIrisXe.bench_max_run_nanos(), 4_000_000_000);
+        assert_eq!(GpuModel::IntelArcIgpu.bench_max_run_nanos(), 4_000_000_000);
+        assert_eq!(GpuModel::AmdRadeonIntegrated.bench_max_run_nanos(), 4_000_000_000);
+        assert_eq!(GpuModel::AmdRdna35Igpu.bench_max_run_nanos(), 4_000_000_000);
     }
 }

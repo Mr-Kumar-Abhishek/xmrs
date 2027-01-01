@@ -101,6 +101,7 @@ pub struct Config {
     pub cpu_arch: Option<CpuArch>,
     pub gpu_model: Option<GpuModel>,
     pub max_run_secs: Option<u64>,
+    pub max_run_nanos: Option<u64>,
     pub hopper_strict_2s: bool,
     pub show_arch_info: bool,
     pub show_gpu_info: bool,
@@ -126,6 +127,7 @@ impl Default for Config {
             cpu_arch: None,
             gpu_model: None,
             max_run_secs: None,
+            max_run_nanos: None,
             hopper_strict_2s: false,
             show_arch_info: false,
             show_gpu_info: false,
@@ -209,6 +211,11 @@ impl Config {
         if let Some(secs) = root.get("max-run-secs").and_then(|v| v.as_u64()) {
             if secs > 0 {
                 cfg.max_run_secs = Some(secs);
+            }
+        }
+        if let Some(ns) = root.get("max-run-ns").and_then(|v| v.as_u64()) {
+            if ns > 0 {
+                cfg.max_run_nanos = Some(ns);
             }
         }
         if let Some(strict) = root.get("hopper-2s").and_then(|v| v.as_bool()) {
@@ -348,6 +355,24 @@ impl Config {
                     }
                     cfg.max_run_secs = Some(secs);
                 }
+                "--max-run-ns" => {
+                    idx += 1;
+                    let val = args.get(idx).ok_or("--max-run-ns requires a value")?;
+                    let ns: u64 = val.parse().map_err(|_| "invalid --max-run-ns")?;
+                    if ns == 0 {
+                        return Err("--max-run-ns must be >= 1".to_string());
+                    }
+                    cfg.max_run_nanos = Some(ns);
+                }
+                s if s.starts_with("--max-run-ns=") => {
+                    let ns: u64 = s["--max-run-ns=".len()..]
+                        .parse()
+                        .map_err(|_| "invalid --max-run-ns")?;
+                    if ns == 0 {
+                        return Err("--max-run-ns must be >= 1".to_string());
+                    }
+                    cfg.max_run_nanos = Some(ns);
+                }
                 "-c" | "--config" => idx += 1,
                 "-o" | "--url" => {
                     idx += 1;
@@ -427,6 +452,17 @@ impl Config {
             self.max_run_secs,
             self.hopper_strict_2s,
         )
+    }
+
+    pub fn effective_max_run_duration(&self) -> Option<std::time::Duration> {
+        let secs_dur = self.effective_max_run_secs().map(std::time::Duration::from_secs);
+        let ns_dur = self.max_run_nanos.map(std::time::Duration::from_nanos);
+        match (secs_dur, ns_dur) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (Some(a), None) => Some(a),
+            (None, Some(b)) => Some(b),
+            (None, None) => None,
+        }
     }
 }
 

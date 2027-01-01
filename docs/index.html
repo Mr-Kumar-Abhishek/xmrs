@@ -45,9 +45,9 @@
         <p>All 14 Intel &amp; AMD integrated GPU generations (Intel GMA to Arc Xe2-LPG; ATI Xpress to AMD RDNA 3.5), Amiga OCS/ECS/AGA, Atari chipsets, Frontech/HCL onboard GPUs, Mali/Adreno/VideoCore, up to NVIDIA H100/H200/B200 &amp; AMD Instinct MI300X.</p>
       </article>
       <article class="card">
-        <h2>Hopper Safety Cap</h2>
-        <div class="stat">4s / 2s Strict</div>
-        <p>NVIDIA H100 and H200 runs are automatically capped at <strong>4 seconds</strong> by default and can be tightened to <strong>2 seconds</strong> via <code>--hopper-2s</code> or <code>--max-run-secs=2</code>.</p>
+        <h2>Hopper &amp; Bench Caps</h2>
+        <div class="stat">1 ns / 4 s</div>
+        <p>NVIDIA H100 and H200 benchmarks run with a <strong>1 ns</strong> cap (<code>--max-run-ns=1</code>; mining capped at 4s / 2s strict), while all RTX 20/30/40/50, Intel Iris/Xe/Arc iGPU, AMD Radeon iGPU &amp; CPU benchmarks run on a <strong>4 s</strong> cap (<code>--max-run-secs=4</code>).</p>
       </article>
       <article class="card">
         <h2>COCOMO II.2000 (USD)</h2>
@@ -61,13 +61,15 @@
       <pre>cargo build --release
 ./target/release/xmrs --arch-info
 ./target/release/xmrs --gpu-info
-./target/release/xmrs --gpu-model=h200 --hopper-2s --bench=16 -a cn-pico -t 2
-./target/release/xmrs --gpu-model=amd-rdna35-igpu --bench=16 -a cn-pico -t 2</pre>
+./target/release/xmrs --gpu-model=h200 --bench=16 -a cn-pico -t 2 --max-run-ns=1
+./target/release/xmrs --gpu-model=rtx4090 --bench=16 -a cn-pico -t 2 --max-run-secs=4
+./target/release/xmrs --gpu-model=intel-iris-xe --bench=16 -a cn-pico -t 2 --max-run-secs=4
+./target/release/xmrs --gpu-model=amd-rdna35-igpu --bench=16 -a cn-pico -t 2 --max-run-secs=4</pre>
     </section>
 
     <section class="card" style="margin-top:1rem;">
-      <h2>Releases &amp; Downloads (v0.3.0)</h2>
-      <p>Prebuilt CI/CD binaries &amp; <code>#![no_std]</code> core archives (<strong>20 targets</strong> incl. IIT Madras SHAKTI RISC-V; Android, iOS, and HarmonyOS excluded; hosted directly on GitHub Pages): <a href="releases.html"><strong>All 41 Direct Downloads (releases.html)</strong></a> &middot; <a href="https://github.com/Mr-Kumar-Abhishek/xmrs/releases/tag/v0.3.0"><strong>GitHub Release v0.3.0</strong></a> &middot; <a href="downloads/v0.3.0/SHA256SUMS.txt">SHA256SUMS.txt</a></p>
+      <h2>Releases &amp; Downloads (v0.3.0) &mdash; Native ASM/LLVM vs GitHub Pages WASM</h2>
+      <p><strong>Native ASM/LLVM builds</strong> power all 20 OS/CPU targets &amp; GPU profiles (<a href="releases.html"><strong>All 41 Direct Downloads</strong></a> &middot; <a href="downloads/v0.3.0/SHA256SUMS.txt">SHA256SUMS.txt</a>). <strong>WASM (<a href="wasm/xmrs.wasm"><code>wasm/xmrs.wasm</code></a>)</strong> is built strictly for the <strong>GitHub Pages browser portal</strong>.</p>
       <table>
         <thead><tr><th>Platform</th><th>Targets</th><th>Download</th></tr></thead>
         <tbody>

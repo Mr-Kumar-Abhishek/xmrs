@@ -19,6 +19,7 @@ pub struct BenchResult {
     pub elapsed_secs: f64,
     pub hashrate_hps: f64,
     pub max_run_secs: Option<u64>,
+    pub max_run_nanos: Option<u64>,
     pub cpu_arch: Option<CpuArch>,
 }
 
@@ -42,6 +43,24 @@ pub fn run_benchmark_for_arch(
     max_run_secs: Option<u64>,
     cpu_arch: Option<CpuArch>,
 ) -> BenchResult {
+    run_benchmark_for_arch_with_duration(
+        algo,
+        threads,
+        total_hashes,
+        max_run_secs.map(Duration::from_secs),
+        cpu_arch,
+    )
+}
+
+pub fn run_benchmark_for_arch_with_duration(
+    algo: AlgorithmId,
+    threads: usize,
+    total_hashes: u64,
+    max_run_duration: Option<Duration>,
+    cpu_arch: Option<CpuArch>,
+) -> BenchResult {
+    let max_run_secs = max_run_duration.map(|d| d.as_secs());
+    let max_run_nanos = max_run_duration.map(|d| d.as_nanos().min(u64::MAX as u128) as u64);
     let t = threads.max(1);
     if let Some(arch) = cpu_arch {
         if !arch.exec_profile().supports_full_cn {
@@ -55,8 +74,8 @@ pub fn run_benchmark_for_arch(
                     let mut blob = [0x0eu8; 76];
                     blob[0] = tid as u8;
                     for n in 0..per_thread {
-                        if let Some(limit) = max_run_secs {
-                            if start.elapsed() >= Duration::from_secs(limit) {
+                        if let Some(limit) = max_run_duration {
+                            if start.elapsed() >= limit {
                                 break;
                             }
                         }
@@ -78,6 +97,7 @@ pub fn run_benchmark_for_arch(
                 elapsed_secs: elapsed,
                 hashrate_hps: (hashes as f64) / elapsed,
                 max_run_secs,
+                max_run_nanos,
                 cpu_arch: Some(arch),
             };
         }
@@ -91,7 +111,16 @@ pub fn run_benchmark_for_arch(
     job.diff = u64::MAX;
 
     let (tx, _rx) = mpsc::channel();
-    let pool = WorkerPool::start_with_limit(t, job, tx, Some(per_thread), max_run_secs);
+    let pool = WorkerPool::start_with_duration(
+        t,
+        job,
+        tx,
+        Some(per_thread),
+        max_run_duration,
+        None,
+        true,
+        true,
+    );
     let stats = pool.wait();
     BenchResult {
         algo,
@@ -100,6 +129,7 @@ pub fn run_benchmark_for_arch(
         elapsed_secs: stats.elapsed_secs,
         hashrate_hps: stats.hashrate_hps,
         max_run_secs,
+        max_run_nanos,
         cpu_arch,
     }
 }

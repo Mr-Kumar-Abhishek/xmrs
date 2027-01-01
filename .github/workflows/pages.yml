@@ -30,6 +30,18 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
+      - name: Install Rust toolchain + wasm32-unknown-unknown (GitHub Pages browser target)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Build GitHub Pages WASM module (docs/wasm/xmrs.wasm)
+        run: |
+          cargo rustc --release --lib --no-default-features --target wasm32-unknown-unknown --crate-type cdylib
+          mkdir -p docs/wasm
+          cp target/wasm32-unknown-unknown/release/xmrs.wasm docs/wasm/xmrs.wasm
+          ls -lh docs/wasm/xmrs.wasm
+
       - name: Setup Node 24 via nvm.sh & transpile SCSS
         shell: bash
         run: |

@@ -17,7 +17,7 @@
     <p><a href="#home">Back</a></p>
   </card>
   <card id="hardware" title="xmrs Hardware">
-    <p>4-64 bit legacy CPUs: i4004, i4040, pps4, am2901, i8008, m6809, pdp11, h8, m88k, r4000, SHAKTI E/C/I-Class.</p>
+    <p>4-64 bit legacy CPUs: i4004, i4040, pps4, am2901, i8008, m6809, pdp11, h8, m88k, r4000, SHAKTI E/C/I-Class. Native LLVM ASM: H100/H200 (1ns bench cap), RTX 20-50, Intel Iris/Arc &amp; AMD Radeon iGPUs (4s cap). WASM: GH Pages only.</p>
     <p>PoW: HW AES, CryptoNight, SHA-3, Argon2d, RandomX VM, KawPow, GhostRider.</p>
     <p><a href="#home">Back</a></p>
   </card>

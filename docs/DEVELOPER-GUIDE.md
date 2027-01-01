@@ -252,3 +252,25 @@ npm run build:css        # one-shot compressed CSS (--no-source-map) for product
 - **GitHub Pages (`.github/workflows/pages.yml`)**: Before `actions/upload-pages-artifact@v5`, the workflow sources `$NVM_DIR/nvm.sh` (installing `nvm-sh/nvm` `v0.40.3` if absent), runs `nvm install && nvm use` (Node 24 from `.nvmrc`), `npm ci`, and `npm run build:css` so the deployed `style.css` is always freshly transpiled from `docs/scss/`.
 - **CI Validation (`.github/workflows/ci.yml`)**: The `scss-build` job sources `nvm.sh`, activates Node 24 from `.nvmrc`, runs `npm ci`, validates both `npm run build:css:dev` (with source map) and `npm run build:css` (`--style=compressed`), and verifies `test -s docs/style.css` on every push and PR (`timeout-minutes: 4`, zero Node 20 deprecation warnings).
 - **Responsive & Legacy Matrix**: Verified across 15 HTML pages × 6 viewports (`240px`, `320px`, `375px`, `768px`, `1280px`, `1920px` = 90 headless Chromium checks, `0` horizontal overflow), legacy HTML 1.0–4.01 (`html1.html`–`html4.html`), and WML 1.1 (`index.wml` validated with `xmllint --noout`).
+
+---
+
+## 10. WASM (GitHub Pages Only) vs Native ASM/LLVM Builds & Benchmark Caps
+
+`xmrs` strictly separates **browser-only WebAssembly** from **native LLVM ASM** compilation:
+
+| Build Target | Compiler Pipeline | Scope & Purpose | Hardware & Runtime Limits |
+| :--- | :--- | :--- | :--- |
+| **WASM (`wasm32-unknown-unknown`)** | `cargo rustc --release --lib --no-default-features --target wasm32-unknown-unknown --crate-type cdylib` (`src/wasm.rs`) | **GitHub Pages browser portal ONLY** (`docs/wasm/xmrs.wasm`). Exposes `#![no_std]` self-tests (`xmrs_wasm_cpu_count`, `xmrs_wasm_gpu_count`, `xmrs_wasm_keccak256_selftest`, `xmrs_wasm_blake2b256_selftest`, `xmrs_wasm_micro_hash_4bit`). | Browser sandbox only; no native ISA intrinsics, huge pages, or CUDA/OpenCL drivers. |
+| **Native ASM / LLVM** | `cargo build --release` & `cargo rustc --release --lib -- --emit=asm` | **All native CPU & GPU execution**: all **126 CPU architectures** (`84` core/historical/smartphone/SHAKTI + `42` legacy 4-bit..64-bit CPUs) and all **32 GPU profiles**. | **NVIDIA H100 & H200**: **`1 ns` benchmark cap** (`--max-run-ns=1`, `HOPPER_BENCH_MAX_RUN_NS = 1`; runtime cap `4s` / `--hopper-2s`). **All other GPUs & CPUs**: **`4 s` benchmark cap** (`--max-run-secs=4`). |
+
+### Covered GPU Families in CI Benchmarks
+- **NVIDIA Hopper (`1 ns` cap)**: `h100`, `h200` (`--max-run-ns=1`).
+- **NVIDIA RTX Gaming GPUs (`4 s` cap)**: Turing (`rtx2060`..`rtx2080ti`), Ampere (`rtx3050`..`rtx3090`), Ada Lovelace (`rtx4060`..`rtx4090`), Blackwell (`rtx5070`..`rtx5090`).
+- **Intel Integrated GPUs (`4 s` cap)**: `intel-gma`, `intel-hd-legacy`, `intel-hd`, `intel-iris`, `intel-uhd`, `intel-iris-xe`, `intel-arc-igpu`.
+- **AMD Radeon Integrated GPUs (`4 s` cap)**: `ati-xpress`, `amd-terascale-apu`, `amd-gcn-apu`, `amd-igpu` (`vega8`/`vega11`), `amd-rdna2-igpu` (`radeon-680m`), `amd-rdna3-igpu` (`radeon-780m`), `amd-rdna35-igpu` (`radeon-890m`).
+- **Retro / OEM Onboard GPUs (`4 s` cap)**: `amiga-aga`, `atari-gpu`, `frontech-gpu`, `hcl-gpu`.
+
+### CI/CD Verification Jobs (`.github/workflows/ci.yml` & `.github/workflows/pages.yml`)
+- `test-and-build`: Runs TDD unit/KAT/integration/doc-tests, release build, **`--emit=asm` LLVM assembly verification**, `1 ns` H100/H200 benchmarks, and `4 s` legacy CPU + RTX + Intel Iris/Arc + AMD Radeon iGPU + Retro/OEM GPU benchmarks.
+- `wasm-gh-pages-build` (CI) & `pages.yml` (CD): Compiles `docs/wasm/xmrs.wasm` (`wasm32-unknown-unknown` `cdylib`), verifies exported WASM functions via Node 24 (`nvm.sh` + `WebAssembly.instantiate`), transpiles `docs/scss/style.scss` via `sass`, and deploys to GitHub Pages.

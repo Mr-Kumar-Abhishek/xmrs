@@ -45,26 +45,44 @@ jobs:
         timeout-minutes: 4
         run: cargo build --release
 
-      - name: Smoke-test CLI, multi-arch info, legacy CPUs (4-bit..64-bit), and GPU benchmarks
+      - name: Verify native LLVM ASM emission (Rust -> LLVM -> ASM)
+        timeout-minutes: 4
+        run: |
+          cargo rustc --release --lib -- --emit=asm
+          ls -lh target/release/deps/xmrs-*.s
+          test -s target/release/deps/xmrs-*.s
+          wc -l target/release/deps/xmrs-*.s
+
+      - name: Smoke-test CLI, multi-arch info, legacy CPUs (4s cap), H100/H200 (1ns cap), RTX, Intel Iris & AMD Radeon iGPUs (4s cap)
         timeout-minutes: 4
         run: |
           timeout 240s ./target/release/xmrs --version
           timeout 240s ./target/release/xmrs --help
           timeout 240s ./target/release/xmrs --arch-info
           timeout 240s ./target/release/xmrs --gpu-info
-          timeout 240s ./target/release/xmrs --bench=16 -a cn-pico -t 2
+          timeout 240s ./target/release/xmrs --bench=16 -a cn-pico -t 2 --max-run-secs=4
           for arch in i4004 i4040 pps4 am2901 i8008 m6809 pdp11 h8 m88k r4000; do
-            timeout 240s ./target/release/xmrs --cpu-arch="$arch" --bench=16 -a cn-pico -t 2
+            timeout 240s ./target/release/xmrs --cpu-arch="$arch" --bench=16 -a cn-pico -t 2 --max-run-secs=4
           done
-          timeout 240s ./target/release/xmrs --gpu-model=h100 --bench=16 -a cn-pico -t 2
-          timeout 240s ./target/release/xmrs --gpu-model=h200 --bench=16 -a cn-pico -t 2
-          timeout 240s ./target/release/xmrs --gpu-model=h200 --hopper-2s --bench=16 -a cn-pico -t 2
-          timeout 240s ./target/release/xmrs --gpu-model=intel-arc-igpu --bench=16 -a cn-pico -t 2
-          timeout 240s ./target/release/xmrs --gpu-model=amd-rdna35-igpu --bench=16 -a cn-pico -t 2
-          timeout 240s ./target/release/xmrs --gpu-model=amiga-aga --bench=16 -a cn-pico -t 2
-          timeout 240s ./target/release/xmrs --gpu-model=atari-gpu --bench=16 -a cn-pico -t 2
-          timeout 240s ./target/release/xmrs --gpu-model=frontech-gpu --bench=16 -a cn-pico -t 2
-          timeout 240s ./target/release/xmrs --gpu-model=hcl-gpu --bench=16 -a cn-pico -t 2
+          echo "=== NVIDIA Hopper H100/H200 (1 ns benchmark time limit) ==="
+          timeout 240s ./target/release/xmrs --gpu-model=h100 --bench=16 -a cn-pico -t 2 --max-run-ns=1
+          timeout 240s ./target/release/xmrs --gpu-model=h200 --bench=16 -a cn-pico -t 2 --max-run-ns=1
+          echo "=== NVIDIA RTX Gaming GPUs (4 s time limit) ==="
+          for gpu in rtx2080ti rtx3090 rtx4090 rtx5090; do
+            timeout 240s ./target/release/xmrs --gpu-model="$gpu" --bench=16 -a cn-pico -t 2 --max-run-secs=4
+          done
+          echo "=== Intel Iris / Iris Xe / UHD / Arc Integrated GPUs (4 s time limit) ==="
+          for gpu in intel-iris intel-iris-xe intel-uhd intel-arc-igpu; do
+            timeout 240s ./target/release/xmrs --gpu-model="$gpu" --bench=16 -a cn-pico -t 2 --max-run-secs=4
+          done
+          echo "=== AMD Radeon Integrated GPUs (4 s time limit) ==="
+          for gpu in amd-igpu amd-rdna2-igpu amd-rdna3-igpu amd-rdna35-igpu; do
+            timeout 240s ./target/release/xmrs --gpu-model="$gpu" --bench=16 -a cn-pico -t 2 --max-run-secs=4
+          done
+          echo "=== Retro & OEM Onboard GPUs (4 s time limit) ==="
+          for gpu in amiga-aga atari-gpu frontech-gpu hcl-gpu; do
+            timeout 240s ./target/release/xmrs --gpu-model="$gpu" --bench=16 -a cn-pico -t 2 --max-run-secs=4
+          done
 
   multi-arch-check:
     runs-on: ubuntu-latest
@@ -163,3 +181,47 @@ jobs:
           rm -f docs/style.css.map
           test -s docs/style.css
           ls -lh docs/style.css
+
+  wasm-gh-pages-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain + wasm32-unknown-unknown (GitHub Pages browser target)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Build no_std WASM cdylib for GitHub Pages
+        timeout-minutes: 4
+        run: |
+          cargo rustc --release --lib --no-default-features --target wasm32-unknown-unknown --crate-type cdylib
+          ls -lh target/wasm32-unknown-unknown/release/xmrs.wasm
+          test -s target/wasm32-unknown-unknown/release/xmrs.wasm
+
+      - name: Verify WASM exports via Node 24 (nvm.sh)
+        shell: bash
+        run: |
+          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+          if [ ! -s "$NVM_DIR/nvm.sh" ]; then
+            curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+          fi
+          . "$NVM_DIR/nvm.sh"
+          nvm install
+          nvm use
+          node -e "
+            const fs = require('fs');
+            const buf = fs.readFileSync('target/wasm32-unknown-unknown/release/xmrs.wasm');
+            WebAssembly.instantiate(buf).then(({ instance }) => {
+              const e = instance.exports;
+              const cpus = e.xmrs_wasm_cpu_count();
+              const gpus = e.xmrs_wasm_gpu_count();
+              const k = e.xmrs_wasm_keccak256_selftest();
+              const b = e.xmrs_wasm_blake2b256_selftest();
+              const m = e.xmrs_wasm_micro_hash_4bit(1);
+              console.log({ cpus, gpus, keccak_ok: k, blake2b_ok: b, micro4bit: m >>> 0 });
+              if (cpus !== 126 || gpus !== 32 || k !== 1 || b !== 1) process.exit(1);
+            });
+          "

@@ -7,6 +7,9 @@ pub mod arch;
 pub mod crypto;
 pub mod gpu;
 
+#[cfg(target_arch = "wasm32")]
+pub mod wasm;
+
 #[cfg(feature = "std")]
 pub mod api;
 #[cfg(feature = "std")]

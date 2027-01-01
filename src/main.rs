@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use xmrs::api::{ApiMetrics, ApiServer};
 use xmrs::arch::{CpuArch, CpuProfile};
-use xmrs::bench::run_benchmark_for_arch;
+use xmrs::bench::run_benchmark_for_arch_with_duration;
 use xmrs::config::Config;
 use xmrs::crypto::aes::has_hw_aes;
 use xmrs::crypto::randomx::RandomXCache;
@@ -41,6 +41,7 @@ fn print_help() {
                --gpu-model=MODEL        Select GPU profile (h100/h200 capped at 4s, or 2s with --hopper-2s)\n\
                --hopper-2s              Tighten NVIDIA H100/H200 run cap to 2 seconds\n\
                --max-run-secs=N         Override maximum run duration in seconds\n\
+               --max-run-ns=N           Override maximum run duration in nanoseconds (e.g. 1ns H100/H200 bench)\n\
                --opencl                 Enable OpenCL GPU backend\n\
                --cuda                   Enable CUDA GPU backend\n\
                --http-enabled           Enable HTTP summary API\n\
@@ -160,12 +161,24 @@ fn main() {
     }
 
     if let Some(n) = cfg.bench_hashes {
-        let res = run_benchmark_for_arch(cfg.algo, cfg.cpu.threads, n, max_run_secs, cfg.cpu_arch);
+        let bench_limit = cfg.effective_max_run_duration();
+        let res = run_benchmark_for_arch_with_duration(
+            cfg.algo,
+            cfg.cpu.threads,
+            n,
+            bench_limit,
+            cfg.cpu_arch,
+        );
         let arch_suffix = match res.cpu_arch {
             Some(a) => format!(" arch={}", a),
             None => String::new(),
         };
-        if let Some(limit) = res.max_run_secs {
+        if let Some(ns) = cfg.max_run_nanos {
+            println!(
+                "xmrs bench: algo={}{} threads={} hashes={} elapsed={:.6}s speed={:.2} H/s max_run={}ns",
+                res.algo, arch_suffix, res.threads, res.hashes, res.elapsed_secs, res.hashrate_hps, ns
+            );
+        } else if let Some(limit) = res.max_run_secs {
             println!(
                 "xmrs bench: algo={}{} threads={} hashes={} elapsed={:.4}s speed={:.2} H/s max_run={}s",
                 res.algo, arch_suffix, res.threads, res.hashes, res.elapsed_secs, res.hashrate_hps, limit
