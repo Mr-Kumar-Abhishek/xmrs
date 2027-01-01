@@ -2,17 +2,36 @@
 <html lang="en">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<title>xmrs - Pure-Rust XMRig Port (HTML 4.01)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>xmrs v0.3.0 - Pure-Rust XMRig Port (HTML 4.01)</title>
+<style type="text/css">
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px; font-family: Arial, Helvetica, sans-serif; line-height: 1.5; color: #111; background: #fff; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 1.35em; }
+  h2 { font-size: 1.15em; }
+  p, li, a { overflow-wrap: break-word; word-wrap: break-word; }
+  table { width: 100%; max-width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+  th, td { border: 1px solid #888; padding: 6px; text-align: left; }
+  th { background: #eee; }
+</style>
 </head>
 <body>
-<h1>xmrs - Pure-Rust Port of XMRig (v6.27.0)</h1>
-<p>Supports 126 CPU architectures (2-bit to 64-bit CISC/RISC, Legacy 4-bit..64-bit, Historical, Smartphone SoCs, Amiga, Atari, Frontech, HCL, SHAKTI RISC-V) and 32 GPU profiles (all Intel &amp; AMD iGPUs, NVIDIA H100/H200 with 4s/2s cap).</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<tr><th>Model</th><th>Effort (PM)</th><th>Hours</th><th>Cost (USD)</th></tr>
-<tr><td>COCOMO 81 Organic</td><td>25.98</td><td>3,948.8</td><td>$292,453</td></tr>
-<tr><td>COCOMO II.2000 Nominal</td><td>35.62</td><td>5,414.6</td><td>$401,010</td></tr>
-<tr><td><strong>COCOMO II.2000 Classical Calibrated</strong></td><td><strong>16.53</strong></td><td><strong>2,512.9</strong></td><td><strong>$186,107</strong></td></tr>
+<div class="wrap">
+<h1>xmrs v0.3.0 - Pure-Rust Port of XMRig (HTML 4.01)</h1>
+<p>Supports 126 CPU architectures (2-bit to 64-bit CISC/RISC, 42 legacy processors from 4-bit onwards, Historical, Smartphone SoCs, Amiga, Atari, Frontech, HCL, SHAKTI RISC-V) and 32 GPU profiles (all Intel &amp; AMD iGPUs, NVIDIA H100/H200 with 4s/2s cap).</p>
+<h2>COCOMO II.2000 &amp; COCOMO 81 (USD)</h2>
+<table border="1" cellpadding="6" cellspacing="0" width="100%">
+<tr><th>Scope &amp; Model</th><th>SLOC</th><th>Effort (PM)</th><th>Hours</th><th>Cost (USD)</th></tr>
+<tr><td>Core Rust - COCOMO II.2000 Nominal</td><td>9,664</td><td>35.62</td><td>5,414.6</td><td>$401,010</td></tr>
+<tr><td>Core Rust - COCOMO II.2000 Classical</td><td>9,664</td><td>16.53</td><td>2,512.9</td><td>$186,107</td></tr>
+<tr><td>Full Deliverable - COCOMO 81 Organic</td><td>11,902</td><td>32.33</td><td>4,914.2</td><td>$363,951</td></tr>
+<tr><td>Full Deliverable - COCOMO II.2000 Nominal</td><td>11,902</td><td>44.79</td><td>6,808.5</td><td>$504,240</td></tr>
+<tr><td><strong>Full Deliverable - Classical Calibrated</strong></td><td><strong>11,902</strong></td><td><strong>20.79</strong></td><td><strong>3,159.8</strong></td><td><strong>$234,015</strong></td></tr>
 </table>
-<p><a href="index.html">HTML5</a> | <a href="cocomo.html">COCOMO Report</a> | <a href="releases.html">Releases (v0.3.0)</a> | <a href="index.wml">WML 1.1</a></p>
+<h2>v0.3.0 Compiled Builds (GitHub Pages)</h2>
+<p><a href="downloads/v0.3.0/xmrs-v0.3.0-x86_64-unknown-linux-gnu.tar.gz">Linux x86_64</a> | <a href="downloads/v0.3.0/xmrs-v0.3.0-aarch64-unknown-linux-gnu.tar.gz">Linux ARM64</a> | <a href="downloads/v0.3.0/xmrs-v0.3.0-shakti-eclass-riscv32imac-unknown-none-elf.tar.gz">SHAKTI E-Class</a> | <a href="downloads/v0.3.0/xmrs-v0.3.0-aarch64-apple-darwin.tar.gz">macOS ARM64</a> | <a href="downloads/v0.3.0/xmrs-v0.3.0-x86_64-pc-windows-msvc.zip">Windows x86_64</a> | <a href="downloads/v0.3.0/SHA256SUMS.txt">SHA256SUMS.txt</a></p>
+<p><a href="index.html">HTML5</a> | <a href="html1.html">HTML 1.0</a> | <a href="html2.html">HTML 2.0</a> | <a href="html3.html">HTML 3.2</a> | <a href="cocomo.html">COCOMO Report</a> | <a href="releases.html">Releases (v0.3.0)</a> | <a href="index.wml">WML 1.1</a></p>
+</div>
 </body>
 </html>

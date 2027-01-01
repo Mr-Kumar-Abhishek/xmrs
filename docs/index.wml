@@ -1,15 +1,24 @@
 <?xml version="1.0"?>
 <!DOCTYPE wml PUBLIC "-//WAPFORUM//DTD WML 1.1//EN" "http://www.wapforum.org/DTD/wml_1.1.xml">
 <wml>
-  <card id="home" title="xmrs">
+  <card id="home" title="xmrs v0.3.0">
     <p>xmrs v0.3.0 - Pure-Rust XMRig port.</p>
     <p>126 CPUs (2-64 bit, Legacy 4-64 bit, Historical, Smartphone, Amiga, Atari, Frontech, HCL, SHAKTI) &amp; 32 GPUs (Intel/AMD iGPUs, H100/H200 4s/2s cap).</p>
-    <p><a href="#cocomo">COCOMO (USD)</a> | <a href="user-guide.html">User Guide</a> | <a href="developer-guide.html">Dev Guide</a> | <a href="releases.html">v0.3.0</a> | <a href="index.html">HTML5</a></p>
+    <p><a href="#downloads">v0.3.0 Builds</a> | <a href="#cocomo">COCOMO (USD)</a> | <a href="#hardware">Hardware</a> | <a href="releases.html">HTML5 Releases</a> | <a href="index.html">HTML5 Home</a></p>
+  </card>
+  <card id="downloads" title="xmrs v0.3.0 Builds">
+    <p>Compiled v0.3.0 builds hosted on GitHub Pages:</p>
+    <p><a href="downloads/v0.3.0/xmrs-v0.3.0-x86_64-unknown-linux-gnu.tar.gz">Linux x86_64</a> | <a href="downloads/v0.3.0/xmrs-v0.3.0-aarch64-unknown-linux-gnu.tar.gz">Linux ARM64</a> | <a href="downloads/v0.3.0/xmrs-v0.3.0-shakti-eclass-riscv32imac-unknown-none-elf.tar.gz">SHAKTI E-Class</a> | <a href="downloads/v0.3.0/SHA256SUMS.txt">SHA256SUMS.txt</a></p>
+    <p><a href="#home">Back</a></p>
   </card>
   <card id="cocomo" title="xmrs COCOMO">
-    <p>SLOC: 9,664 (25 files)</p>
-    <p>Classical: $186,107 USD (16.53 PM)</p>
-    <p>Nominal: $401,010 USD (35.62 PM)</p>
+    <p>Core Rust: 9,664 SLOC (25 files) - $186,107 USD Classical / $401,010 Nominal</p>
+    <p>Full Deliverable: 11,902 SLOC (55 files) - $234,015 USD Classical / $504,240 Nominal</p>
+    <p><a href="#home">Back</a></p>
+  </card>
+  <card id="hardware" title="xmrs Hardware">
+    <p>4-64 bit legacy CPUs: i4004, i4040, pps4, am2901, i8008, m6809, pdp11, h8, m88k, r4000, SHAKTI E/C/I-Class.</p>
+    <p>PoW: HW AES, CryptoNight, SHA-3, Argon2d, RandomX VM, KawPow, GhostRider.</p>
     <p><a href="#home">Back</a></p>
   </card>
 </wml>

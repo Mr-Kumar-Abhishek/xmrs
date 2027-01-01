@@ -1,16 +1,34 @@
 <HTML>
 <HEAD>
-<TITLE>xmrs - Pure-Rust XMRig Port (HTML 1.0)</TITLE>
+<TITLE>xmrs v0.3.0 - Pure-Rust XMRig Port (HTML 1.0)</TITLE>
 </HEAD>
 <BODY>
-<H1>xmrs - Pure-Rust Port of XMRig (v6.27.0)</H1>
-<P>Zero-dependency Rust implementation supporting 126 CPUs (2-bit to 64-bit CISC/RISC, 42 legacy processors from 4-bit onwards, historical CPUs, smartphone SoCs, Amiga, Atari, Frontech, HCL, SHAKTI RISC-V) and 32 GPU profiles (Intel/AMD iGPUs, Amiga/Atari chipsets, NVIDIA H100/H200/B200 with 4s/2s Hopper cap).</P>
+<H1>xmrs v0.3.0 - Pure-Rust Port of XMRig (HTML 1.0)</H1>
+<P>Zero-dependency Rust (std + #![no_std] core) supporting 126 CPUs (2-bit to 64-bit CISC/RISC, 42 legacy processors from 4-bit onwards, historical mainframes, smartphone SoCs, Amiga, Atari, Frontech, HCL, IIT Madras SHAKTI RISC-V) and 32 GPU profiles (Intel/AMD iGPUs, Amiga/Atari chipsets, NVIDIA H100/H200/B200 with 4s/2s Hopper cap).</P>
+<H2>Real PoW Engines &amp; Features</H2>
+<DL>
+<DT>CryptoNight &amp; HW AES</DT>
+<DD>Runtime AES-NI (x86_64) &amp; ARMv8 Crypto (aarch64), cn/0..2, cn-heavy, cn-lite, cn-pico, plus NIST SHA-3 finalists (blake256, groestl256, jh256, skein256).</DD>
+<DT>RandomX &amp; Argon2d</DT>
+<DD>RFC 9106 Argon2d (256 MiB cache), SuperscalarHash, 256-instruction RandomX VM (rx/0, rx/wow, rx/arq), KawPow, and GhostRider.</DD>
+<DT>Legacy 4-Bit to 64-Bit CPUs</DT>
+<DD>No-std micro_pow_hash_for_arch and --cpu-arch=ARCH (i4004, i4040, pps4, am2901, i8008, m6809, pdp11, h8, m88k, r4000).</DD>
+<DT>HTTP API &amp; GPU Runtime</DT>
+<DD>Dynamic libOpenCL/libcuda probing, Linux huge pages, /1/summary, /2/summary, /1/backends, /2/backends, /1/config.</DD>
+</DL>
+<H2>v0.3.0 Compiled Downloads (GitHub Pages)</H2>
+<UL>
+<LI><A HREF="downloads/v0.3.0/xmrs-v0.3.0-x86_64-unknown-linux-gnu.tar.gz">Linux x86_64 (GNU)</A> | <A HREF="downloads/v0.3.0/xmrs-v0.3.0-aarch64-unknown-linux-gnu.tar.gz">Linux ARM64</A> | <A HREF="downloads/v0.3.0/xmrs-v0.3.0-riscv64gc-unknown-linux-gnu.tar.gz">Linux RISC-V 64</A></LI>
+<LI><A HREF="downloads/v0.3.0/xmrs-v0.3.0-shakti-eclass-riscv32imac-unknown-none-elf.tar.gz">SHAKTI E-Class</A> | <A HREF="downloads/v0.3.0/xmrs-v0.3.0-shakti-cclass-riscv64imac-unknown-none-elf.tar.gz">SHAKTI C-Class</A> | <A HREF="downloads/v0.3.0/xmrs-v0.3.0-shakti-iclass-riscv64gc-unknown-none-elf.tar.gz">SHAKTI I-Class</A></LI>
+<LI><A HREF="downloads/v0.3.0/xmrs-v0.3.0-aarch64-apple-darwin.tar.gz">macOS Apple Silicon</A> | <A HREF="downloads/v0.3.0/xmrs-v0.3.0-x86_64-pc-windows-msvc.zip">Windows x86_64</A> | <A HREF="downloads/v0.3.0/SHA256SUMS.txt">SHA256SUMS.txt</A></LI>
+</UL>
 <H2>COCOMO II.2000 Summary (USD)</H2>
 <UL>
-<LI>SLOC: 9,664 across 25 Rust files</LI>
-<LI>Classical Calibrated: $186,107 USD (16.53 PM, 2,512.9 hrs)</LI>
-<LI>Nominal: $401,010 USD (35.62 PM, 5,414.6 hrs)</LI>
+<LI>Core Rust SLOC: 9,664 across 25 files ($186,107 USD Classical / $401,010 USD Nominal)</LI>
+<LI>Full Deliverable (Rust + CI/CD + Docs + Web): 11,902 SLOC across 55 files</LI>
+<LI>Full Classical Calibrated: $234,015 USD (20.79 PM, 3,159.8 hrs)</LI>
+<LI>Full Nominal: $504,240 USD (44.79 PM, 6,808.5 hrs)</LI>
 </UL>
-<P><A HREF="index.html">HTML 5 Home</A> | <A HREF="cocomo.html">COCOMO Report</A> | <A HREF="releases.html">Releases (v0.3.0)</A> | <A HREF="index.wml">WAP/WML</A></P>
+<P><A HREF="index.html">HTML5 Home</A> | <A HREF="html2.html">HTML 2.0</A> | <A HREF="html3.html">HTML 3.2</A> | <A HREF="html4.html">HTML 4.01</A> | <A HREF="releases.html">All 41 Releases (v0.3.0)</A> | <A HREF="cocomo.html">COCOMO</A> | <A HREF="index.wml">WAP/WML 1.1</A></P>
 </BODY>
 </HTML>
