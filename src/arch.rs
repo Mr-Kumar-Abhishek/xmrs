@@ -513,7 +513,7 @@ impl CpuArch {
             "intel3002" | "3002" => Some(Self::Intel3002),
             "bitslice2" | "slice2" => Some(Self::BitSlice2),
             "risc2" => Some(Self::Risc2),
-            "intel4004" | "4004" => Some(Self::Intel4004),
+            "intel4004" | "i4004" | "4004" => Some(Self::Intel4004),
             "i4040" | "4040" | "intel4040" => Some(Self::Intel4040),
             "tms1000" => Some(Self::Tms1000),
             "necucom4" | "ucom4" => Some(Self::NecUcom4),
