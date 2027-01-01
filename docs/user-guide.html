@@ -50,17 +50,18 @@ cargo build --release
           <tr><td><code>-o, --url</code></td><td><code>HOST:PORT</code></td><td>Stratum pool address</td></tr>
           <tr><td><code>-u, --user</code></td><td><code>USERNAME</code></td><td>Wallet or pool username</td></tr>
           <tr><td><code>-p, --pass</code></td><td><code>PASSWORD</code></td><td>Pool password</td></tr>
-          <tr><td><code>-a, --algo</code></td><td><code>ALGO</code></td><td><code>rx/0</code>, <code>rx/wow</code>, <code>rx/arq</code>, <code>cn/0</code>, <code>cn/1</code>, <code>cn/2</code>, <code>cn-lite/0</code>, <code>cn-pico</code></td></tr>
+          <tr><td><code>-a, --algo</code></td><td><code>ALGO</code></td><td><code>rx/0</code>, <code>rx/wow</code>, <code>rx/arq</code>, <code>cn/0</code>, <code>cn/1</code>, <code>cn/2</code>, <code>cn-lite/0</code>, <code>cn-pico</code>, <code>argon2/chukwa</code>, <code>kawpow</code>, <code>ghostrider</code></td></tr>
           <tr><td><code>-t, --threads</code></td><td><code>N</code></td><td>CPU worker thread count</td></tr>
           <tr><td><code>-c, --config</code></td><td><code>FILE</code></td><td>Load XMRig-compatible <code>config.json</code></td></tr>
           <tr><td><code>--bench[=N]</code></td><td><code>[N]</code></td><td>Deterministic hash benchmark</td></tr>
-          <tr><td><code>--arch-info</code></td><td>—</td><td>List all 84 supported CPU architectures</td></tr>
+          <tr><td><code>--arch-info</code></td><td>—</td><td>List host <code>CpuFeatures</code> &amp; all 126 supported CPU architectures</td></tr>
+          <tr><td><code>--cpu-arch</code></td><td><code>ARCH</code></td><td>Target a legacy/host CPU profile for <code>--bench</code> (e.g. <code>i4040</code>, <code>pps4</code>, <code>m6809</code>, <code>pdp11</code>, <code>m88k</code>, <code>r4000</code>)</td></tr>
           <tr><td><code>--gpu-info</code></td><td>—</td><td>List detected DRM/PCI GPUs &amp; all 32 GPU profiles</td></tr>
           <tr><td><code>--gpu-model</code></td><td><code>MODEL</code></td><td>Select GPU profile (<code>h100</code>, <code>h200</code>, <code>intel-arc-igpu</code>, <code>amd-rdna35-igpu</code>, <code>amiga-aga</code>, <code>atari-gpu</code>, <code>frontech-gpu</code>, <code>hcl-gpu</code>)</td></tr>
           <tr><td><code>--hopper-2s</code></td><td>—</td><td>Tighten NVIDIA H100/H200 run cap to 2 seconds</td></tr>
           <tr><td><code>--max-run-secs</code></td><td><code>N</code></td><td>Override maximum run duration in seconds (H100/H200 clamped to &le; 4s)</td></tr>
           <tr><td><code>--opencl / --cuda</code></td><td>—</td><td>Enable OpenCL / CUDA backend</td></tr>
-          <tr><td><code>--http-enabled</code></td><td>—</td><td>Enable HTTP <code>/1/summary</code> &amp; <code>/2/summary</code> API</td></tr>
+          <tr><td><code>--http-enabled</code></td><td>—</td><td>Enable HTTP <code>/1/summary</code>, <code>/2/summary</code>, <code>/1/backends</code>, <code>/2/backends</code> &amp; <code>/1/config</code> API</td></tr>
           <tr><td><code>--http-host / --http-port</code></td><td><code>HOST / PORT</code></td><td>HTTP API bind host &amp; port</td></tr>
           <tr><td><code>--http-access-token</code></td><td><code>TOKEN</code></td><td>Bearer token for HTTP API authentication</td></tr>
         </tbody>
@@ -70,7 +71,7 @@ cargo build --release
     <section class="card">
       <h2>3. Hardware Support Summary</h2>
       <ul>
-        <li><strong>84 CPU Architectures:</strong> 2-bit to 64-bit CISC &amp; RISC, 20+ historical CPUs (ENIAC, IBM 360, VAX, Alpha, Cray, Itanium), 15 smartphone SoCs (MediaTek Dimensity/Helio, ARM Cortex-A/X/M, Qualcomm Snapdragon, Apple A-Series, Samsung Exynos, Google Tensor, HiSilicon Kirin, UNISOC, NVIDIA Tegra, Xiaomi Xring), Amiga, Atari, Frontech, HCL, and IIT Madras SHAKTI RISC-V (E/C/I-Class).</li>
+        <li><strong>126 CPU Architectures:</strong> 2-bit to 64-bit CISC &amp; RISC, 42 legacy processors from 4-bit onwards (<code>i4040</code>, <code>PPS-4</code>, <code>Am2901</code>, <code>8008</code>, <code>6809</code>, <code>PACE</code>, <code>H8</code>, <code>Nova</code>, <code>M88k</code>, <code>Am29k</code>, <code>TriCore</code>, <code>R4000</code>, <code>UltraSPARC</code>), 20+ historical CPUs (ENIAC, IBM 360, VAX, Alpha, Cray, Itanium), 15 smartphone SoCs (MediaTek Dimensity/Helio, ARM Cortex-A/X/M, Qualcomm Snapdragon, Apple A-Series, Samsung Exynos, Google Tensor, HiSilicon Kirin, UNISOC, NVIDIA Tegra, Xiaomi Xring), Amiga, Atari, Frontech, HCL, and IIT Madras SHAKTI RISC-V (E/C/I-Class).</li>
         <li><strong>32 GPU Profiles:</strong> All 14 Intel &amp; AMD integrated GPU generations (Intel GMA to Arc Xe2-LPG; ATI Xpress to AMD RDNA 3.5), Amiga OCS/ECS/AGA, Atari chipsets, Frontech/HCL onboard GPUs, ARM Mali, Adreno, VideoCore, up to NVIDIA H100/H200/B200 &amp; AMD Instinct MI300X.</li>
       </ul>
     </section>
@@ -82,9 +83,10 @@ cargo build --release
     </section>
 
     <section class="card">
-      <h2>5. HTTP Summary API</h2>
-      <pre>curl -H "Authorization: Bearer mytoken" http://127.0.0.1:8080/2/summary</pre>
-      <p>Returns JSON with <code>arch</code>, <code>isa_class</code>, <code>bit_width</code>, <code>gpu_devices_detected</code>, <code>gpu_profiles_supported</code>, <code>hopper_max_run_secs</code> (<code>4</code>), <code>hopper_strict_max_run_secs</code> (<code>2</code>), <code>results</code>, and <code>hashrate</code>.</p>
+      <h2>5. HTTP Summary &amp; Backends API</h2>
+      <pre>curl -H "Authorization: Bearer mytoken" http://127.0.0.1:8080/2/summary
+curl -H "Authorization: Bearer mytoken" http://127.0.0.1:8080/2/backends</pre>
+      <p>Returns JSON with <code>arch</code>, <code>isa_class</code>, <code>bit_width</code>, <code>hw_aes</code>, <code>huge_pages</code>, <code>cpu_features</code>, <code>gpu_devices_detected</code>, <code>gpu_profiles_supported</code>, <code>hopper_max_run_secs</code> (<code>4</code>), <code>hopper_strict_max_run_secs</code> (<code>2</code>), <code>results</code>, and <code>hashrate</code>.</p>
     </section>
   </div>
 </body>

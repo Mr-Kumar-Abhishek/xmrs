@@ -1,6 +1,6 @@
 # User Guide — `xmrs`
 
-**`xmrs`** is a zero-dependency, pure-Rust (`edition = "2021"`, `std` + `#![no_std]` core) port of **XMRig (`v6.27.0`)** supporting **84 CPU architectures** (`2-bit` to `64-bit` CISC & RISC, historical mainframes, smartphone SoCs, Amiga, Atari, Frontech, HCL, IIT Madras SHAKTI RISC-V) and **32 GPU/chipset profiles** (all `14` Intel & AMD integrated GPU generations, Amiga/Atari chipsets, Frontech/HCL onboard GPUs, mobile GPUs, and NVIDIA H100/H200/B200).
+**`xmrs`** is a zero-dependency, pure-Rust (`edition = "2021"`, `std` + `#![no_std]` core) port of **XMRig (`v6.27.0`)** supporting **126 CPU architectures** (`2-bit` to `64-bit` CISC & RISC, `42` legacy processors from 4-bit onwards, historical mainframes, smartphone SoCs, Amiga, Atari, Frontech, HCL, IIT Madras SHAKTI RISC-V) and **32 GPU/chipset profiles** (all `14` Intel & AMD integrated GPU generations, Amiga/Atari chipsets, Frontech/HCL onboard GPUs, mobile GPUs, and NVIDIA H100/H200/B200).
 
 ---
 
@@ -32,11 +32,12 @@ xmrs = { path = ".", default-features = false }
 | `-o`, `--url` | `HOST:PORT` | Stratum pool URL (overrides first pool) |
 | `-u`, `--user` | `USERNAME` | Wallet address or pool username |
 | `-p`, `--pass` | `PASSWORD` | Pool password (default `x`) |
-| `-a`, `--algo` | `ALGO` | PoW algorithm (`rx/0`, `rx/wow`, `rx/arq`, `cn/0`, `cn/1`, `cn/2`, `cn-lite/0`, `cn-pico`) |
+| `-a`, `--algo` | `ALGO` | PoW algorithm (`rx/0`, `rx/wow`, `rx/arq`, `cn/0`, `cn/1`, `cn/2`, `cn-lite/0`, `cn-pico`, `argon2/chukwa`, `kawpow`, `ghostrider`) |
 | `-t`, `--threads` | `N` | Number of CPU worker threads (`>= 1`) |
 | `-c`, `--config` | `FILE` | Load XMRig-compatible JSON configuration file |
 | `--bench` / `--bench=N` | `[N]` | Run deterministic benchmark (`100` hashes default, or `N`) |
-| `--arch-info` | — | Print host CPU profile and all `81` supported CPU architectures |
+| `--arch-info` | — | Print host CPU profile (`CpuFeatures`) and all `126` supported CPU architectures |
+| `--cpu-arch` / `--cpu-arch=` | `ARCH` | Target a specific legacy or host CPU profile for `--bench` (e.g. `i4040`, `pps4`, `m6809`, `pdp11`, `m88k`, `r4000`) |
 | `--gpu-info` | — | Print detected `/sys/class/drm` GPUs and all `32` GPU profiles |
 | `--gpu-model` / `--gpu-model=` | `MODEL` | Select GPU profile (`h100`, `h200`, `intel-arc-igpu`, `amd-rdna35-igpu`, `amiga-aga`, `atari-gpu`, `frontech-gpu`, `hcl-gpu`, etc.) |
 | `--hopper-2s` | — | Tighten NVIDIA H100/H200 runtime cap from `4s` to `2s` |
@@ -84,6 +85,7 @@ xmrs = { path = ".", default-features = false }
     "model": "nvidia-h200"
   },
   "gpu-model": "nvidia-h200",
+  "cpu-arch": "r4000",
   "hopper-2s": true,
   "max-run-secs": 2,
   "donate-level": 1,
@@ -117,14 +119,14 @@ xmrs = { path = ".", default-features = false }
 | CryptoNight-Lite | `cn-lite/0` | `1024` KiB | `4096` B | `256` B | `64` B | `16` B |
 | CryptoNight-Pico | `cn-pico` | `256` KiB | `4096` B | `256` B | `64` B | `16` B |
 
-For `2-bit`, `4-bit`, and `8-bit` targets, `micro_pow_hash(input, width)` runs in `#![no_std]` with zero heap allocation.
+For `2-bit`, `4-bit`, `8-bit`, and `16-bit` legacy targets, `micro_pow_hash_for_arch(input, arch)` runs in `#![no_std]` with zero heap allocation and width/endianness-matched mixing (e.g., `./target/release/xmrs --cpu-arch=i4040 --bench=64 -t 2`).
 
 ---
 
-## 5. Hardware Compatibility (`81` CPUs & `32` GPUs)
+## 5. Hardware Compatibility (`126` CPUs & `32` GPUs)
 
-### CPUs (`81` Architectures)
-- **2-bit / 4-bit / 8-bit / 16-bit / 32-bit / 64-bit CISC & RISC**: `Intel 3002`, `BitSlice2`, `Risc2`, `Intel 4004`, `TMS1000`, `NEC uCOM-4`, `MARC4`, `HP Saturn`, `8080`, `Z80`, `6502`, `6800`, `8051`, `AVR`, `PIC`, `STM8`, `x86_16`, `MSP430`, `Z8000`, `PDP-11`, `x86`, `m68k`, `S390`, `ARM32`, `RISC-V 32/64`, `MIPS 32/64`, `PowerPC 32/64`, `SPARC 32/64`, `Xtensa`, `Wasm32`, `x86_64`, `S390x`, `AArch64`, `LoongArch64`.
+### CPUs (`126` Architectures)
+- **2-bit / 4-bit / 8-bit / 16-bit / 32-bit / 64-bit CISC & RISC (+42 Legacy Processors from 4-Bit Onwards)**: `Intel 3002`, `BitSlice2`, `Risc2`, `4004`/`4040`, `TMS1000`, `NEC uCOM-4`, `MARC4`, `HP Saturn`, `Rockwell PPS-4`, `COP400`, `HMCS40`, `TLCS-47`, `SM4`, `MB8840`, `AMD Am2901`, `8008`/`8080`/`8085`, `Z80`, `6502`, `6800`/`6809`, `8048`/`8051`, `AVR`, `PIC`, `STM8`, `SC/MP`, `Signetics 2650`, `Z8`, `Sharp SM83`, `NEC 78K0`, `68HC08`, `x86_16`, `MSP430`, `Z8000`, `PDP-11`, `NS PACE`, `GI CP1600`, `NEC V20`, `8096`, `C166`, `H8`, `DG Nova`, `H316`, `68HC16`, `x86`, `m68k`, `S390`, `ARM32`, `RISC-V 32/64`, `MIPS 32/64`, `PowerPC 32/64`, `SPARC 32/64`, `Xtensa`, `Wasm32`, `M88k`, `Am29k`, `Clipper`, `i860`, `i432`, `WE32000`, `NEC V60`, `RX32`, `TriCore`, `OR1K`, `ColdFire`, `x86_64`, `S390x`, `AArch64`, `LoongArch64`, `R4000`, `UltraSPARC`, `POWER3–7`, `VPP500/SX`.
 - **20+ Historical CPUs**: `ENIAC`, `IBM 704`, `IBM System/360 & 370`, `DEC PDP-8`, `DEC VAX`, `DEC Alpha`, `HP PA-RISC`, `Intel Itanium (IA-64)`, `Intel i960`, `SuperH`, `RCA CDP1802`, `Fairchild F8`, `WDC 65C816`, `TI TMS9900`, `NS32000`, `Acorn ARM2`, `Transputer`, `Cray-1 Vector`, `Elbrus E2K`, `Cell BBE`.
 - **15 Smartphone & Mobile SoCs**: `MediaTek Dimensity/Helio` (`mediatek`, `dimensity-9400`), `ARM Cortex-A32`, `ARM Cortex-A64` (`cortex-a53`..`cortex-x925`), `ARM Cortex-M`, `Qualcomm Snapdragon` (`snapdragon`, `sd8elite`, `oryon`), `Apple A-Series`, `Samsung Exynos`, `Google Tensor`, `HiSilicon Kirin`, `UNISOC Tiger`, `NVIDIA Tegra`, `Xiaomi Xring`, `TI OMAP`, `Marvell PXA/XScale`, `Intel Atom Mobile`.
 - **Amiga, Atari, Frontech, HCL & SHAKTI**: `AmigaM68k` (`amiga`), `Atari8Bit` (`atari-8bit`, `atari-2600`), `AtariStFalcon` (`atari`, `atari-falcon`), `FrontechX86` (`frontech`), `HclHistorical` (`hcl-legacy`, `hcl-busybee`), `HclDesktop` (`hcl`, `hcl-infiniti`), `ShaktiEClass` (`shakti-e`, `pinaka`, `parashu`, `moushik`), `ShaktiCClass` (`shakti`, `vajra`, `risecreek`), `ShaktiIClass` (`shakti-i`).
@@ -148,16 +150,19 @@ To prevent runaway compute on Hopper data-center GPUs, `xmrs` enforces:
 
 ---
 
-## 7. HTTP Summary API (`/1/summary` & `/2/summary`)
+## 7. HTTP Summary API (`/1/summary`, `/2/summary`, `/1/backends`, `/2/backends`, `/1/config`)
 
 Start with `--http-enabled --http-host 127.0.0.1 --http-port 8080 --http-access-token mytoken`:
 ```sh
 curl -H "Authorization: Bearer mytoken" http://127.0.0.1:8080/2/summary
+curl -H "Authorization: Bearer mytoken" http://127.0.0.1:8080/2/backends
 ```
 Key JSON fields returned:
-- `version`, `kind` (`"xmrs"`), `arch`, `isa_class`, `bit_width`, `endianness`, `cpu_brand`
+- `version`, `kind` (`"xmrs"`), `arch`, `isa_class`, `bit_width`, `endianness`, `cpu_brand`, `hw_aes`, `huge_pages`, `cpu_features`
 - `gpu_devices_detected`, `gpu_profiles_supported`, `hopper_max_run_secs` (`4`), `hopper_strict_max_run_secs` (`2`)
 - `worker_id`, `algo`, `threads`, `uptime`, `results.shares_good`, `results.shares_total`, `results.hashes_total`, `hashrate.total`
+- `/1/backends` & `/2/backends`: CPU & OpenCL/CUDA runtime backend status array.
+- `/1/config`: Runtime configuration summary (returns `403` when `http.restricted` is `true`).
 
 ---
 

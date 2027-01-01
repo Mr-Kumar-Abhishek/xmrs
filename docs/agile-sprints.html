@@ -68,8 +68,16 @@
     <section class="card">
       <h2>Sprint 4: Benchmark, HTTP API, Multi-Arch/GPU, Docs &amp; Release</h2>
       <ul>
-        <li><strong>Stories:</strong> Implement <code>--bench</code>, HTTP <code>/1/summary</code> &amp; <code>/2/summary</code> API, 81 CPU architectures, 32 GPU profiles (with 4s/2s Hopper cap), User/Developer guides, Man pages, GitHub Pages, <code>COCOMO_REPORT.md</code>, CI/CD, and multi-OS release <code>v0.2.0</code>.</li>
+        <li><strong>Stories:</strong> Implement <code>--bench</code>, HTTP <code>/1/summary</code> &amp; <code>/2/summary</code> API, 84 CPU architectures, 32 GPU profiles (with 4s/2s Hopper cap), User/Developer guides, Man pages, GitHub Pages, <code>COCOMO_REPORT.md</code>, CI/CD, and multi-OS release <code>v0.2.0</code>.</li>
         <li><strong>Acceptance:</strong> <code>cargo test</code> 100% pass in CI, <code>gitleaks</code> 0 leaks, GitHub Actions CI, Pages, and Release <code>v0.2.0</code> green.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Sprint 5: Real PoW Engines, 126 CPUs (4-Bit..64-Bit Legacy) &amp; TDD CI/CD</h2>
+      <ul>
+        <li><strong>Stories:</strong> Real HW AES-NI/ARMv8, NIST SHA-3 finalists, CryptoNight, RFC 9106 Argon2d, RandomX VM, KawPow, huge pages, dynamic OpenCL/CUDA, <code>/2/backends</code> &amp; <code>/1/config</code>, 42 legacy processors from 4-bit onwards (126 CPUs total) with <code>--cpu-arch</code> execution, explicit TDD CI stages, and updated USD COCOMO (9,664 SLOC / $186,107).</li>
+        <li><strong>Acceptance:</strong> 31/31 unit/KAT tests, 15/15 integration tests, 10 legacy CPU smoke benchmarks, 9 multi-arch targets, 3 SHAKTI RISC-V targets, <code>gitleaks</code> (0 leaks), and GitHub Pages green.</li>
       </ul>
     </section>
   </div>

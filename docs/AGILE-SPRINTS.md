@@ -19,3 +19,7 @@
 ## Sprint 4: Benchmark, HTTP API, CLI & Release
 - **Stories:** Implement `--bench`, HTTP `/1/summary` & `/2/summary` API with Bearer auth, `xmrs` CLI, `DEVELOPER-GUIDE.md`, `COCOMO_REPORT.md`, CI workflow, and `Mr-Kumar-Abhishek/xmrs` GitHub release push.
 - **Acceptance:** `cargo test` 100% pass, `gitleaks` 0 leaks, GitHub Actions CI green.
+
+## Sprint 5: Real PoW Implementations, 126 CPUs (4-Bit..64-Bit Legacy) & TDD CI/CD
+- **Stories:** Replace stub implementations with real HW AES-NI/ARMv8, NIST SHA-3 finalists, CryptoNight (`cn/0..2`, `cn-heavy`, `cn-lite`, `cn-pico`), RFC 9106 Argon2d, RandomX (`rx/0` VM + SuperscalarHash), KawPow, huge pages, dynamic OpenCL/CUDA runtime, `42` additional legacy processors from 4-bit onwards (`126` CPUs total) with `--cpu-arch` execution, explicit TDD CI stages (`--lib`, `--test integration`, `--doc`), and updated USD COCOMO (`9,664` SLOC / `$186,107`).
+- **Acceptance:** `31/31` unit/KAT tests + `15/15` integration tests + `10` legacy CPU smoke benchmarks + `9` multi-arch targets + `3` SHAKTI RISC-V targets + `gitleaks` (`0` leaks) + GitHub Pages green.

@@ -43,12 +43,12 @@
        v
  Config::from_args --&gt; effective_max_run_secs() (H100/H200: 4s default / 2s strict)
        |
-       +--&gt; --bench --&gt; run_benchmark_with_limit() --&gt; WorkerPool::start_with_limit() --&gt; pool.wait()
+       +--&gt; --bench --&gt; run_benchmark_for_arch() --&gt; WorkerPool / micro_pow_hash_for_arch()
        |
        +--&gt; StratumClient::connect_failover()
-                 +--&gt; JobNotification --&gt; WorkerPool::start_with_limit() --&gt; hash_blob()
+                 +--&gt; JobNotification --&gt; WorkerPool::start_with_options() --&gt; hash_blob()
                  +--&lt; share_rx (mpsc)
-                 +--&gt; ApiServer (/1/summary, /2/summary)</pre>
+                 +--&gt; ApiServer (/1/summary, /2/summary, /1/backends, /2/backends, /1/config)</pre>
     </section>
 
     <section class="card">
@@ -56,14 +56,14 @@
       <table>
         <thead><tr><th>Module</th><th>Scope</th><th>Responsibility</th></tr></thead>
         <tbody>
-          <tr><td><code>src/arch.rs</code></td><td><code>#![no_std]</code> + <code>std</code></td><td>84 <code>CpuArch</code> variants (incl. SHAKTI RISC-V), <code>BitWidth</code> (2..64), <code>IsaClass</code>, <code>CpuCategory</code>, <code>/proc/cpuinfo</code></td></tr>
-          <tr><td><code>src/gpu.rs</code></td><td><code>#![no_std]</code> + <code>std</code></td><td>32 <code>GpuModel</code> profiles, <code>HOPPER_MAX_RUN_SECS=4</code>, <code>HOPPER_STRICT_MAX_RUN_SECS=2</code>, <code>/sys/class/drm</code></td></tr>
+          <tr><td><code>src/arch.rs</code></td><td><code>#![no_std]</code> + <code>std</code></td><td>126 <code>CpuArch</code> variants (incl. 42 legacy 4..64-bit CPUs &amp; SHAKTI RISC-V), <code>LegacyExecProfile</code>, <code>CpuFeatures::detect()</code>, <code>/proc/cpuinfo</code></td></tr>
+          <tr><td><code>src/gpu.rs</code> &amp; <code>src/gpu_runtime.rs</code></td><td><code>#![no_std]</code> + <code>std</code></td><td>32 <code>GpuModel</code> profiles, <code>HOPPER_MAX_RUN_SECS=4</code>/<code>2</code>, dynamic <code>libOpenCL</code>/<code>libcuda</code> loader</td></tr>
           <tr><td><code>src/algorithm.rs</code></td><td><code>#![no_std]</code></td><td>37 <code>AlgorithmId</code> variants, <code>effective_scratchpad(width)</code></td></tr>
-          <tr><td><code>src/crypto/micro.rs</code></td><td><code>#![no_std]</code></td><td>Zero-allocation <code>micro_pow_hash(input, width)</code> for 2/4/8-bit CPUs</td></tr>
-          <tr><td><code>src/crypto/*</code></td><td><code>#![no_std]</code> / <code>std</code></td><td>Keccak-256, Blake2b-256/512, AES-128, CryptoNight, RandomX VM</td></tr>
-          <tr><td><code>src/config.rs</code></td><td><code>std</code></td><td>XMRig JSON &amp; CLI parser (<code>--gpu-model</code>, <code>--hopper-2s</code>, <code>--max-run-secs</code>)</td></tr>
-          <tr><td><code>src/worker.rs</code> &amp; <code>src/bench.rs</code></td><td><code>std</code></td><td><code>WorkerPool::start_with_limit</code>, <code>wait()</code>, <code>stop()</code>, <code>run_benchmark_with_limit</code></td></tr>
-          <tr><td><code>src/api.rs</code></td><td><code>std</code></td><td>HTTP/1.1 <code>/1/summary</code> &amp; <code>/2/summary</code> with Bearer auth</td></tr>
+          <tr><td><code>src/crypto/micro.rs</code></td><td><code>#![no_std]</code></td><td>Zero-allocation <code>micro_pow_hash</code> &amp; <code>micro_pow_hash_for_arch</code> (2/4/8/16/32/64-bit)</td></tr>
+          <tr><td><code>src/crypto/*</code></td><td><code>#![no_std]</code> / <code>std</code></td><td>Keccak-256, Blake2b, HW AES-NI/ARMv8, SHA-3 finalists, RFC 9106 Argon2d, CryptoNight, RandomX VM, KawPow</td></tr>
+          <tr><td><code>src/config.rs</code></td><td><code>std</code></td><td>XMRig JSON &amp; CLI parser (<code>--cpu-arch</code>, <code>--gpu-model</code>, <code>--hopper-2s</code>, <code>--max-run-secs</code>)</td></tr>
+          <tr><td><code>src/worker.rs</code> &amp; <code>src/bench.rs</code></td><td><code>std</code></td><td>Shared <code>RandomXCache</code>, huge pages, <code>WorkerPool::start_with_options</code>, <code>run_benchmark_for_arch</code></td></tr>
+          <tr><td><code>src/api.rs</code></td><td><code>std</code></td><td>HTTP/1.1 <code>/1/summary</code>, <code>/2/summary</code>, <code>/1/backends</code>, <code>/2/backends</code>, <code>/1/config</code> with Bearer auth</td></tr>
           <tr><td><code>tests/integration.rs</code></td><td><code>std</code></td><td>End-to-end TDD suite (executed exclusively in CI/CD)</td></tr>
         </tbody>
       </table>
@@ -74,7 +74,7 @@
       <ul>
         <li><strong>Adding a CPU:</strong> Add to <code>CpuArch</code> &amp; <code>ALL_ARCHES</code> in <code>src/arch.rs</code>, update <code>parse</code>/<code>name</code>/<code>bit_width</code>/<code>isa_class</code>/<code>default_endian</code>/<code>category</code>/<code>brands</code>, and update count assertions.</li>
         <li><strong>Adding a GPU:</strong> Add to <code>GpuModel</code> &amp; <code>ALL_GPUS</code> in <code>src/gpu.rs</code>, keeping core <code>#![no_std]</code>-clean.</li>
-        <li><strong>CI/CD &amp; Security:</strong> All <code>cargo test --verbose</code>, release builds, 7 Linux multi-arch targets, 2 <code>#![no_std]</code> embedded targets (<code>thumbv6m-none-eabi</code>, <code>riscv32i-unknown-none-elf</code>), and <code>gitleaks</code> checks run with <code>timeout-minutes: 4</code>.</li>
+        <li><strong>CI/CD &amp; Security:</strong> TDD stages (<code>cargo test --lib</code>, <code>cargo test --test integration</code>, <code>cargo test --doc</code>), release builds, 10 legacy CPU (4-bit..64-bit) &amp; GPU smoke benchmarks, 7 Linux multi-arch targets, 2 <code>#![no_std]</code> embedded targets (<code>thumbv6m-none-eabi</code>, <code>riscv32i-unknown-none-elf</code>), SHAKTI RISC-V builds, and <code>gitleaks</code> checks run with <code>timeout-minutes: 4</code>.</li>
       </ul>
     </section>
   </div>

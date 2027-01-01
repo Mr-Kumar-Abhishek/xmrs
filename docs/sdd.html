@@ -38,27 +38,32 @@
       <h2>1. Architecture Overview</h2>
       <pre>main.rs (CLI &amp; Config)
   |--&gt; config.rs + json.rs
-  |--&gt; bench.rs (--bench) ----------&gt; crypto/mod.rs
-  |--&gt; api.rs (HTTP /1 &amp; /2/summary)
+  |--&gt; arch.rs (126 CPUs, LegacyExecProfile, CpuFeatures)
+  |--&gt; gpu_runtime.rs (OpenCL / CUDA dlopen)
+  |--&gt; bench.rs (--bench, --cpu-arch) --&gt; crypto/mod.rs
+  |--&gt; api.rs (HTTP /1 &amp; /2 summary, backends, config)
   |--&gt; stratum.rs (TCP JSON-RPC 2.0) --&gt; job.rs --&gt; algorithm.rs (37 AlgorithmIds)
-  |--&gt; worker.rs (WorkerPool) -------&gt; job.rs + crypto/mod.rs
-                                         |--&gt; cryptonight.rs (Keccak + AES-128)
-                                         |--&gt; randomx.rs (Blake2b + 8-Reg VM)
-                                         |--&gt; micro.rs (2/4/8-bit #![no_std] PoW)</pre>
+  |--&gt; worker.rs (Shared RandomXCache, HugePages) --&gt; job.rs + crypto/mod.rs
+                                         |--&gt; cryptonight.rs (AES-256 + extra_hashes.rs)
+                                         |--&gt; randomx.rs + superscalar.rs + argon2.rs
+                                         |--&gt; kawpow.rs (ProgPoW 0.9.4)
+                                         |--&gt; micro.rs (2/4/8/16/32/64-bit #![no_std] PoW)</pre>
     </section>
 
     <section class="card">
       <h2>2. Module Responsibilities</h2>
       <ul>
+        <li><strong><code>arch.rs</code>:</strong> <code>126</code> <code>CpuArch</code> variants (incl. 42 legacy processors from 4-bit onwards), <code>LegacyExecProfile</code>, and runtime <code>CpuFeatures::detect()</code>.</li>
+        <li><strong><code>gpu.rs</code> &amp; <code>gpu_runtime.rs</code>:</strong> <code>32</code> <code>GpuModel</code> profiles, 4s/2s Hopper cap, and dynamic <code>libOpenCL</code>/<code>libcuda</code> probing.</li>
         <li><strong><code>algorithm.rs</code>:</strong> <code>AlgorithmId</code> enum, <code>AlgorithmFamily</code>, name/alias parser, L2/L3 scratchpad sizes, and iteration counts.</li>
         <li><strong><code>json.rs</code>:</strong> Recursive-descent JSON parser &amp; serializer (<code>JsonValue</code>) for <code>config.json</code>, Stratum RPC, and HTTP API output.</li>
-        <li><strong><code>config.rs</code>:</strong> XMRig-compatible <code>Config</code> structs, JSON loader, defaults, and CLI argument overrides.</li>
+        <li><strong><code>config.rs</code>:</strong> XMRig-compatible <code>Config</code> structs, JSON loader, defaults, and CLI argument overrides (<code>--cpu-arch</code>, <code>--gpu-model</code>, <code>--hopper-2s</code>).</li>
         <li><strong><code>job.rs</code>:</strong> <code>Job</code> (hex blob, seed hash, 4/8-byte target, difficulty, NiceHash mask) and <code>JobResult</code> (job ID, nonce, 32-byte result hash).</li>
-        <li><strong><code>crypto/</code>:</strong> Pure-Rust <code>keccak.rs</code>, <code>blake2b.rs</code>, <code>aes.rs</code>, <code>micro.rs</code>, <code>cryptonight.rs</code>, <code>randomx.rs</code>, and unified <code>hash_blob()</code> dispatcher.</li>
-        <li><strong><code>stratum.rs</code>:</strong> Non-blocking/timeout TCP Stratum JSON-RPC 2.0 client, codec, and failover pool rotation.</li>
-        <li><strong><code>worker.rs</code>:</strong> Multi-threaded <code>WorkerPool</code> with <code>Arc&lt;AtomicU64&gt;</code> hash counters, per-thread disjoint nonce strides, runtime caps, and <code>mpsc::Sender&lt;JobResult&gt;</code>.</li>
-        <li><strong><code>bench.rs</code>:</strong> Deterministic <code>--bench</code> runner reporting hashes, elapsed time, and <code>H/s</code>.</li>
-        <li><strong><code>api.rs</code>:</strong> Loopback HTTP/1.1 listener serving <code>/1/summary</code> and <code>/2/summary</code> with optional Bearer token auth.</li>
+        <li><strong><code>crypto/</code>:</strong> Pure-Rust <code>keccak.rs</code>, <code>blake2b.rs</code>, <code>aes.rs</code> (HW AES-NI / ARMv8), <code>extra_hashes.rs</code>, <code>argon2.rs</code>, <code>micro.rs</code>, <code>cryptonight.rs</code>, <code>superscalar.rs</code>, <code>randomx.rs</code>, <code>kawpow.rs</code>, and unified <code>hash_blob()</code> / <code>hash_blob_for_arch()</code> dispatchers.</li>
+        <li><strong><code>stratum.rs</code>:</strong> Non-blocking/timeout TCP Stratum JSON-RPC 2.0 client, codec, <code>send_keepalive()</code>, and failover pool rotation.</li>
+        <li><strong><code>worker.rs</code>:</strong> Multi-threaded <code>WorkerPool</code> with shared <code>Arc&lt;RandomXCache&gt;</code>, <code>ScratchpadBuf</code> (<code>MAP_HUGETLB</code>/<code>MADV_HUGEPAGE</code>), <code>Arc&lt;AtomicU64&gt;</code> hash counters, per-thread disjoint nonce strides, runtime caps, and <code>mpsc::Sender&lt;JobResult&gt;</code>.</li>
+        <li><strong><code>bench.rs</code>:</strong> Deterministic <code>--bench</code> &amp; <code>--cpu-arch</code> runner reporting hashes, elapsed time, and <code>H/s</code>.</li>
+        <li><strong><code>api.rs</code>:</strong> Loopback HTTP/1.1 listener serving <code>/1/summary</code>, <code>/2/summary</code>, <code>/1/backends</code>, <code>/2/backends</code>, and <code>/1/config</code> with optional Bearer token auth.</li>
       </ul>
     </section>
   </div>

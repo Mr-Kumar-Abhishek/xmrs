@@ -49,8 +49,8 @@
           <tr><td><strong>1. Requirements (SRS)</strong></td><td><code>docs/SRS.md</code> (<code>FR-1</code>..<code>FR-10</code>, <code>NFR-1</code>..<code>NFR-6</code>)</td><td>All XMRig interfaces &amp; vectors specified</td></tr>
           <tr><td><strong>2. Design (SDD)</strong></td><td><code>docs/SDD.md</code> (architecture, module boundaries, wire protocol)</td><td>Zero-dependency module graph finalized</td></tr>
           <tr><td><strong>3. Test Design (TDD)</strong></td><td><code>docs/TDD.md</code> (Red-Green-Refactor test matrix)</td><td>Standard crypto vectors &amp; mock I/O tests defined</td></tr>
-          <tr><td><strong>4. Sprint Implementation</strong></td><td><code>src/*.rs</code>, <code>src/crypto/*.rs</code>, <code>tests/integration.rs</code></td><td><code>cargo test</code> passes 100% in CI, zero compiler warnings</td></tr>
-          <tr><td><strong>5. Verification &amp; Security</strong></td><td><code>cargo build --release</code>, CLI <code>--bench</code>, <code>gitleaks detect</code></td><td><code>0</code> leaks, release binary passes smoke tests</td></tr>
+          <tr><td><strong>4. Sprint Implementation</strong></td><td><code>src/*.rs</code>, <code>src/crypto/*.rs</code>, <code>tests/integration.rs</code></td><td>TDD CI stages (<code>--lib</code>, <code>--test integration</code>, <code>--doc</code>) pass 100%, zero warnings</td></tr>
+          <tr><td><strong>5. Verification &amp; Security</strong></td><td><code>cargo build --release</code>, legacy 4–64-bit &amp; GPU <code>--bench</code>, <code>gitleaks detect</code></td><td><code>0</code> leaks, release binary passes all CLI &amp; multi-arch checks</td></tr>
           <tr><td><strong>6. Documentation &amp; Release</strong></td><td><code>README.md</code>, User/Dev Guides, Man Pages, <code>COCOMO_REPORT.md</code>, CI</td><td>GitHub Actions CI &amp; multi-OS Release green</td></tr>
         </tbody>
       </table>
@@ -64,12 +64,12 @@
           <tr><td><code>FR-1</code> Algorithm Registry</td><td><code>src/algorithm.rs</code></td><td>Unit tests for 37 IDs &amp; aliases</td></tr>
           <tr><td><code>FR-2</code> JSON &amp; <code>config.json</code></td><td><code>src/json.rs</code>, <code>src/config.rs</code></td><td>Parse <code>config.json</code> + CLI flags</td></tr>
           <tr><td><code>FR-3</code> Job / Target / Diff</td><td><code>src/job.rs</code></td><td>Hex blob, nonce offset, target expansion tests</td></tr>
-          <tr><td><code>FR-4</code> Crypto Primitives</td><td><code>src/crypto/{keccak,blake2b,aes}.rs</code></td><td>Keccak-256, RFC 7693, FIPS 197 vectors</td></tr>
-          <tr><td><code>FR-5</code> PoW Engines</td><td><code>src/crypto/{cryptonight,randomx,micro}.rs</code></td><td>Determinism, variant, 2/4/8-bit &amp; seed tests</td></tr>
+          <tr><td><code>FR-4</code> Crypto Primitives</td><td><code>src/crypto/{keccak,blake2b,aes,extra_hashes,argon2}.rs</code></td><td>Keccak-256, RFC 7693, FIPS 197 + HW AES, SHA-3 finalists, RFC 9106 KAT</td></tr>
+          <tr><td><code>FR-5</code> PoW Engines</td><td><code>src/crypto/{cryptonight,randomx,superscalar,kawpow,micro}.rs</code></td><td>Monero CN vectors, <code>rx/0</code> vector, KawPow &amp; 2..64-bit legacy tests</td></tr>
           <tr><td><code>FR-6</code> Stratum Client</td><td><code>src/stratum.rs</code></td><td>Mock loopback TCP login/job/submit test</td></tr>
           <tr><td><code>FR-7</code> Multi-Thread Workers</td><td><code>src/worker.rs</code></td><td>Disjoint nonce search, Hopper 4s/2s cap &amp; share channel</td></tr>
-          <tr><td><code>FR-8</code> Benchmark Mode</td><td><code>src/bench.rs</code></td><td><code>--bench</code> CLI &amp; time-limit tests</td></tr>
-          <tr><td><code>FR-9</code> HTTP Summary API</td><td><code>src/api.rs</code></td><td>Live loopback <code>/2/summary</code> &amp; Bearer auth test</td></tr>
+          <tr><td><code>FR-8</code> Benchmark Mode</td><td><code>src/bench.rs</code></td><td><code>--bench</code> CLI, <code>--cpu-arch</code> &amp; time-limit tests</td></tr>
+          <tr><td><code>FR-9</code> HTTP Summary &amp; Backends API</td><td><code>src/api.rs</code></td><td>Live loopback <code>/2/summary</code>, <code>/2/backends</code>, <code>/1/config</code> &amp; Bearer auth test</td></tr>
           <tr><td><code>FR-10</code> Pool Failover</td><td><code>src/stratum.rs</code>, <code>src/config.rs</code></td><td>Pool rotation &amp; backoff unit tests</td></tr>
         </tbody>
       </table>

@@ -1,6 +1,6 @@
 .TH XMRS 1 "2026-12-30" "xmrs 0.2.0" "User Commands"
 .SH NAME
-xmrs \- pure-Rust port of XMRig supporting 84 CPUs and 32 GPU profiles
+xmrs \- pure-Rust port of XMRig supporting 126 CPUs and 32 GPU profiles
 .SH SYNOPSIS
 .B xmrs
 [\fIOPTIONS\fR]
@@ -19,7 +19,7 @@ Wallet address or pool username.
 Pool password (default: \fBx\fR).
 .TP
 .BR \-a ", " \-\-algo =\fIALGO\fR
-PoW algorithm (\fBrx/0\fR, \fBrx/wow\fR, \fBrx/arq\fR, \fBcn/0\fR, \fBcn/1\fR, \fBcn/2\fR, \fBcn\-lite/0\fR, \fBcn\-pico\fR).
+PoW algorithm (\fBrx/0\fR, \fBrx/wow\fR, \fBrx/arq\fR, \fBcn/0\fR, \fBcn/1\fR, \fBcn/2\fR, \fBcn\-lite/0\fR, \fBcn\-pico\fR, \fBargon2/chukwa\fR, \fBkawpow\fR, \fBghostrider\fR).
 .TP
 .BR \-t ", " \-\-threads =\fIN\fR
 Number of CPU worker threads (>= 1).
@@ -31,7 +31,10 @@ Load an XMRig-compatible JSON configuration file. See \fBxmrs\fR(5).
 Run deterministic hash benchmark for \fIN\fR hashes (default: 100) and exit.
 .TP
 .BR \-\-arch\-info
-Print host CPU profile and all 81 supported CPU architectures.
+Print host CPU profile (\fICpuFeatures\fR) and all 126 supported CPU architectures.
+.TP
+.BR \-\-cpu\-arch =\fIARCH\fR
+Target a specific legacy or host CPU profile for \fB\-\-bench\fR (e.g., \fBi4004\fR, \fBi4040\fR, \fBpps4\fR, \fBm6809\fR, \fBpdp11\fR, \fBm88k\fR, \fBr4000\fR).
 .TP
 .BR \-\-gpu\-info
 Print detected \fI/sys/class/drm\fR GPUs and all 32 supported GPU/chipset profiles.
@@ -73,8 +76,8 @@ Display help summary and exit.
 Display version information and exit.
 .SH SUPPORTED HARDWARE
 .TP
-.B 84 CPU Architectures
-2-bit, 4-bit, 8-bit, 16-bit, 32-bit, and 64-bit CISC & RISC; 20+ historical CPUs (ENIAC, IBM 704, IBM System/360, DEC PDP-8, VAX, Alpha, HP PA-RISC, Itanium, Cray-1, Elbrus, Cell BBE); 15 smartphone SoCs (MediaTek Dimensity/Helio, ARM Cortex-A/X/M, Qualcomm Snapdragon, Apple A-Series, Samsung Exynos, Google Tensor, HiSilicon Kirin, UNISOC, NVIDIA Tegra, Xiaomi Xring, TI OMAP, Marvell PXA, Intel Atom Mobile); Amiga, Atari, Frontech, HCL; and IIT Madras SHAKTI RISC-V (E/C/I-Class).
+.B 126 CPU Architectures
+2-bit, 4-bit, 8-bit, 16-bit, 32-bit, and 64-bit CISC & RISC; 42 legacy processors from 4-bit onwards (i4040, PPS-4, COP400, HMCS40, TLCS-47, SM4, MB8840, Am2901, i8008, i8085, 6809, SC/MP, 2650, i8048, Z8, SM83, 78K0, 68HC08, PACE, CP1600, NEC V20, i8096, C166, H8, DG Nova, H316, 68HC16, M88k, Am29k, Clipper, i860, i432, WE32000, V60, RX32, TriCore, OR1K, ColdFire, R4000, UltraSPARC, POWER3-7, VPP500/SX); 20+ historical CPUs (ENIAC, IBM 704, IBM System/360, DEC PDP-8, VAX, Alpha, HP PA-RISC, Itanium, Cray-1, Elbrus, Cell BBE); 15 smartphone SoCs; Amiga, Atari, Frontech, HCL; and IIT Madras SHAKTI RISC-V (E/C/I-Class).
 .TP
 .B 32 GPU & Chipset Profiles
 All 7 Intel integrated GPUs (\fBintel\-gma\fR to \fBintel\-arc\-igpu\fR), all 7 AMD/ATI integrated GPUs (\fBati\-xpress\fR to \fBamd\-rdna35\-igpu\fR), Amiga OCS/ECS/AGA (\fBamiga\-aga\fR), Atari chipsets (\fBatari\-gpu\fR), Frontech (\fBfrontech\-gpu\fR), HCL (\fBhcl\-gpu\fR), ARM Mali, Qualcomm Adreno, Broadcom VideoCore, Apple Silicon GPU, discrete Intel Arc / GeForce / Radeon, AMD Instinct MI300X, and NVIDIA A100/H100/H200/B200.
@@ -83,6 +86,7 @@ NVIDIA H100 and H200 runs (selected via \fB\-\-gpu\-model\fR or detected via \fI
 .SH EXAMPLES
 .nf
 xmrs \-\-arch\-info
+xmrs \-\-cpu\-arch=i4040 \-\-bench=16 \-a cn\-pico \-t 2
 xmrs \-\-gpu\-info
 xmrs \-\-gpu\-model=h200 \-\-hopper\-2s \-\-bench=16 \-a cn\-pico \-t 2
 xmrs \-c config.json \-\-http\-enabled \-\-http\-port 8080
