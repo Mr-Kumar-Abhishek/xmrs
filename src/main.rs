@@ -10,7 +10,10 @@ use xmrs::api::{ApiMetrics, ApiServer};
 use xmrs::arch::{CpuArch, CpuProfile};
 use xmrs::bench::run_benchmark_with_limit;
 use xmrs::config::Config;
+use xmrs::crypto::aes::has_hw_aes;
+use xmrs::crypto::randomx::RandomXCache;
 use xmrs::gpu::{GpuDevice, GpuModel};
+use xmrs::gpu_runtime::{init_gpu_backends, GpuRuntimeStatus};
 use xmrs::stratum::{ServerMessage, StratumClient};
 use xmrs::worker::WorkerPool;
 
@@ -51,9 +54,21 @@ fn print_help() {
 
 fn print_arch_info() {
     let p = CpuProfile::detect();
+    let feats = p.features.summary_list();
+    let feats_str = if feats.is_empty() {
+        "none".to_string()
+    } else {
+        feats.join(",")
+    };
     println!(
-        "Host CPU: arch={} width={} isa={} endian={} brand={}",
-        p.arch, p.bit_width, p.isa_class, p.endianness, p.brand
+        "Host CPU: arch={} width={} isa={} endian={} hw_aes={} features=[{}] brand={}",
+        p.arch,
+        p.bit_width,
+        p.isa_class,
+        p.endianness,
+        has_hw_aes(),
+        feats_str,
+        p.brand
     );
     println!("Supported architectures (84 CPUs: 2-bit to 64-bit CISC/RISC, Historical, Smartphone, Amiga/Atari/Frontech/HCL, SHAKTI):");
     for &arch in CpuArch::all_supported() {
@@ -127,6 +142,18 @@ fn main() {
     }
 
     let max_run_secs = cfg.effective_max_run_secs();
+    let gpu_statuses = init_gpu_backends(cfg.opencl_enabled, cfg.cuda_enabled);
+    for st in &gpu_statuses {
+        match st {
+            GpuRuntimeStatus::Active { backend, devices, .. } => {
+                println!("gpu: {} active ({} device(s): {:?})", backend, devices.len(), devices);
+            }
+            GpuRuntimeStatus::DriverUnavailable { backend, reason } => {
+                eprintln!("gpu: {} unavailable ({}); falling back to CPU", backend, reason);
+            }
+            GpuRuntimeStatus::Disabled => {}
+        }
+    }
 
     if let Some(n) = cfg.bench_hashes {
         let res = run_benchmark_with_limit(cfg.algo, cfg.cpu.threads, n, max_run_secs);
@@ -148,11 +175,20 @@ fn main() {
     let rejected = Arc::new(AtomicU64::new(0));
     let total_hashes = Arc::new(AtomicU64::new(0));
 
+    let config_summary_json = format!(
+        r#"{{"algo":"{}","threads":{},"donate_level":{},"opencl":{},"cuda":{}}}"#,
+        cfg.algo, cfg.cpu.threads, cfg.donate_level, cfg.opencl_enabled, cfg.cuda_enabled
+    );
+
     let _api = if cfg.http.enabled {
         let metrics = ApiMetrics {
             worker_id: cfg.worker_id.clone().unwrap_or_else(|| "xmrs".to_string()),
             algo: cfg.algo,
             threads: cfg.cpu.threads,
+            huge_pages: cfg.cpu.huge_pages,
+            restricted: cfg.http.restricted,
+            gpu_statuses: gpu_statuses.clone(),
+            config_summary_json,
             accepted: Arc::clone(&accepted),
             rejected: Arc::clone(&rejected),
             total_hashes: Arc::clone(&total_hashes),
@@ -177,17 +213,39 @@ fn main() {
         None
     };
 
-    let mut client = match StratumClient::connect_failover(&cfg.pools, cfg.algo) {
-        Ok(c) => c,
+    let (mut client, initial_job) = match StratumClient::connect_failover(&cfg.pools, cfg.algo) {
+        Ok(res) => res,
         Err(e) => {
             eprintln!("stratum error: {}", e);
             process::exit(1);
         }
     };
 
-    let mut active_pool: Option<WorkerPool> = None;
     let (share_tx, share_rx) = mpsc::channel();
     let run_start = Instant::now();
+    let mut last_keepalive = Instant::now();
+    let mut last_print = Instant::now();
+    let mut cached_rx: Option<Arc<RandomXCache>> = None;
+    let mut active_pool: Option<WorkerPool> = None;
+
+    if let Some(job) = initial_job {
+        println!("initial job {} algo={} diff={}", job.id, job.algo, job.diff);
+        let remaining = max_run_secs.map(|l| l.saturating_sub(run_start.elapsed().as_secs()));
+        let pool = WorkerPool::start_with_options(
+            cfg.cpu.threads,
+            job,
+            share_tx.clone(),
+            None,
+            remaining,
+            cached_rx.clone(),
+            cfg.cpu.huge_pages,
+            cfg.cpu.yield_cpu,
+        );
+        cached_rx = pool.rx_cache.clone();
+        active_pool = Some(pool);
+    }
+
+    let mut reconnect_attempts = 0u32;
 
     loop {
         if let Some(limit) = max_run_secs {
@@ -214,28 +272,82 @@ fn main() {
         }
 
         if let Some(ref pool) = active_pool {
-            total_hashes.store(pool.stats().total_hashes, Ordering::Relaxed);
+            let st = pool.stats();
+            total_hashes.store(st.total_hashes, Ordering::Relaxed);
+            if cfg.print_time > 0 && last_print.elapsed() >= Duration::from_secs(cfg.print_time) {
+                println!(
+                    "speed: {:.2} H/s (total={} accepted={} rejected={})",
+                    st.hashrate_hps,
+                    st.total_hashes,
+                    accepted.load(Ordering::Relaxed),
+                    rejected.load(Ordering::Relaxed)
+                );
+                last_print = Instant::now();
+            }
+        }
+
+        if client.keepalive_enabled && last_keepalive.elapsed() >= Duration::from_secs(60) {
+            let _ = client.send_keepalive();
+            last_keepalive = Instant::now();
         }
 
         match client.read_message() {
             Ok(ServerMessage::JobNotification(job)) => {
+                reconnect_attempts = 0;
                 if let Some(old) = active_pool.take() {
                     let _ = old.stop();
                 }
                 println!("new job {} algo={} diff={}", job.id, job.algo, job.diff);
                 let remaining = max_run_secs
                     .map(|l| l.saturating_sub(run_start.elapsed().as_secs()));
-                active_pool = Some(WorkerPool::start_with_limit(
+                let pool = WorkerPool::start_with_options(
                     cfg.cpu.threads,
                     job,
                     share_tx.clone(),
                     None,
                     remaining,
-                ));
+                    cached_rx.clone(),
+                    cfg.cpu.huge_pages,
+                    cfg.cpu.yield_cpu,
+                );
+                cached_rx = pool.rx_cache.clone();
+                active_pool = Some(pool);
             }
-            Ok(_) => {}
+            Ok(_) => {
+                reconnect_attempts = 0;
+            }
             Err(_) => {
-                std::thread::sleep(Duration::from_millis(100));
+                reconnect_attempts += 1;
+                if reconnect_attempts > cfg.retries {
+                    std::thread::sleep(Duration::from_secs(cfg.retry_pause.max(1)));
+                    if let Ok((new_client, maybe_job)) =
+                        StratumClient::connect_failover(&cfg.pools, cfg.algo)
+                    {
+                        client = new_client;
+                        reconnect_attempts = 0;
+                        if let Some(job) = maybe_job {
+                            if let Some(old) = active_pool.take() {
+                                let _ = old.stop();
+                            }
+                            let remaining = max_run_secs
+                                .map(|l| l.saturating_sub(run_start.elapsed().as_secs()));
+                            let pool = WorkerPool::start_with_options(
+                                cfg.cpu.threads,
+                                job,
+                                share_tx.clone(),
+                                None,
+                                remaining,
+                                cached_rx.clone(),
+                                cfg.cpu.huge_pages,
+                                cfg.cpu.yield_cpu,
+                            );
+                            cached_rx = pool.rx_cache.clone();
+                            active_pool = Some(pool);
+                        }
+                    }
+                } else {
+                    std::thread::sleep(Duration::from_millis(100));
+                }
             }
         }
     }

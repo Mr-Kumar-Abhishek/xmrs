@@ -170,12 +170,23 @@ pub struct StratumClient {
     pub client_id: String,
     pub next_id: u64,
     pub default_algo: AlgorithmId,
+    pub keepalive_enabled: bool,
 }
 
 impl StratumClient {
-    pub fn connect_failover(pools: &[PoolConfig], default_algo: AlgorithmId) -> Result<Self, String> {
+    pub fn connect_failover(
+        pools: &[PoolConfig],
+        default_algo: AlgorithmId,
+    ) -> Result<(Self, Option<Job>), String> {
         let mut last_err = String::from("no enabled pools configured");
         for pool in pools.iter().filter(|p| p.enabled) {
+            if pool.tls {
+                last_err = format!(
+                    "pool {} requires TLS (stratum+ssl); TLS transport is not enabled on plaintext TcpStream",
+                    pool.url
+                );
+                continue;
+            }
             match TcpStream::connect(&pool.url) {
                 Ok(stream) => {
                     let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
@@ -191,9 +202,10 @@ impl StratumClient {
                         client_id: String::new(),
                         next_id: 1,
                         default_algo: pool.algo.unwrap_or(default_algo),
+                        keepalive_enabled: pool.keepalive,
                     };
-                    client.login(&pool.user, &pool.pass, pool.rig_id.as_deref())?;
-                    return Ok(client);
+                    let initial_job = client.login(&pool.user, &pool.pass, pool.rig_id.as_deref())?;
+                    return Ok((client, initial_job));
                 }
                 Err(e) => {
                     last_err = format!("failed connecting to {}: {}", pool.url, e);
@@ -201,6 +213,19 @@ impl StratumClient {
             }
         }
         Err(last_err)
+    }
+
+    pub fn send_keepalive(&mut self) -> Result<(), String> {
+        let id = self.next_id;
+        self.next_id += 1;
+        let payload = build_keepalive(id, &self.client_id);
+        self.stream
+            .write_all(payload.as_bytes())
+            .map_err(|e| format!("stratum keepalive write failed: {}", e))?;
+        self.stream
+            .flush()
+            .map_err(|e| format!("stratum keepalive flush failed: {}", e))?;
+        Ok(())
     }
 
     pub fn login(&mut self, user: &str, pass: &str, rig_id: Option<&str>) -> Result<Option<Job>, String> {

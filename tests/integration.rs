@@ -83,12 +83,11 @@ fn tdd_mock_stratum_login_mine_and_submit() {
         algo: Some(AlgorithmId::CnPico0),
         ..PoolConfig::default()
     };
-    let mut client = StratumClient::connect_failover(&[pool_cfg], AlgorithmId::CnPico0).unwrap();
+    let (mut client, initial_job) =
+        StratumClient::connect_failover(&[pool_cfg], AlgorithmId::CnPico0).unwrap();
     assert_eq!(client.client_id, "c1");
-    let mut job = xmrs::job::Job::new("j99", AlgorithmId::CnPico0);
-    job.client_id = client.client_id.clone();
-    job.set_blob_hex(&"07".repeat(76)).unwrap();
-    job.set_target_hex("ffffff7f").unwrap();
+    let job = initial_job.expect("expected initial job from login response");
+    assert_eq!(job.id, "j99");
 
     let (tx, rx) = std::sync::mpsc::channel();
     let pool = WorkerPool::start(2, job, tx, Some(64));
@@ -106,6 +105,10 @@ fn tdd_http_summary_api_with_bearer_auth() {
         worker_id: "ci-worker".to_string(),
         algo: AlgorithmId::Rx0,
         threads: 2,
+        huge_pages: true,
+        restricted: true,
+        gpu_statuses: vec![xmrs::gpu_runtime::GpuRuntimeStatus::Disabled],
+        config_summary_json: r#"{"algo":"rx/0","threads":2}"#.to_string(),
         accepted: Arc::new(AtomicU64::new(3)),
         rejected: Arc::new(AtomicU64::new(1)),
         total_hashes: Arc::new(AtomicU64::new(200)),
@@ -399,4 +402,57 @@ fn tdd_shakti_riscv_processors() {
         assert_eq!(parsed.isa_class(), IsaClass::Risc);
         assert_eq!(parsed.category(), expected_cat);
     }
+}
+
+#[test]
+fn tdd_http_backends_and_restricted_config() {
+    let metrics = ApiMetrics {
+        worker_id: "backend-worker".to_string(),
+        algo: AlgorithmId::Cn0,
+        threads: 2,
+        huge_pages: true,
+        restricted: true,
+        gpu_statuses: xmrs::gpu_runtime::init_gpu_backends(true, false),
+        config_summary_json: r#"{"algo":"cn/0","threads":2}"#.to_string(),
+        accepted: Arc::new(AtomicU64::new(0)),
+        rejected: Arc::new(AtomicU64::new(0)),
+        total_hashes: Arc::new(AtomicU64::new(0)),
+        started_at: Instant::now(),
+    };
+    let srv = ApiServer::start("127.0.0.1", 0, None, metrics).unwrap();
+    let addr = srv.addr;
+
+    let mut s_back = std::net::TcpStream::connect(addr).unwrap();
+    s_back
+        .write_all(b"GET /2/backends HTTP/1.1\r\nHost: localhost\r\n\r\n")
+        .unwrap();
+    let mut r_back = String::new();
+    s_back.read_to_string(&mut r_back).unwrap();
+    assert!(r_back.starts_with("HTTP/1.1 200"));
+    assert!(r_back.contains("\"type\":\"cpu\""));
+    assert!(r_back.contains("\"hw_aes\":"));
+
+    let mut s_cfg = std::net::TcpStream::connect(addr).unwrap();
+    s_cfg
+        .write_all(b"GET /1/config HTTP/1.1\r\nHost: localhost\r\n\r\n")
+        .unwrap();
+    let mut r_cfg = String::new();
+    s_cfg.read_to_string(&mut r_cfg).unwrap();
+    assert!(r_cfg.starts_with("HTTP/1.1 403"));
+
+    srv.stop();
+}
+
+#[test]
+fn tdd_argon2_kawpow_and_ghostrider_hash_blob() {
+    let blob = [0x42u8; 76];
+    let seed = [0x13u8; 32];
+    let b2 = blake2b_256(&blob);
+    let ar2 = xmrs::crypto::hash_blob(AlgorithmId::Ar2Chukwa, &blob, &seed);
+    let kp = xmrs::crypto::hash_blob(AlgorithmId::KawPowRvn, &blob, &seed);
+    let gr = xmrs::crypto::hash_blob(AlgorithmId::GhostRiderRtm, &blob, &seed);
+    assert_ne!(ar2, b2);
+    assert_ne!(kp, b2);
+    assert_ne!(gr, b2);
+    assert_ne!(ar2, kp);
 }

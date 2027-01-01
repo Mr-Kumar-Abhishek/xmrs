@@ -1019,6 +1019,85 @@ impl fmt::Display for CpuArch {
 }
 
 #[cfg(feature = "std")]
+#[derive(Debug, Clone, Copy, Default)]
+pub struct CpuFeatures {
+    pub aes: bool,
+    pub avx2: bool,
+    pub sse41: bool,
+    pub neon: bool,
+    pub pmull: bool,
+    pub sha2: bool,
+    pub rvv: bool,
+    pub zkn: bool,
+}
+
+#[cfg(feature = "std")]
+impl CpuFeatures {
+    pub fn detect() -> Self {
+        let mut f = Self::default();
+        #[cfg(target_arch = "x86_64")]
+        {
+            f.aes = std::is_x86_feature_detected!("aes");
+            f.avx2 = std::is_x86_feature_detected!("avx2");
+            f.sse41 = std::is_x86_feature_detected!("sse4.1");
+            f.sha2 = std::is_x86_feature_detected!("sha");
+        }
+        #[cfg(target_arch = "aarch64")]
+        {
+            f.aes = std::arch::is_aarch64_feature_detected!("aes");
+            f.neon = std::arch::is_aarch64_feature_detected!("neon");
+            f.pmull = std::arch::is_aarch64_feature_detected!("pmull");
+            f.sha2 = std::arch::is_aarch64_feature_detected!("sha2");
+        }
+        if let Ok(raw) = std::fs::read_to_string("/proc/cpuinfo") {
+            let lower = raw.to_ascii_lowercase();
+            for line in lower.lines() {
+                if line.starts_with("flags") || line.starts_with("features") || line.starts_with("isa") {
+                    if line.contains("aes") {
+                        f.aes = true;
+                    }
+                    if line.contains("avx2") {
+                        f.avx2 = true;
+                    }
+                    if line.contains("sse4_1") {
+                        f.sse41 = true;
+                    }
+                    if line.contains("asimd") || line.contains("neon") {
+                        f.neon = true;
+                    }
+                    if line.contains("pmull") {
+                        f.pmull = true;
+                    }
+                    if line.contains("sha2") || line.contains("sha_ni") {
+                        f.sha2 = true;
+                    }
+                    if line.contains("rvv") || line.contains("_v") {
+                        f.rvv = true;
+                    }
+                    if line.contains("zkn") {
+                        f.zkn = true;
+                    }
+                }
+            }
+        }
+        f
+    }
+
+    pub fn summary_list(self) -> Vec<&'static str> {
+        let mut out = Vec::new();
+        if self.aes { out.push("aes"); }
+        if self.avx2 { out.push("avx2"); }
+        if self.sse41 { out.push("sse4.1"); }
+        if self.neon { out.push("neon"); }
+        if self.pmull { out.push("pmull"); }
+        if self.sha2 { out.push("sha2"); }
+        if self.rvv { out.push("rvv"); }
+        if self.zkn { out.push("zkn"); }
+        out
+    }
+}
+
+#[cfg(feature = "std")]
 #[derive(Debug, Clone)]
 pub struct CpuProfile {
     pub arch: CpuArch,
@@ -1027,6 +1106,7 @@ pub struct CpuProfile {
     pub endianness: Endianness,
     pub brand: String,
     pub supported_brands: &'static str,
+    pub features: CpuFeatures,
 }
 
 #[cfg(feature = "std")]
@@ -1041,6 +1121,7 @@ impl CpuProfile {
             endianness: Endianness::current(),
             brand,
             supported_brands: arch.brands(),
+            features: CpuFeatures::detect(),
         }
     }
 }

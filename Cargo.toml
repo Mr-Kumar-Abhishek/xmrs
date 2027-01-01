@@ -11,3 +11,6 @@ default = ["std"]
 std = []
 
 [dependencies]
+
+[profile.test]
+opt-level = 2

@@ -14,6 +14,8 @@ pub mod bench;
 #[cfg(feature = "std")]
 pub mod config;
 #[cfg(feature = "std")]
+pub mod gpu_runtime;
+#[cfg(feature = "std")]
 pub mod job;
 #[cfg(feature = "std")]
 pub mod json;
