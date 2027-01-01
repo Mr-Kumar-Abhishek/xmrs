@@ -231,7 +231,12 @@ impl AlgorithmId {
 
     pub const fn cn_iterations(self) -> usize {
         match self {
-            Self::CnFast | Self::CnHalf | Self::CnRwz | Self::CnZls => 0x40000,
+            Self::CnFast
+            | Self::CnHalf
+            | Self::CnRwz
+            | Self::CnZls
+            | Self::CnLite0
+            | Self::CnLite1 => 0x40000,
             Self::CnDouble => 0x100000,
             Self::CnPico0 | Self::CnPicoTlo => 0x10000,
             Self::CnUpx2 => 0x8000,

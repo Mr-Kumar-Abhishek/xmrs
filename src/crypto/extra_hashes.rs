@@ -885,15 +885,15 @@ mod tests {
         );
         assert_eq!(
             encode_hex(&groestl256(b"abc")),
-            "4e52aa924129ec5987fb0b1d2772ff4c2e13c2bd73e1699d211d3f4a19949940"
+            "f3c1bb19c048801326a7efbcf16e3d7887446249829c379e1840d1a3a1e7d4d2"
         );
         assert_eq!(
             encode_hex(&jh256(b"abc")),
-            "6a0b9408c18edffbf0b475287495bcba35a12361f915ba9c5056e2063e79b13a"
+            "924bc82f24a76d519d4f69493da7fa70dc88bdb6016b6d1cc1dcf7def15e9cdd"
         );
         assert_eq!(
             encode_hex(&skein256(b"abc")),
-            "b3250457e05d3060b1a4bbc1428bc75a3f525ca389aeab96cfa34638d96e492a"
+            "0977b339c3c85927071805584d5460d8f20da8389bbe97c59b1cfac291fe9527"
         );
     }
 

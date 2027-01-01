@@ -263,6 +263,7 @@ fn hash_aes_1rx4(input: &[u8]) -> [u8; 64] {
     out
 }
 
+#[allow(deprecated)]
 #[inline(always)]
 fn set_rounding_mode(mode: u32) {
     #[cfg(target_arch = "x86_64")]
