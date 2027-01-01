@@ -63,7 +63,7 @@ jobs:
       - name: Package archive
         run: |
           TAG="${GITHUB_REF_NAME#v}"
-          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="0.1.0"; fi
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="0.3.0"; fi
           PKG="xmrs-v${TAG}-${{ matrix.target }}"
           mkdir -p "dist/${PKG}/man"
           cp "target/${{ matrix.target }}/release/xmrs" "dist/${PKG}/"
@@ -89,7 +89,7 @@ jobs:
       - name: Build and package macOS binaries (arm64 + x86_64)
         run: |
           TAG="${GITHUB_REF_NAME#v}"
-          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="0.2.0"; fi
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="0.3.0"; fi
           for target in aarch64-apple-darwin x86_64-apple-darwin; do
             cargo build --release --target "$target"
             PKG="xmrs-v${TAG}-${target}"
@@ -127,7 +127,7 @@ jobs:
       - name: Package zip
         shell: pwsh
         run: |
-          $tag = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart('v') } else { "0.1.0" }
+          $tag = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart('v') } else { "0.3.0" }
           $pkg = "xmrs-v$tag-${{ matrix.target }}"
           New-Item -ItemType Directory -Force -Path "dist/$pkg/man" | Out-Null
           Copy-Item "target/${{ matrix.target }}/release/xmrs.exe" "dist/$pkg/"
@@ -164,7 +164,7 @@ jobs:
       - name: Package no_std core artifact
         run: |
           TAG="${GITHUB_REF_NAME#v}"
-          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="0.1.0"; fi
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="0.3.0"; fi
           PKG="xmrs-v${TAG}-nostd-${{ matrix.target }}"
           mkdir -p "dist/${PKG}"
           cp "target/${{ matrix.target }}/release/libxmrs.rlib" "dist/${PKG}/"
@@ -201,7 +201,7 @@ jobs:
       - name: Package SHAKTI RISC-V artifact
         run: |
           TAG="${GITHUB_REF_NAME#v}"
-          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="0.2.0"; fi
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="0.3.0"; fi
           PKG="xmrs-v${TAG}-shakti-${{ matrix.class }}-${{ matrix.target }}"
           mkdir -p "dist/${PKG}"
           cp "target/${{ matrix.target }}/release/libxmrs.rlib" "dist/${PKG}/"
@@ -232,9 +232,14 @@ jobs:
           cd artifacts
           sha256sum *.tar.gz *.zip > SHA256SUMS.txt
           TAG="${GITHUB_REF_NAME}"
-          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="v0.2.0"; fi
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="v0.3.0"; fi
           NOTES=$(cat <<'EOF'
           Multi-OS & Multi-Architecture Release of `xmrs` (Pure-Rust port of XMRig `v6.27.0`).
+
+          ### Highlights in v0.3.0
+          - **Real PoW & Cryptographic Engines:** HW AES-NI (`x86_64`) / ARMv8 Crypto (`aarch64`), CryptoNight (`cn/0..2`, `cn-heavy`, `cn-lite`, `cn-pico`), NIST SHA-3 finalists (`blake256`, `groestl256`, `jh256`, `skein256`), RFC 9106 Argon2d, RandomX (`rx/0`, `rx/wow`, `rx/arq` 256-instr VM + SuperscalarHash), ProgPoW 0.9.4 / KawPow, GhostRider, Linux huge pages, and dynamic OpenCL/CUDA runtime probing.
+          - **126 CPU Architectures (incl. 42 Legacy 4-bit..64-bit CPUs):** `#![no_std]` width- and endianness-matched `micro_pow_hash_for_arch` & `--cpu-arch=ARCH` benchmarking (`i4004`, `i4040`, `pps4`, `am2901`, `i8008`, `m6809`, `pdp11`, `h8`, `m88k`, `r4000`, etc.).
+          - **HTTP API & Stratum:** `/1/backends`, `/2/backends`, `/1/config` (`restricted`), Stratum failover + 60s keepalive.
 
           ### Included Platforms (20 Targets)
           - **Linux (GNU & musl, 32/64-bit CISC & RISC):** `x86_64` (gnu/musl), `i686`, `aarch64`, `armv7`, `riscv64gc` (incl. SHAKTI C/I-Class Linux), `powerpc64le`, `s390x`

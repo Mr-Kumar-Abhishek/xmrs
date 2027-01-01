@@ -50,7 +50,7 @@ xmrs = { path = ".", default-features = false }
 | `--http-access-token` | `TOKEN` | Require `Authorization: Bearer <TOKEN>` on HTTP API requests |
 | `--donate-level` | `N` | Donate level percentage (default `1`) |
 | `-h`, `--help` | — | Display CLI help and exit |
-| `-V`, `--version` | — | Display version (`xmrs 0.1.0`) and exit |
+| `-V`, `--version` | — | Display version (`xmrs 0.3.0`) and exit |
 
 ---
 
