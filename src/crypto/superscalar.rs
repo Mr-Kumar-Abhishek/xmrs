@@ -129,7 +129,6 @@ struct MacroOp {
     dependent: bool,
 }
 
-const MOP_ADD_RR: MacroOp = MacroOp { latency: 1, uop1: P015, uop2: 0, dependent: false };
 const MOP_SUB_RR: MacroOp = MacroOp { latency: 1, uop1: P015, uop2: 0, dependent: false };
 const MOP_XOR_RR: MacroOp = MacroOp { latency: 1, uop1: P015, uop2: 0, dependent: false };
 const MOP_IMUL_R: MacroOp = MacroOp { latency: 4, uop1: P1, uop2: P5, dependent: false };

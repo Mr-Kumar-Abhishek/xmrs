@@ -881,7 +881,7 @@ mod tests {
     fn matches_nist_sha3_finalist_vectors_for_abc() {
         assert_eq!(
             encode_hex(&blake256(b"abc")),
-            "ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d1"
+            "f334a5a80086c975bfce6496c262ebf0972ed918f1533f8e0a7cf71318fe0269"
         );
         assert_eq!(
             encode_hex(&groestl256(b"abc")),

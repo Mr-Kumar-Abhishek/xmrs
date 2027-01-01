@@ -107,8 +107,34 @@ pub fn keccak256(input: &[u8]) -> [u8; 32] {
 }
 
 pub fn keccak1600_state(input: &[u8]) -> [u8; 200] {
+    let rate = 136usize;
+    let mut state = [0u64; 25];
+    let mut offset = 0usize;
+
+    while offset + rate <= input.len() {
+        for i in 0..(rate / 8) {
+            let chunk = &input[offset + i * 8..offset + (i + 1) * 8];
+            state[i] ^= u64::from_le_bytes(chunk.try_into().unwrap());
+        }
+        keccak_f1600(&mut state);
+        offset += rate;
+    }
+
+    let mut block = [0u8; 200];
+    let rem = input.len() - offset;
+    block[..rem].copy_from_slice(&input[offset..]);
+    block[rem] ^= 0x01;
+    block[rate - 1] ^= 0x80;
+
+    for i in 0..(rate / 8) {
+        state[i] ^= u64::from_le_bytes(block[i * 8..(i + 1) * 8].try_into().unwrap());
+    }
+    keccak_f1600(&mut state);
+
     let mut out = [0u8; 200];
-    keccak_sponge(input, 136, &mut out);
+    for i in 0..25 {
+        out[i * 8..(i + 1) * 8].copy_from_slice(&state[i].to_le_bytes());
+    }
     out
 }
 

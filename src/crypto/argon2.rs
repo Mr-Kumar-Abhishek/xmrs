@@ -143,12 +143,14 @@ fn blake2b_var(input: &[u8], outlen: usize) -> Vec<u8> {
 fn initial_hash(
     pwd: &[u8],
     salt: &[u8],
+    secret: &[u8],
+    ad: &[u8],
     outlen: u32,
     m_cost: u32,
     t_cost: u32,
     lanes: u32,
 ) -> [u8; 64] {
-    let mut buf = Vec::with_capacity(40 + pwd.len() + salt.len());
+    let mut buf = Vec::with_capacity(40 + pwd.len() + salt.len() + secret.len() + ad.len());
     buf.extend_from_slice(&lanes.to_le_bytes());
     buf.extend_from_slice(&outlen.to_le_bytes());
     buf.extend_from_slice(&m_cost.to_le_bytes());
@@ -159,8 +161,10 @@ fn initial_hash(
     buf.extend_from_slice(pwd);
     buf.extend_from_slice(&(salt.len() as u32).to_le_bytes());
     buf.extend_from_slice(salt);
-    buf.extend_from_slice(&0u32.to_le_bytes()); // secretlen
-    buf.extend_from_slice(&0u32.to_le_bytes()); // adlen
+    buf.extend_from_slice(&(secret.len() as u32).to_le_bytes());
+    buf.extend_from_slice(secret);
+    buf.extend_from_slice(&(ad.len() as u32).to_le_bytes());
+    buf.extend_from_slice(ad);
     blake2b_512(&buf)
 }
 
@@ -204,6 +208,8 @@ fn index_alpha(
 fn argon2d_core(
     pwd: &[u8],
     salt: &[u8],
+    secret: &[u8],
+    ad: &[u8],
     outlen: u32,
     m_cost_kib: u32,
     t_cost: u32,
@@ -215,7 +221,7 @@ fn argon2d_core(
     let lane_length = segment_length * ARGON2_SYNC_POINTS;
     mem_blocks = lane_length * lanes;
 
-    let h0 = initial_hash(pwd, salt, outlen, m_cost_kib, t_cost, lanes);
+    let h0 = initial_hash(pwd, salt, secret, ad, outlen, m_cost_kib, t_cost, lanes);
     let mut memory = vec![[0u64; ARGON2_BLOCK_U64]; mem_blocks as usize];
 
     for l in 0..lanes {
@@ -284,7 +290,7 @@ pub fn argon2d_fill_memory(
     t_cost: u32,
     lanes: u32,
 ) -> Vec<u8> {
-    let (memory, _) = argon2d_core(seed, salt, 0, m_cost_kib, t_cost, lanes);
+    let (memory, _) = argon2d_core(seed, salt, &[], &[], 0, m_cost_kib, t_cost, lanes);
     let mut out = vec![0u8; memory.len() * 1024];
     for (i, blk) in memory.iter().enumerate() {
         let base = i * 1024;
@@ -303,7 +309,19 @@ pub fn argon2d_raw(
     t_cost: u32,
     lanes: u32,
 ) -> [u8; 32] {
-    let (memory, lane_length) = argon2d_core(pwd, salt, 32, m_cost_kib, t_cost, lanes);
+    argon2d_raw_with_ad(pwd, salt, &[], &[], m_cost_kib, t_cost, lanes)
+}
+
+pub fn argon2d_raw_with_ad(
+    pwd: &[u8],
+    salt: &[u8],
+    secret: &[u8],
+    ad: &[u8],
+    m_cost_kib: u32,
+    t_cost: u32,
+    lanes: u32,
+) -> [u8; 32] {
+    let (memory, lane_length) = argon2d_core(pwd, salt, secret, ad, 32, m_cost_kib, t_cost, lanes);
     let mut acc = memory[(lane_length - 1) as usize];
     for l in 1..lanes.max(1) {
         let last = &memory[(l * lane_length + lane_length - 1) as usize];
@@ -342,10 +360,12 @@ mod tests {
 
     #[test]
     fn matches_rfc9106_argon2d_test_vector() {
-        // RFC 9106 Section 5.1 Argon2d KAT (p=4, T=32, m=32 KiB, t=3)
+        // RFC 9106 Section 5.1 Argon2d KAT (p=4, T=32, m=32 KiB, t=3, secret=[3;8], ad=[4;12])
         let pwd = [1u8; 32];
         let salt = [2u8; 16];
-        let tag = argon2d_raw(&pwd, &salt, 32, 3, 4);
+        let secret = [3u8; 8];
+        let ad = [4u8; 12];
+        let tag = argon2d_raw_with_ad(&pwd, &salt, &secret, &ad, 32, 3, 4);
         assert_eq!(
             encode_hex(&tag),
             "512b391b6f1162975371d30919734294f868e3be3984f3c1a13a4db9fabe4acb"
