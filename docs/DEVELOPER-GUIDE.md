@@ -175,6 +175,51 @@ Measured on GitHub Actions `ubuntu-latest` (`rustc 1.101.0`, `cargo 1.101.0`) in
 | `frontech-gpu` | unlimited | 0.0255s | **626.60 H/s** |
 | `hcl-gpu` | unlimited | 0.0255s | **627.29 H/s** |
 
+### 6.3 Latest CI/CD Benchmarks — Native LLVM ASM, WASM, `1 ns` H100/H200 & `4 s` CPU/GPU Caps (CI Run `53077254489`, commit `d6de0d2`)
+
+Measured on GitHub Actions `ubuntu-latest` (`rustc 1.101.0`, `cargo 1.101.0`, `--bench=16 -a cn-pico -t 2`):
+- **Native LLVM ASM (`--emit=asm`)**: `xmrs-9c1367cf6ba76d64.s` (`2.3 MB`, `90,551` lines).
+- **GitHub Pages WASM (`wasm32-unknown-unknown` `cdylib`)**: `xmrs.wasm` (`8.4 KB`; `cpus=126`, `gpus=32`, `keccak_ok=1`, `blake2b_ok=1`, `micro4bit=840349215`).
+
+#### CPU Profiles (`--max-run-secs=4`)
+
+| CPU Profile (`--cpu-arch`) | Bit Width | Endianness / Path | Elapsed (s) | Speed (`H/s`) |
+| :--- | :--- | :--- | ---: | ---: |
+| Host default | 64-bit | Full `WorkerPool` (`cn-pico`, `max_run=4s`) | 0.0169s | **947.98 H/s** |
+| `intel4004` | 4-bit | little-endian (`64 B`, 16r, `max_run=4s`) | 0.0001s | **138,116.78 H/s** |
+| `i4040` | 4-bit | little-endian (`64 B`, 16r, `max_run=4s`) | 0.0001s | **119,214.38 H/s** |
+| `pps4` | 4-bit | little-endian (`64 B`, 16r, `max_run=4s`) | 0.0001s | **138,427.46 H/s** |
+| `am2901` | 4-bit | little-endian (`64 B`, 16r, `max_run=4s`) | 0.0001s | **121,498.38 H/s** |
+| `i8008` | 8-bit | little-endian (`256 B`, 32r, `max_run=4s`) | 0.0001s | **109,853.14 H/s** |
+| `m6809` | 8-bit | big-endian (`256 B`, 32r, `max_run=4s`) | 0.0001s | **115,107.91 H/s** |
+| `pdp11` | 16-bit | little-endian (`4,096 B`, 64r, `max_run=4s`) | 0.0008s | **19,135.30 H/s** |
+| `h8` | 16-bit | big-endian (`4,096 B`, 64r, `max_run=4s`) | 0.0027s | **5,915.70 H/s** |
+| `m88k` | 32-bit | big-endian (`cn-pico`, `max_run=4s`) | 0.0168s | **954.51 H/s** |
+| `r4000` | 64-bit | big-endian (`cn-pico`, `max_run=4s`) | 0.0167s | **956.44 H/s** |
+
+#### GPU Profiles (NVIDIA Hopper `1 ns` Cap vs RTX / Intel Iris / AMD Radeon iGPUs / Retro `4 s` Cap)
+
+| GPU Profile (`--gpu-model`) | Family | Time Limit | Elapsed (s) | Speed (`H/s`) |
+| :--- | :--- | :--- | ---: | ---: |
+| `h100` (`nvidia-h100`) | NVIDIA Hopper | `max_run=1ns` (`hashes=0`) | 0.000105s | **0.00 H/s** (immediate `1 ns` cutoff) |
+| `h200` (`nvidia-h200`) | NVIDIA Hopper | `max_run=1ns` (`hashes=0`) | 0.000126s | **0.00 H/s** (immediate `1 ns` cutoff) |
+| `rtx2080ti` | NVIDIA RTX 20 (Turing) | `max_run=4s` | 0.0174s | **922.11 H/s** |
+| `rtx3090` | NVIDIA RTX 30 (Ampere) | `max_run=4s` | 0.0167s | **956.78 H/s** |
+| `rtx4090` | NVIDIA RTX 40 (Ada) | `max_run=4s` | 0.0168s | **952.99 H/s** |
+| `rtx5090` | NVIDIA RTX 50 (Blackwell) | `max_run=4s` | 0.0168s | **954.75 H/s** |
+| `intel-iris` | Intel Iris iGPU | `max_run=4s` | 0.0169s | **946.17 H/s** |
+| `intel-iris-xe` | Intel Iris Xe iGPU | `max_run=4s` | 0.0168s | **954.59 H/s** |
+| `intel-uhd` | Intel UHD iGPU | `max_run=4s` | 0.0168s | **955.12 H/s** |
+| `intel-arc-igpu` | Intel Arc iGPU | `max_run=4s` | 0.0168s | **954.95 H/s** |
+| `amd-igpu` | AMD Radeon Vega iGPU | `max_run=4s` | 0.0168s | **953.45 H/s** |
+| `amd-rdna2-igpu` | AMD Radeon RDNA 2 iGPU | `max_run=4s` | 0.0167s | **955.28 H/s** |
+| `amd-rdna3-igpu` | AMD Radeon RDNA 3 iGPU | `max_run=4s` | 0.0169s | **945.85 H/s** |
+| `amd-rdna35-igpu` | AMD Radeon RDNA 3.5 iGPU | `max_run=4s` | 0.0188s | **848.84 H/s** |
+| `amiga-aga` | Commodore/Amiga AGA | `max_run=4s` | 0.0168s | **954.76 H/s** |
+| `atari-gpu` | Atari Chipset | `max_run=4s` | 0.0167s | **956.07 H/s** |
+| `frontech-gpu` | Frontech Onboard | `max_run=4s` | 0.0168s | **954.78 H/s** |
+| `hcl-gpu` | HCL Onboard | `max_run=4s` | 0.0167s | **957.93 H/s** |
+
 ---
 
 ## 7. Verified CI/CD Run Results & Test Execution Ledger
@@ -188,6 +233,10 @@ Measured on GitHub Actions `ubuntu-latest` (`rustc 1.101.0`, `cargo 1.101.0`) in
 
 | Run ID | Workflow | Commit | Outcome | Details |
 | :--- | :--- | :--- | :--- | :--- |
+| `53077254489` | `CI` | `d6de0d2` | **success** | `test-and-build` (26s: `32/32` unit, `15/15` integration, LLVM ASM `90,551` lines, `1ns` H100/H200, `4s` CPU/RTX/Intel Iris/AMD Radeon iGPU), `wasm-gh-pages-build` (20s), `shakti-riscv-build` (19s), `multi-arch-check` (37s), `scss-build` (8s) |
+| `53077254448` | `Deploy GitHub Pages` | `d6de0d2` | **success** | Built `docs/wasm/xmrs.wasm` (`8.4 KB`), transpiled SCSS (`sass` + `nvm.sh`), deployed `v0.3.0` portal |
+| `53075583134` | `CI` | `1617cfc` | **success** | `scss-build` (`9s`), `test-and-build` (`24s`), `shakti-riscv-build` (`19s`), `multi-arch-check` (`36s`) |
+| `53075583060` | `Deploy GitHub Pages` | `1617cfc` | **success** | Deployed `nvm.sh` + `sass` SCSS pipeline (`style.css` `HTTP/2 200`) |
 | `53067942723` | `CI` | `fd5bffb` | **success** | `test-and-build` (34s), `multi-arch-check` (33s), `shakti-riscv-build` (21s) |
 | `53067942794` | `Deploy GitHub Pages` | `fd5bffb` | **success** | Deployed updated docs & HTML portal (`11s`) |
 | `53067278308` | `CI` | `c51cca9` | **success** | `31/31` unit/KAT (`1.32s`), `15/15` integration (`2.01s`), 10 legacy CPU + 9 GPU smoke benchmarks |
