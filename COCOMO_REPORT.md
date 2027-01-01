@@ -58,5 +58,5 @@
 - *(Android, iOS, and HarmonyOS are excluded.)*
 
 ## 5. Sanitization & CI/CD Policy
-- `gitleaks detect --no-git`: **0 leaks found** (`554.20 KB` scanned).
+- `gitleaks detect --no-git`: **0 leaks found** (`581.15 KB` scanned).
 - All unit & integration tests (`cargo test --verbose`), release builds, `--arch-info`, `--gpu-info`, `--bench=16`, and multi-architecture cross-checks run exclusively in GitHub Actions CI/CD (`.github/workflows/ci.yml`, `timeout-minutes: 4`).

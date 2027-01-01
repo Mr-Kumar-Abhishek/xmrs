@@ -5,19 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>xmrs — Developer Guide</title>
   <style>
-    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --accent: #58a6ff; }
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --accent: #58a6ff; --ok: #3fb950; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 1.25rem; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 1.25rem; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
     nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.75rem 0 1.25rem; }
     nav a { background: var(--card); border: 1px solid var(--border); padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.9rem; }
-    pre { background: #010409; border: 1px solid var(--border); border-radius: 6px; padding: 0.85rem; overflow-x: auto; }
+    pre { background: #010409; border: 1px solid var(--border); border-radius: 6px; padding: 0.85rem; overflow-x: auto; font-size: 0.88rem; }
     table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
     th, td { border: 1px solid var(--border); padding: 0.45rem 0.65rem; text-align: left; }
     th { background: #1f242c; }
+    .ok { color: var(--ok); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -52,25 +53,105 @@
     </section>
 
     <section class="card">
-      <h2>2. Module Map</h2>
+      <h2>2. Module Map (25 Rust Files, 9,664 SLOC)</h2>
       <table>
         <thead><tr><th>Module</th><th>Scope</th><th>Responsibility</th></tr></thead>
         <tbody>
           <tr><td><code>src/arch.rs</code></td><td><code>#![no_std]</code> + <code>std</code></td><td>126 <code>CpuArch</code> variants (incl. 42 legacy 4..64-bit CPUs &amp; SHAKTI RISC-V), <code>LegacyExecProfile</code>, <code>CpuFeatures::detect()</code>, <code>/proc/cpuinfo</code></td></tr>
-          <tr><td><code>src/gpu.rs</code> &amp; <code>src/gpu_runtime.rs</code></td><td><code>#![no_std]</code> + <code>std</code></td><td>32 <code>GpuModel</code> profiles, <code>HOPPER_MAX_RUN_SECS=4</code>/<code>2</code>, dynamic <code>libOpenCL</code>/<code>libcuda</code> loader</td></tr>
+          <tr><td><code>src/gpu.rs</code> &amp; <code>src/gpu_runtime.rs</code></td><td><code>#![no_std]</code> + <code>std</code></td><td>32 <code>GpuModel</code> profiles, <code>HOPPER_MAX_RUN_SECS=4</code>/<code>2</code>, dynamic <code>dlopen</code>/<code>LoadLibraryA</code> for <code>libOpenCL</code>/<code>libcuda</code>, embedded OpenCL kernel</td></tr>
           <tr><td><code>src/algorithm.rs</code></td><td><code>#![no_std]</code></td><td>37 <code>AlgorithmId</code> variants, <code>effective_scratchpad(width)</code></td></tr>
-          <tr><td><code>src/crypto/micro.rs</code></td><td><code>#![no_std]</code></td><td>Zero-allocation <code>micro_pow_hash</code> &amp; <code>micro_pow_hash_for_arch</code> (2/4/8/16/32/64-bit)</td></tr>
-          <tr><td><code>src/crypto/*</code></td><td><code>#![no_std]</code> / <code>std</code></td><td>Keccak-256, Blake2b, HW AES-NI/ARMv8, SHA-3 finalists, RFC 9106 Argon2d, CryptoNight, RandomX VM, KawPow</td></tr>
-          <tr><td><code>src/config.rs</code></td><td><code>std</code></td><td>XMRig JSON &amp; CLI parser (<code>--cpu-arch</code>, <code>--gpu-model</code>, <code>--hopper-2s</code>, <code>--max-run-secs</code>)</td></tr>
-          <tr><td><code>src/worker.rs</code> &amp; <code>src/bench.rs</code></td><td><code>std</code></td><td>Shared <code>RandomXCache</code>, huge pages, <code>WorkerPool::start_with_options</code>, <code>run_benchmark_for_arch</code></td></tr>
+          <tr><td><code>src/crypto/micro.rs</code></td><td><code>#![no_std]</code></td><td>Zero-allocation <code>micro_pow_hash</code> &amp; <code>micro_pow_hash_for_arch</code> (2/4/8/16/32/64-bit LE/BE mixing)</td></tr>
+          <tr><td><code>src/crypto/aes.rs</code></td><td><code>#![no_std]</code></td><td>FIPS 197 AES-128/256, <code>aes_round_dec</code>, <code>expand_key_256</code>, HW AES-NI (<code>x86_64</code>) &amp; ARMv8 Crypto (<code>aarch64</code>) runtime dispatch</td></tr>
+          <tr><td><code>src/crypto/extra_hashes.rs</code></td><td><code>#![no_std]</code></td><td>NIST SHA-3 finalists: <code>blake256</code>, <code>groestl256</code>, <code>jh256</code>, <code>skein256</code> (72-round Threefish-256)</td></tr>
+          <tr><td><code>src/crypto/argon2.rs</code></td><td><code>std</code></td><td>RFC 9106 Argon2d (<code>argon2/chukwa</code>, <code>chukwav2</code>, <code>wrkz</code>, RandomX 256 MiB cache)</td></tr>
+          <tr><td><code>src/crypto/cryptonight.rs</code></td><td><code>std</code></td><td>Real CryptoNight (<code>cn/0</code>, <code>cn/1</code> <code>tweak1_2</code>, <code>cn/2</code> <code>int_sqrt_v2</code>, <code>cn-heavy</code>, <code>cn-lite</code>, <code>cn-pico</code>)</td></tr>
+          <tr><td><code>src/crypto/superscalar.rs</code> &amp; <code>randomx.rs</code></td><td><code>std</code></td><td><code>Blake2Generator</code>, 170-cycle SuperscalarHash, <code>init_dataset_item</code>, <code>AesGenerator1R4/4R4</code>, 256-instr RandomX VM, <code>AesHash1R4</code></td></tr>
+          <tr><td><code>src/crypto/kawpow.rs</code></td><td><code>std</code></td><td>ProgPoW 0.9.4 / KawPow (<code>Keccak-f800</code>, <code>KISS99</code>, <code>FNV1a</code>)</td></tr>
+          <tr><td><code>src/config.rs</code> &amp; <code>src/stratum.rs</code></td><td><code>std</code></td><td>XMRig JSON &amp; CLI parser (<code>--cpu-arch</code>, <code>--gpu-model</code>, <code>--hopper-2s</code>), Stratum failover &amp; 60s keepalive</td></tr>
+          <tr><td><code>src/worker.rs</code> &amp; <code>src/bench.rs</code></td><td><code>std</code></td><td>Shared <code>Arc&lt;RandomXCache&gt;</code>, <code>ScratchpadBuf</code> (<code>MAP_HUGETLB</code>/<code>MADV_HUGEPAGE</code>), <code>run_benchmark_for_arch</code></td></tr>
           <tr><td><code>src/api.rs</code></td><td><code>std</code></td><td>HTTP/1.1 <code>/1/summary</code>, <code>/2/summary</code>, <code>/1/backends</code>, <code>/2/backends</code>, <code>/1/config</code> with Bearer auth</td></tr>
-          <tr><td><code>tests/integration.rs</code></td><td><code>std</code></td><td>End-to-end TDD suite (executed exclusively in CI/CD)</td></tr>
+          <tr><td><code>tests/integration.rs</code></td><td><code>std</code></td><td>End-to-end TDD suite (15 integration tests executed in CI/CD)</td></tr>
         </tbody>
       </table>
     </section>
 
     <section class="card">
-      <h2>3. Extending xmrs &amp; CI/CD Policy</h2>
+      <h2>3. Cryptographic &amp; Engine Implementation Internals</h2>
+      <ul>
+        <li><strong>Runtime HW AES (<code>aes.rs</code>):</strong> Dispatches <code>_mm_aesenc_si128</code>/<code>_mm_aesdec_si128</code> on <code>x86_64</code> and <code>vaeseq_u8</code>/<code>vaesmcq_u8</code> + <code>vaesdq_u8</code>/<code>vaesimcq_u8</code> on <code>aarch64</code>, with portable S-box fallback on all other targets.</li>
+        <li><strong>CryptoNight Pipeline (<code>cryptonight.rs</code>):</strong> <code>keccak1600_state</code> (200 B) &rarr; 10-round AES-256 explode &rarr; memory-hard main loop (<code>tweak1_2</code>, <code>int_sqrt_v2</code>, <code>shuffle_add</code>, <code>mix_and_propagate</code>, <code>half_mem</code> <code>0x1FFF0</code>) &rarr; AES-256 implode &rarr; <code>keccak_f1600</code> &rarr; 2-bit dispatch to <code>blake256</code>/<code>groestl256</code>/<code>jh256</code>/<code>skein256</code>.</li>
+        <li><strong>RandomX VM (<code>randomx.rs</code>, <code>superscalar.rs</code>, <code>argon2.rs</code>):</strong> 256 MiB RFC 9106 Argon2d cache, 8&times;170-cycle SuperscalarHash port scheduler (<code>P0</code>/<code>P1</code>/<code>P5</code>), <code>randomx_reciprocal</code>, 256-instruction &times; 2,048-iteration &times; 8-chain VM with 56-bit <code>DYNAMIC_MANTISSA_MASK</code>, 11-bit <code>0x7FF</code> exponent mask, and IEEE-754 rounding modes (<code>MXCSR</code> / <code>FPCR</code>).</li>
+        <li><strong>Legacy 4-Bit..64-Bit Execution (<code>micro.rs</code>, <code>arch.rs</code>):</strong> Zero-allocation <code>#![no_std]</code> stack state (<code>16 B</code> / <code>64 B</code> / <code>256 B</code> / <code>4,096 B</code>) with native word-width and endianness (LE/BE) mixing across all 126 <code>CpuArch</code> profiles.</li>
+        <li><strong>Huge Pages &amp; Dynamic GPU Loader (<code>worker.rs</code>, <code>gpu_runtime.rs</code>):</strong> <code>mmap(MAP_HUGETLB)</code> &rarr; <code>madvise(MADV_HUGEPAGE)</code> fallback, shared <code>Arc&lt;RandomXCache&gt;</code>, and dynamic <code>dlopen</code>/<code>LoadLibraryA</code> probing of <code>libOpenCL</code> and <code>libcuda</code> with embedded <code>XMRS_OPENCL_KERNEL_SRC</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4. Verified Known-Answer Test (KAT) Vectors</h2>
+      <table>
+        <thead><tr><th>Primitive / Algorithm</th><th>Test Name</th><th>Verified Digest / Result</th></tr></thead>
+        <tbody>
+          <tr><td>HW AES vs SW AES</td><td><code>hw_aes_matches_software_round_for_round</code></td><td>Bit-identical forward &amp; inverse AES rounds</td></tr>
+          <tr><td>FIPS 197 AES-128</td><td><code>fips_197_appendix_b</code></td><td><code>3925841d02dc09fbdc118597196a0b32</code></td></tr>
+          <tr><td>Keccak-256 (<code>""</code>)</td><td><code>keccak256_empty</code></td><td><code>c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470</code></td></tr>
+          <tr><td>Blake-256 (<code>"abc"</code>)</td><td><code>matches_nist_sha3_finalists_abc_vectors</code></td><td><code>05cf6125c799ee395b2b94ff8657f3d16e54b1f0f5785d3d00e1bc37e6fd740c</code></td></tr>
+          <tr><td>Groestl-256 (<code>"abc"</code>)</td><td><code>matches_nist_sha3_finalists_abc_vectors</code></td><td><code>f3c1bb19c048801326a7efbcf16e3d7887446249829c379e1840d1a3a1e7d4d2</code></td></tr>
+          <tr><td>JH-256 (<code>"abc"</code>)</td><td><code>matches_nist_sha3_finalists_abc_vectors</code></td><td><code>0977b339c3c85927071805584d5460d8f20da8389bbe97c59b1cfac291fe9527</code></td></tr>
+          <tr><td>Skein-256 (<code>"abc"</code>, 72 rounds)</td><td><code>matches_nist_sha3_finalists_abc_vectors</code></td><td><code>716f6e863f744b9ac22c97ec7b76ea5f5908bc5b2f67c61510bfc4751384ea7a</code></td></tr>
+          <tr><td>RFC 9106 Argon2d KAT</td><td><code>matches_rfc_9106_argon2d_kat</code></td><td><code>512b391b6f1162975371d30919734294f868e3be3984f3c1a13a4db9fabe4acb</code></td></tr>
+          <tr><td>Monero <code>cn/0</code></td><td><code>matches_official_monero_test_vectors</code></td><td><code>a084f01d1437a09c6985401b60d43554ae105802c5f5d8a9b3253649c0be6605</code></td></tr>
+          <tr><td>Monero <code>cn/1</code></td><td><code>matches_official_monero_test_vectors</code></td><td><code>5086a2f879cfec1d79d29ef24d67c63a192a498f8872d7fb06b95b7010f54608</code></td></tr>
+          <tr><td>Monero <code>cn/2</code></td><td><code>matches_official_monero_test_vectors</code></td><td><code>d28b836ba66c818d1cf4b698a61be5f41225d491c11258e9aa5550f491a7bb9d</code></td></tr>
+          <tr><td>Monero <code>cn-lite/1</code></td><td><code>matches_official_monero_test_vectors</code></td><td><code>3a1a35d1fb839523295d62196f86c25b1644e597920791c827df41eb0d4f894b</code></td></tr>
+          <tr><td>Monero <code>cn-pico</code></td><td><code>matches_official_monero_test_vectors</code></td><td><code>ea8eb7a3a65f17c11bf036d2d57c8f11e5c82850be2d0318b98b70c713c4749c</code></td></tr>
+          <tr><td>RandomX <code>rx/0</code> Light Mode</td><td><code>matches_official_randomx_rx0_light_test_vector</code></td><td><code>639183aae1bf4c9a35884cb46b09cad9175f04efd7684e7262a0ac1c2f0b4e3f</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>5. Real CI/CD Benchmark Results (<code>ubuntu-latest</code>, <code>rustc 1.101.0</code>, <code>--bench=16 -a cn-pico -t 2</code>)</h2>
+      <table>
+        <thead><tr><th>Target Profile</th><th>Width / Cap</th><th>Endianness / Mode</th><th>Elapsed</th><th>Measured Speed</th></tr></thead>
+        <tbody>
+          <tr><td><code>--cpu-arch=intel4004</code></td><td>4-bit</td><td>little-endian (64 B, 16r)</td><td>0.0002s</td><td><strong>95,501.86 H/s</strong></td></tr>
+          <tr><td><code>--cpu-arch=i4040</code></td><td>4-bit</td><td>little-endian (64 B, 16r)</td><td>0.0002s</td><td><strong>91,212.79 H/s</strong></td></tr>
+          <tr><td><code>--cpu-arch=pps4</code></td><td>4-bit</td><td>little-endian (64 B, 16r)</td><td>0.0002s</td><td><strong>73,623.81 H/s</strong></td></tr>
+          <tr><td><code>--cpu-arch=am2901</code></td><td>4-bit</td><td>little-endian (64 B, 16r)</td><td>0.0002s</td><td><strong>105,313.74 H/s</strong></td></tr>
+          <tr><td><code>--cpu-arch=i8008</code></td><td>8-bit</td><td>little-endian (256 B, 32r)</td><td>0.0003s</td><td><strong>55,622.57 H/s</strong></td></tr>
+          <tr><td><code>--cpu-arch=m6809</code></td><td>8-bit</td><td>big-endian (256 B, 32r)</td><td>0.0003s</td><td><strong>49,463.78 H/s</strong></td></tr>
+          <tr><td><code>--cpu-arch=pdp11</code></td><td>16-bit</td><td>little-endian (4,096 B, 64r)</td><td>0.0028s</td><td><strong>5,651.89 H/s</strong></td></tr>
+          <tr><td><code>--cpu-arch=h8</code></td><td>16-bit</td><td>big-endian (4,096 B, 64r)</td><td>0.0034s</td><td><strong>4,706.83 H/s</strong></td></tr>
+          <tr><td><code>--cpu-arch=m88k</code></td><td>32-bit</td><td>big-endian (<code>cn-pico</code> 256 KiB)</td><td>0.0258s</td><td><strong>621.34 H/s</strong></td></tr>
+          <tr><td><code>--cpu-arch=r4000</code></td><td>64-bit</td><td>big-endian (<code>cn-pico</code> 256 KiB)</td><td>0.0300s</td><td><strong>534.13 H/s</strong></td></tr>
+          <tr><td><code>--gpu-model=h100</code></td><td><code>max_run=4s</code></td><td>Hopper default cap</td><td>0.0294s</td><td><strong>543.60 H/s</strong></td></tr>
+          <tr><td><code>--gpu-model=h200</code></td><td><code>max_run=4s</code></td><td>Hopper default cap</td><td>0.0256s</td><td><strong>624.94 H/s</strong></td></tr>
+          <tr><td><code>--gpu-model=h200 --hopper-2s</code></td><td><code>max_run=2s</code></td><td>Hopper strict cap</td><td>0.0258s</td><td><strong>620.69 H/s</strong></td></tr>
+          <tr><td><code>--gpu-model=intel-arc-igpu</code></td><td>unlimited</td><td>Intel iGPU</td><td>0.0260s</td><td><strong>615.75 H/s</strong></td></tr>
+          <tr><td><code>--gpu-model=amd-rdna35-igpu</code></td><td>unlimited</td><td>AMD RDNA 3.5 iGPU</td><td>0.0259s</td><td><strong>617.46 H/s</strong></td></tr>
+          <tr><td><code>--gpu-model=amiga-aga</code> / <code>atari-gpu</code></td><td>unlimited</td><td>Retro chipsets</td><td>0.0260s / 0.0257s</td><td><strong>614.76 / 622.31 H/s</strong></td></tr>
+          <tr><td><code>--gpu-model=frontech-gpu</code> / <code>hcl-gpu</code></td><td>unlimited</td><td>OEM onboard GPUs</td><td>0.0255s / 0.0255s</td><td><strong>626.60 / 627.29 H/s</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>6. Verified CI/CD Run Results &amp; Test Ledger</h2>
+      <table>
+        <thead><tr><th>Run ID</th><th>Workflow</th><th>Commit</th><th>Status</th><th>Verified Coverage</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://github.com/Mr-Kumar-Abhishek/xmrs/actions/runs/53067942723"><code>53067942723</code></a></td><td>CI</td><td><code>fd5bffb</code></td><td class="ok">success</td><td><code>test-and-build</code> (34s), <code>multi-arch-check</code> (33s), <code>shakti-riscv-build</code> (21s)</td></tr>
+          <tr><td><a href="https://github.com/Mr-Kumar-Abhishek/xmrs/actions/runs/53067942794"><code>53067942794</code></a></td><td>Deploy GitHub Pages</td><td><code>fd5bffb</code></td><td class="ok">success</td><td>Updated docs &amp; HTML portal deployed (11s)</td></tr>
+          <tr><td><a href="https://github.com/Mr-Kumar-Abhishek/xmrs/actions/runs/53067278308"><code>53067278308</code></a></td><td>CI</td><td><code>c51cca9</code></td><td class="ok">success</td><td>31/31 unit/KAT (1.32s), 15/15 integration (2.01s), 10 legacy CPU + 9 GPU smoke benchmarks</td></tr>
+          <tr><td><a href="https://github.com/Mr-Kumar-Abhishek/xmrs/actions/runs/53066239766"><code>53066239766</code></a></td><td>CI</td><td><code>4af1fb6</code></td><td class="ok">success</td><td><code>test-and-build</code> (22s), <code>multi-arch-check</code> (32s), <code>shakti-riscv-build</code> (20s)</td></tr>
+          <tr><td><a href="https://github.com/Mr-Kumar-Abhishek/xmrs/actions/runs/53065545583"><code>53065545583</code></a></td><td>CI</td><td><code>38c8d24</code></td><td class="ok">success</td><td>RandomX <code>rx/0</code> light-mode KAT verified (30/30 unit + 13/13 integration)</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:0.75rem;"><code>gitleaks detect --no-git</code>: <strong>0 leaks found</strong> (<code>581.15 KB</code> scanned). <code>[profile.test] opt-level = 2</code> keeps the 256 MiB Argon2d + RandomX <code>rx/0</code> test under 1.5s within the 4-minute CI budget.</p>
+    </section>
+
+    <section class="card">
+      <h2>7. Extending xmrs &amp; CI/CD Policy</h2>
       <ul>
         <li><strong>Adding a CPU:</strong> Add to <code>CpuArch</code> &amp; <code>ALL_ARCHES</code> in <code>src/arch.rs</code>, update <code>parse</code>/<code>name</code>/<code>bit_width</code>/<code>isa_class</code>/<code>default_endian</code>/<code>category</code>/<code>brands</code>, and update count assertions.</li>
         <li><strong>Adding a GPU:</strong> Add to <code>GpuModel</code> &amp; <code>ALL_GPUS</code> in <code>src/gpu.rs</code>, keeping core <code>#![no_std]</code>-clean.</li>

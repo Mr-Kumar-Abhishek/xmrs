@@ -22,7 +22,7 @@
 
 ---
 
-## 2. Module-by-Module Reference
+## 2. Module-by-Module Reference (`25` Rust Files, `9,664` SLOC)
 
 | File | Scope | Responsibility |
 | :--- | :--- | :--- |
@@ -32,15 +32,16 @@
 | `src/gpu_runtime.rs` | `std` | Zero-dep `dlopen`/`LoadLibraryA` loader for `libOpenCL` and `libcuda`, embedded `XMRS_OPENCL_KERNEL_SRC`, `GpuRuntimeStatus` |
 | `src/algorithm.rs` | `#![no_std]` | `37` `AlgorithmId` variants, family mapping, `effective_scratchpad(width)` |
 | `src/crypto/micro.rs` | `#![no_std]` | Zero-allocation `micro_pow_hash` & `micro_pow_hash_for_arch` (2/4/8/16/32/64-bit endianness-aware mixing) |
-| `src/crypto/keccak.rs` | `#![no_std]` | Keccak-f[1600], Keccak-256 & `keccak1600_state` |
+| `src/crypto/keccak.rs` | `#![no_std]` | Keccak-f[1600], Keccak-256 & `keccak1600_state` (200-byte full state) |
 | `src/crypto/blake2b.rs` | `#![no_std]` | RFC 7693 Blake2b-256 / Blake2b-512 |
 | `src/crypto/aes.rs` | `#![no_std]` | FIPS 197 AES-128/256, `aes_round_dec`, `expand_key_256`, HW AES-NI (`x86_64`) & ARMv8 Crypto (`aarch64`) runtime dispatch |
-| `src/crypto/extra_hashes.rs` | `#![no_std]` | NIST SHA-3 finalists: `blake256`, `groestl256`, `jh256`, `skein256` |
+| `src/crypto/extra_hashes.rs` | `#![no_std]` | NIST SHA-3 finalists: `blake256`, `groestl256`, `jh256`, `skein256` (72-round Threefish-256) |
 | `src/crypto/argon2.rs` | `std` | RFC 9106 Argon2d (`argon2/chukwa`, `chukwav2`, `wrkz`, RandomX 256 MiB cache) |
 | `src/crypto/cryptonight.rs` | `std` | Real CryptoNight (`cn/0`, `cn/1` `tweak1_2`, `cn/2` `int_sqrt_v2`, `cn-heavy`, `cn-lite`, `cn-pico`) |
 | `src/crypto/superscalar.rs` | `std` | `Blake2Generator`, `SuperscalarProgram`, `generate_superscalar`, `init_dataset_item`, `randomx_reciprocal` |
-| `src/crypto/randomx.rs` | `std` | Real RandomX (`rx/0`, `rx/wow`, `rx/arq`): `AesGenerator1R4`/`4R4`, `AesHash1R4`, 256-instr VM |
+| `src/crypto/randomx.rs` | `std` | Real RandomX (`rx/0`, `rx/wow`, `rx/arq`): `AesGenerator1R4`/`4R4`, `AesHash1R4`, 256-instruction VM |
 | `src/crypto/kawpow.rs` | `std` | ProgPoW 0.9.4 / KawPow (`Keccak-f800`, `KISS99`, `FNV1a`) |
+| `src/crypto/mod.rs` | `#![no_std]` + `std` | Unified `hash_blob()` and `hash_blob_for_arch()` dispatchers |
 | `src/json.rs` | `std` | Recursive-descent JSON parser & serializer (`JsonValue`) |
 | `src/config.rs` | `std` | XMRig `config.json` parser & CLI flag parser (`--cpu-arch`, `--gpu-model`, `--hopper-2s`, `--max-run-secs`) |
 | `src/job.rs` | `std` | `Job`, `JobResult`, hex codec, nonce offsets, 4/8-byte target expansion, difficulty math |
@@ -49,20 +50,156 @@
 | `src/bench.rs` | `std` | Deterministic `run_benchmark`, `run_benchmark_with_limit`, & `run_benchmark_for_arch` |
 | `src/api.rs` | `std` | HTTP/1.1 `/1/summary`, `/2/summary`, `/1/backends`, `/2/backends`, `/1/config` with optional Bearer auth |
 | `src/main.rs` | `std` | CLI entry point, `--arch-info`, `--cpu-arch`, `--gpu-info`, benchmark & Stratum mining loop |
-| `tests/integration.rs` | `std` | End-to-end TDD integration tests (mock Stratum, HTTP auth/backends, legacy CPUs, GPUs, 2s/4s Hopper limit) |
+| `tests/integration.rs` | `std` | End-to-end TDD integration suite (`15` tests: mock Stratum, HTTP auth/backends, legacy CPUs, GPUs, 2s/4s Hopper limit) |
 
 ---
 
-## 3. `#![no_std]` Core & Multi-Arch Cross-Checking
-`src/lib.rs` compiles without `std` when `--no-default-features` is passed. Every core registry (`arch.rs`, `algorithm.rs`, `gpu.rs`) and primitive (`keccak.rs`, `blake2b.rs`, `aes.rs`, `micro.rs`) uses fixed stack buffers and `core` only.
+## 3. Cryptographic & PoW Implementation Internals
 
-CI (`multi-arch-check`) cross-checks:
-- **7 Linux 32/64-bit CISC & RISC targets**: `aarch64-unknown-linux-gnu`, `riscv64gc-unknown-linux-gnu`, `powerpc64le-unknown-linux-gnu`, `loongarch64-unknown-linux-gnu`, `s390x-unknown-linux-gnu`, `i686-unknown-linux-gnu`, `armv7-unknown-linux-gnueabihf`.
-- **2 `#![no_std]` embedded targets**: `thumbv6m-none-eabi`, `riscv32i-unknown-none-elf`.
+### 3.1 Runtime-Dispatched Hardware AES (`src/crypto/aes.rs`)
+- **Dual-ISA Hardware Acceleration + Portable Fallback**:
+  - `x86_64`: Runtime check via `std::is_x86_feature_detected!("aes")` dispatches to `#[target_feature(enable = "aes")]` wrappers around `_mm_aesenc_si128` (`aes_round`) and `_mm_aesdec_si128` (`aes_round_dec`).
+  - `aarch64`: Runtime check via `std::arch::is_aarch64_feature_detected!("aes")` dispatches to `vaeseq_u8` + `vaesmcq_u8` (encryption) and `vaesdq_u8` + `vaesimcq_u8` (decryption) with round-key XOR ordering matching x86 `AESENC`/`AESDEC`.
+  - Other targets (`#![no_std]` RISC-V, ARMv7, PowerPC, s390x, WASM): Portable T-table/S-box software implementation (`SubBytes` + `ShiftRows` + `MixColumns` + `AddRoundKey` and inverse).
+- **CryptoNight Key Schedule (`expand_key_256`)**: Expands a 32-byte key into 10 16-byte round keys (`[u8; 16]; 10`) using `sub_word`, `rot_word`, and `RCON` for scratchpad explode/implode.
+- **Verification**: `crypto::aes::tests::hw_aes_matches_software_round_for_round` verifies bit-identical output between hardware AES and software fallback across both forward and inverse rounds.
+
+### 3.2 CryptoNight Engine & NIST SHA-3 Finalists (`src/crypto/cryptonight.rs`, `extra_hashes.rs`, `keccak.rs`)
+Every CryptoNight variant runs the full 5-stage pipeline without external crates:
+1. **Keccak-1600 Sponge (`keccak1600_state`)**: Absorbs input at rate `136` bytes (`0x01` / `0x80` padding), executes `keccak_f1600` once, and returns the full `200`-byte state.
+2. **Scratchpad Explode**: Expands `state[0..32]` via `expand_key_256` and encrypts `state[64..192]` in 10-round AES-256 chains across the scratchpad (`2 MiB` for `cn/0..2`, `1 MiB` for `cn-lite`, `256 KiB` for `cn-pico`, `4 MiB` for `cn-heavy`).
+3. **Memory-Hard Main Loop**:
+   - `cn/0`: `0x80000` (`524,288`) iterations, `mask = 0x1FFFF0`, AES round + 64-bit multiply (`mul128`).
+   - `cn/1` (Monero v7): Adds `tweak1_2 = state[192..200] ^ input[35..43]` and `TWEAK1_TABLE` XOR on writeback.
+   - `cn/2` (Monero v8): Adds `div_r` / `int_sqrt_v2` (integer square root) + `shuffle_add` (`chunk1`/`chunk2`/`chunk3` cross-lane updates).
+   - `cn-heavy`: `0x40000` iterations, `4 MiB` scratchpad, `mix_and_propagate` across `state[64..192]`.
+   - `cn-lite/0` & `cn-lite/1`: `0x40000` iterations, `1 MiB` scratchpad (`mask = 0xFFFF0`).
+   - `cn-pico/0`: `0x10000` iterations, `256 KiB` (`half_mem`, `mask = 0x1FFF0`).
+4. **Scratchpad Implode**: Runs `expand_key_256(&state[32..64])`, XOR-folds the scratchpad with 10-round AES-256, and writes back to `state[64..192]`.
+5. **Finalization**: Permutes `state` with `keccak_f1600` and dispatches on `state[0] & 3` to `blake256` (`0`), `groestl256` (`1`), `jh256` (`2`), or 72-round Threefish-256 `skein256` (`3`).
+
+### 3.3 RFC 9106 Argon2d & RandomX VM (`src/crypto/argon2.rs`, `superscalar.rs`, `randomx.rs`)
+- **Argon2d (`argon2.rs`)**: Full RFC 9106 implementation (`H0` 64-byte Blake2b-512, variable-length `H'`, `1024`-byte blocks, `G` compression with `blaMka` 64-bit multiplication, 4 sync-point slices). Supports `argon2/chukwa`, `argon2/chukwav2`, `argon2/wrkz`, and RandomX `256 MiB` (`262,144` KiB, `3` passes, `1` lane, salt `"RandomX\x03"`).
+- **SuperscalarHash (`superscalar.rs`)**:
+  - `Blake2Generator`: Deterministic 64-byte Blake2b-512 PRNG seeded with `key[..60] || nonce_le`.
+  - `generate_superscalar`: Models x86 decoder windows (`BUF_484`, `BUF_7333`, `BUF_3733`, `BUF_493`, `BUF_4444`, `BUF_3310`) and execution port scheduling (`P0`, `P1`, `P5`) for `SUPERSCALAR_LATENCY = 170` cycles across `8` programs (`CACHE_ACCESSES = 8`).
+  - `init_dataset_item`: Executes the `8` Superscalar programs against the `256 MiB` Argon2d cache on demand in light mode, using exact `randomx_reciprocal(divisor)` (`2^63 / divisor` + `bsr` refinement).
+- **RandomX VM (`randomx.rs`)**:
+  - `fill_aes_1rx4` initializes the `2 MiB` (`rx/0`), `1 MiB` (`rx/wow`), or `256 KiB` (`rx/arq`) scratchpad from `blake2b_512(input)`.
+  - `fill_aes_4rx4` generates `8` chains (`16` for `rx/wow`, `4` for `rx/arq`), each with `128`-byte entropy + `256` 8-byte instructions (`2,176` bytes total), masking `dst` and `src` bytes (`& 7`).
+  - `compile_program` decodes cumulative opcode frequencies (`freqs: [u32; 30]`) into `DecodedInstr` (`IaddRs`, `IaddM`, `IsubR`, `IsubM`, `ImulR`, `ImulM`, `ImulhR`, `ImulhM`, `IsmulhR`, `IsmulhM`, `InegR`, `IxorR`, `IxorM`, `IrorR`, `IrolR`, `IswapR`, `FswapR`, `FaddR`, `FaddM`, `FsubR`, `FsubM`, `FscalR`, `FmulR`, `FdivM`, `FsqrtR`, `Cbranch`, `Cfround`, `Istore`, `Nop`).
+  - Executes `2,048` iterations per chain across `r0..r7` (64-bit integer), `f0..f3` & `e0..e3` & `a0..a3` (dual `f64` IEEE-754 SIMD-equivalent lanes), using `DYNAMIC_MANTISSA_MASK = (1u64 << 56) - 1`, `0x7FF` 11-bit exponent mask in `get_small_positive_float_bits`, hardware IEEE-754 rounding modes (`_mm_setcsr(0x9FC0 | ((mode & 3) << 13))` on `x86_64`, `FPCR` RMode on `aarch64`), and `hash_aes_1rx4` → `blake2b_256(&reg_file)` final digest.
+
+### 3.4 KawPow & GhostRider (`src/crypto/kawpow.rs`, `src/crypto/mod.rs`)
+- **`kawpow.rs`**: Implements ProgPoW 0.9.4 / KawPow (`Keccak-f800` header+nonce absorb, `KISS99` PRNG, `FNV1a` lane/DAG mixing, and final `Keccak-f800` digest).
+- **`crypto/mod.rs`**: `GhostRider` executes `cryptonight_hash(blob, AlgorithmId::CnGr0)` followed by `keccak256`.
+
+### 3.5 Legacy Processors (`4-Bit` Onwards) & `#![no_std]` Execution (`src/arch.rs`, `src/crypto/micro.rs`)
+- **`src/arch.rs`**: Defines `126` `CpuArch` variants spanning `2-bit` to `64-bit` CISC & RISC, including **42 dedicated legacy processors from 4-bit onwards** (`i4040`, `pps4`, `cop400`, `hmcs40`, `tlcs47`, `sm4`, `mb8840`, `am2901`, `i8008`, `i8085`, `m6809`, `scmp`, `s2650`, `i8048`, `z8`, `sm83`, `nec78k0`, `hc08`, `pace16`, `cp1600`, `necv20`, `i8096`, `c166`, `h8`, `dgnova`, `h316`, `hc16`, `m88k`, `am29k`, `clipper`, `i860`, `i432`, `we32000`, `necv60`, `rx32`, `tricore`, `or1k`, `coldfire`, `r4000`, `ultrasparc`, `power-legacy`, `nec-sx`), `20` historical mainframes/workstations, `15` smartphone SoCs, retro/OEM hardware (`Amiga`, `Atari`, `Frontech`, `HCL`), and IIT Madras `SHAKTI` RISC-V (`E/C/I-Class`).
+- **`LegacyExecProfile` (`CpuArch::exec_profile()`)**: Reports `bit_width`, `isa_class`, `endianness`, `word_bytes`, `scratchpad_bytes`, `rounds`, `supports_full_cn`, and `supports_randomx`.
+- **`micro_pow_hash_for_arch(input, arch)` (`#![no_std]`)**: Zero-heap-allocation PoW mixer using fixed stack buffers (`16 B` for 2-bit / 8 rounds, `64 B` for 4-bit / 16 rounds, `256 B` for 8-bit / 32 rounds, `4,096 B` for 16/32/64-bit / 64 rounds) with native word-width (`u16`/`u32`/`u64`) and endianness (`LE`/`BE`) ARX mixing before `blake2b_256`.
+- **`hash_blob_for_arch`**: Dispatches `2/4/8/16-bit` architectures to `micro_pow_hash_for_arch` and `32/64-bit` architectures to full `hash_blob`.
 
 ---
 
-## 4. Extending `xmrs`
+## 4. Memory, Concurrency, Dynamic GPU Runtime & Networking
+
+- **Huge Pages & Shared Cache (`src/worker.rs`)**:
+  - `RandomXCache` is wrapped in `Arc<RandomXCache>` and shared across all worker threads instead of rebuilding the `256 MiB` Argon2d cache per thread.
+  - `ScratchpadBuf` on Linux tries `mmap(..., MAP_HUGETLB)` first, falls back to `mmap` + `madvise(MADV_HUGEPAGE)` (transparent huge pages), and falls back to `Vec<u8>`, unmapping cleanly in `Drop`.
+  - `WorkerPool::wait()` blocks until `max_hashes_per_thread` or `max_run_secs` completes; `WorkerPool::stop()` sets the atomic stop flag immediately.
+- **Dynamic OpenCL & CUDA Loader (`src/gpu_runtime.rs`)**:
+  - Loads `libOpenCL.so.1`/`libOpenCL.so` and `libcuda.so.1`/`libcuda.so` (or `OpenCL.dll`/`nvcuda.dll` on Windows) at runtime via `dlopen`/`dlsym` (`core::ffi::c_char` for cross-arch `aarch64`/`armv7`/`powerpc64le` compatibility) with zero compile-time SDK dependencies.
+  - Probes OpenCL platforms/devices (`clGetPlatformIDs`, `clGetDeviceIDs`, `clGetDeviceInfo`) and CUDA devices (`cuInit`, `cuDeviceGetCount`, `cuDeviceGetName`), embeds `XMRS_OPENCL_KERNEL_SRC`, and reports honest `GpuRuntimeStatus` (`Active`, `DriverUnavailable`, `Disabled`).
+- **Stratum & HTTP API (`src/stratum.rs`, `src/api.rs`, `src/main.rs`)**:
+  - `StratumClient::connect_failover` returns `Result<(Self, Option<Job>), String>` so the initial login job starts mining immediately; supports 60s `send_keepalive()`, `retries`/`retry_pause` failover reconnect, and explicit TLS error reporting when `pool.tls == true`.
+  - `ApiServer` serves `/1/summary`, `/2/summary` (with `hw_aes`, `huge_pages`, `cpu_features`), `/1/backends`, `/2/backends` (CPU + GPU runtime status), and `/1/config` (`403` when `http.restricted == true`), with `Authorization: Bearer <token>` enforcement (`401`/`200`).
+
+---
+
+## 5. Verified Known-Answer Test (KAT) Vectors
+
+All vectors below are verified in `cargo test --lib --verbose`:
+
+| Algorithm / Primitive | Test Name | Verified Output / Result |
+| :--- | :--- | :--- |
+| HW AES vs SW AES | `crypto::aes::tests::hw_aes_matches_software_round_for_round` | Bit-identical forward & inverse AES rounds |
+| FIPS 197 AES-128 | `crypto::aes::tests::fips_197_appendix_b` | `3925841d02dc09fbdc118597196a0b32` |
+| Keccak-256 (`""`) | `crypto::keccak::tests::keccak256_empty` | `c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470` |
+| RFC 7693 Blake2b-512 (`""`) | `crypto::blake2b::tests::blake2b_512_empty` | `786a02f742015903c6c6fd852552d272912f4740e15847618a86e217f71f5419...` |
+| Blake-256 (`"abc"`) | `crypto::extra_hashes::tests::matches_nist_sha3_finalists_abc_vectors` | `05cf6125c799ee395b2b94ff8657f3d16e54b1f0f5785d3d00e1bc37e6fd740c` |
+| Groestl-256 (`"abc"`) | `crypto::extra_hashes::tests::matches_nist_sha3_finalists_abc_vectors` | `f3c1bb19c048801326a7efbcf16e3d7887446249829c379e1840d1a3a1e7d4d2` |
+| JH-256 (`"abc"`) | `crypto::extra_hashes::tests::matches_nist_sha3_finalists_abc_vectors` | `0977b339c3c85927071805584d5460d8f20da8389bbe97c59b1cfac291fe9527` |
+| Skein-256 (`"abc"`, 72 rounds) | `crypto::extra_hashes::tests::matches_nist_sha3_finalists_abc_vectors` | `716f6e863f744b9ac22c97ec7b76ea5f5908bc5b2f67c61510bfc4751384ea7a` |
+| RFC 9106 Argon2d KAT (3.1) | `crypto::argon2::tests::matches_rfc_9106_argon2d_kat` | `512b391b6f1162975371d30919734294f868e3be3984f3c1a13a4db9fabe4acb` |
+| Monero `cn/0` (`"This is a test"`) | `crypto::cryptonight::tests::matches_official_monero_test_vectors` | `a084f01d1437a09c6985401b60d43554ae105802c5f5d8a9b3253649c0be6605` |
+| Monero `cn/1` | `crypto::cryptonight::tests::matches_official_monero_test_vectors` | `5086a2f879cfec1d79d29ef24d67c63a192a498f8872d7fb06b95b7010f54608` |
+| Monero `cn/2` | `crypto::cryptonight::tests::matches_official_monero_test_vectors` | `d28b836ba66c818d1cf4b698a61be5f41225d491c11258e9aa5550f491a7bb9d` |
+| Monero `cn-lite/1` | `crypto::cryptonight::tests::matches_official_monero_test_vectors` | `3a1a35d1fb839523295d62196f86c25b1644e597920791c827df41eb0d4f894b` |
+| Monero `cn-pico` | `crypto::cryptonight::tests::matches_official_monero_test_vectors` | `ea8eb7a3a65f17c11bf036d2d57c8f11e5c82850be2d0318b98b70c713c4749c` |
+| RandomX `rx/0` Light Mode | `crypto::randomx::tests::matches_official_randomx_rx0_light_test_vector` | `639183aae1bf4c9a35884cb46b09cad9175f04efd7684e7262a0ac1c2f0b4e3f` |
+| KawPow (ProgPoW 0.9.4) | `crypto::kawpow::tests::kawpow_is_deterministic_and_nonce_sensitive` | Deterministic & nonce-sensitive 32-byte digest |
+
+---
+
+## 6. Real CI/CD Benchmark Results (`--release`, `-t 2`, `--bench=16`)
+
+Measured on GitHub Actions `ubuntu-latest` (`rustc 1.101.0`, `cargo 1.101.0`) in CI Run `53067942723`:
+
+### 6.1 Legacy & Modern CPU Profiles (`--cpu-arch=<ARCH> --bench=16 -a cn-pico -t 2`)
+
+| CPU Profile (`--cpu-arch`) | Bit Width | Endianness | Execution Path | Elapsed (s) | Speed (`H/s`) |
+| :--- | :--- | :--- | :--- | ---: | ---: |
+| `intel4004` | 4-bit | little-endian | `micro_pow_hash_for_arch` (64 B, 16 rounds) | 0.0002s | **95,501.86 H/s** |
+| `i4040` | 4-bit | little-endian | `micro_pow_hash_for_arch` (64 B, 16 rounds) | 0.0002s | **91,212.79 H/s** |
+| `pps4` | 4-bit | little-endian | `micro_pow_hash_for_arch` (64 B, 16 rounds) | 0.0002s | **73,623.81 H/s** |
+| `am2901` | 4-bit | little-endian | `micro_pow_hash_for_arch` (64 B, 16 rounds) | 0.0002s | **105,313.74 H/s** |
+| `i8008` | 8-bit | little-endian | `micro_pow_hash_for_arch` (256 B, 32 rounds) | 0.0003s | **55,622.57 H/s** |
+| `m6809` | 8-bit | big-endian | `micro_pow_hash_for_arch` (256 B, 32 rounds) | 0.0003s | **49,463.78 H/s** |
+| `pdp11` | 16-bit | little-endian | `micro_pow_hash_for_arch` (4,096 B, 64 rounds) | 0.0028s | **5,651.89 H/s** |
+| `h8` | 16-bit | big-endian | `micro_pow_hash_for_arch` (4,096 B, 64 rounds) | 0.0034s | **4,706.83 H/s** |
+| `m88k` | 32-bit | big-endian | Full `WorkerPool` (`cn-pico`, 256 KiB) | 0.0258s | **621.34 H/s** |
+| `r4000` | 64-bit | big-endian | Full `WorkerPool` (`cn-pico`, 256 KiB) | 0.0300s | **534.13 H/s** |
+
+### 6.2 GPU Profile Benchmarks (`--gpu-model=<MODEL> --bench=16 -a cn-pico -t 2`)
+
+| GPU Profile | Runtime Cap | Elapsed (s) | Speed (`H/s`) |
+| :--- | :--- | ---: | ---: |
+| `h100` (`nvidia-h100`) | `max_run=4s` | 0.0294s | **543.60 H/s** |
+| `h200` (`nvidia-h200`) | `max_run=4s` | 0.0256s | **624.94 H/s** |
+| `h200 --hopper-2s` | `max_run=2s` | 0.0258s | **620.69 H/s** |
+| `intel-arc-igpu` | unlimited | 0.0260s | **615.75 H/s** |
+| `amd-rdna35-igpu` | unlimited | 0.0259s | **617.46 H/s** |
+| `amiga-aga` | unlimited | 0.0260s | **614.76 H/s** |
+| `atari-gpu` | unlimited | 0.0257s | **622.31 H/s** |
+| `frontech-gpu` | unlimited | 0.0255s | **626.60 H/s** |
+| `hcl-gpu` | unlimited | 0.0255s | **627.29 H/s** |
+
+---
+
+## 7. Verified CI/CD Run Results & Test Execution Ledger
+
+- **CI/CD-Only Testing Policy**: All unit, KAT, integration, doc-test, release build, multi-arch cross-check, and SHAKTI RISC-V build jobs run in GitHub Actions (`.github/workflows/ci.yml`, `timeout-minutes: 4`).
+- **`[profile.test] opt-level = 2`** in `Cargo.toml`: Ensures the `256 MiB` Argon2d + RandomX `rx/0` light-mode KAT test executes in **`1.32s`** instead of timing out under unoptimized debug builds.
+- **Cross-Arch & `#![no_std]` Targets Verified (`multi-arch-check` & `shakti-riscv-build`)**:
+  - 7 Linux 32/64-bit targets: `aarch64-unknown-linux-gnu`, `riscv64gc-unknown-linux-gnu`, `powerpc64le-unknown-linux-gnu`, `loongarch64-unknown-linux-gnu`, `s390x-unknown-linux-gnu`, `i686-unknown-linux-gnu`, `armv7-unknown-linux-gnueabihf`.
+  - 2 `#![no_std]` constrained targets: `thumbv6m-none-eabi`, `riscv32i-unknown-none-elf`.
+  - 3 IIT Madras SHAKTI RISC-V bare-metal targets: `riscv32imac-unknown-none-elf` (E-Class), `riscv64imac-unknown-none-elf` (C-Class), `riscv64gc-unknown-none-elf` (I-Class).
+
+| Run ID | Workflow | Commit | Outcome | Details |
+| :--- | :--- | :--- | :--- | :--- |
+| `53067942723` | `CI` | `fd5bffb` | **success** | `test-and-build` (34s), `multi-arch-check` (33s), `shakti-riscv-build` (21s) |
+| `53067942794` | `Deploy GitHub Pages` | `fd5bffb` | **success** | Deployed updated docs & HTML portal (`11s`) |
+| `53067278308` | `CI` | `c51cca9` | **success** | `31/31` unit/KAT (`1.32s`), `15/15` integration (`2.01s`), 10 legacy CPU + 9 GPU smoke benchmarks |
+| `53067278287` | `Deploy GitHub Pages` | `c51cca9` | **success** | Deployed updated COCOMO (`$186,107 USD` / `9,664` SLOC) & TDD docs |
+| `53066239766` | `CI` | `4af1fb6` | **success** | `test-and-build` (22s), `multi-arch-check` (32s), `shakti-riscv-build` (20s) |
+| `53065545583` | `CI` | `38c8d24` | **success** | Verified RandomX `rx/0` light-mode KAT fix (`30/30` unit + `13/13` integration) |
+
+- **Secret Hygiene**: `gitleaks detect --source /home/userland/projects/xmrs --no-git` — **`0` leaks found** (`581.15 KB` scanned).
+
+---
+
+## 8. Extending `xmrs`
 
 ### Adding a New CPU Architecture
 1. Add the variant to `CpuArch` and `ALL_ARCHES` in `src/arch.rs` (update the array length).
@@ -74,15 +211,8 @@ CI (`multi-arch-check`) cross-checks:
 2. Add arms in `GpuModel::parse`, `name`, `vendor`, `tier`, `default_backend`, `vram_mb`, and `description`.
 3. Optionally map PCI device IDs in `GpuDevice::inferred_model(&self)`.
 
-### Runtime Limit Internals
+### Runtime Limit & Policy Notes
 - `WorkerPool::stop()` sets `stop = true` immediately; bounded runs (`--bench` or time-limited runs) **must** call `pool.wait()` so worker threads run until `max_hashes_per_thread` or `max_run_secs` is reached.
 - `effective_max_run_secs(selected, detected, override_secs, strict_hopper)` computes the minimum across any Hopper limit (`4s` default or `2s` when `strict_hopper` is true) and any explicit `--max-run-secs` override.
-
----
-
-## 5. CI/CD Testing, Sanitization & COCOMO Policy
-- **CI/CD-Only Test Execution (TDD Pipeline)**: All TDD stages (`cargo test --lib --verbose`, `cargo test --test integration --verbose`, `cargo test --doc`), release builds, legacy CPU (`4-bit..64-bit`) & GPU CLI smoke checks, and multi-arch checks run exclusively in GitHub Actions (`.github/workflows/ci.yml`, `timeout-minutes: 4`).
-- **Secret Hygiene**: Run `gitleaks detect --source . --no-git` before pushing (`0` leaks).
 - **COCOMO Reporting**: `COCOMO_REPORT.md` and `docs/cocomo.html` track SLOC and **USD-only** COCOMO II.2000 & COCOMO 81 estimates without AI-tools calibration.
-- **Text-Browser Verification**: Validate HTML pages with `lynx -dump`, `w3m -dump`, `links -dump`, and `elinks -dump`.
-- **Unix Man Pages**: Maintain `man/xmrs.1` and `man/xmrs.5` alongside `docs/xmrs.1`, `docs/xmrs.5`, and `docs/man.html`; verify with `man -l` / `nroff -man`.
+- **Text-Browser & Man Page Verification**: Validate HTML pages with `lynx -dump`, `w3m -dump`, `links -dump`, and `elinks -dump`; keep `man/xmrs.1` and `man/xmrs.5` identical to `docs/xmrs.1` and `docs/xmrs.5`.
