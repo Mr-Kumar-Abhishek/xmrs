@@ -3,6 +3,8 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [ main ]
+  release:
+    types: [ published ]
   workflow_dispatch:
 
 permissions:
@@ -27,6 +29,14 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
+
+      - name: Fetch compiled v0.3.0 builds from GitHub Releases via gh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p docs/downloads/v0.3.0
+          gh release download v0.3.0 --repo "${{ github.repository }}" --dir docs/downloads/v0.3.0 --clobber
+          ls -lh docs/downloads/v0.3.0
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
