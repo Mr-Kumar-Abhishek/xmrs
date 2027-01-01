@@ -812,7 +812,7 @@ fn skein_512_process_block(x: &mut [u64; 8], t: &mut [u64; 2], blk: &[u8; 64], a
         [6, 1, 0, 7, 2, 5, 4, 3],
     ];
 
-    for r in 0..18usize {
+    for r in 0..72usize {
         let rot = &ROTS[r % 8];
         let p = &PERMS[r % 4];
         s[p[0]] = s[p[0]].wrapping_add(s[p[1]]);

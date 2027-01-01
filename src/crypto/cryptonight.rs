@@ -128,7 +128,13 @@ pub fn cryptonight_hash(input: &[u8], algo: AlgorithmId) -> [u8; 32] {
     }
 
     let mem_size = algo.l3_memory().max(128 * 1024);
-    let mask = mem_size - 16;
+    let half_mem = matches!(algo, AlgorithmId::CnPico0 | AlgorithmId::CnUpx2);
+    let mask = if half_mem {
+        (mem_size / 2) - 16
+    } else {
+        mem_size - 16
+    };
+    let explode_size = if half_mem { mem_size / 2 } else { mem_size };
     let iters = algo.cn_iterations();
     let is_heavy = algo.family() == AlgorithmFamily::CnHeavy;
 
@@ -151,8 +157,8 @@ pub fn cryptonight_hash(input: &[u8], algo: AlgorithmId) -> [u8; 32] {
         }
     }
 
-    let mut scratchpad = vec![0u8; mem_size];
-    for chunk_off in (0..mem_size).step_by(128) {
+    let mut scratchpad = vec![0u8; explode_size];
+    for chunk_off in (0..explode_size).step_by(128) {
         for r in 0..10 {
             for b in &mut blocks {
                 *b = aes_round(b, &rk_init[r]);
@@ -162,6 +168,7 @@ pub fn cryptonight_hash(input: &[u8], algo: AlgorithmId) -> [u8; 32] {
             scratchpad[chunk_off + i * 16..chunk_off + (i + 1) * 16].copy_from_slice(&blocks[i]);
         }
     }
+    let save_blocks = blocks;
 
     // 2. Memory-hard mixing loop
     let mut al = read_u64_le(&state[0..8]) ^ read_u64_le(&state[32..40]);
@@ -294,20 +301,36 @@ pub fn cryptonight_hash(input: &[u8], algo: AlgorithmId) -> [u8; 32] {
     for i in 0..8 {
         blocks[i].copy_from_slice(&state[64 + i * 16..80 + i * 16]);
     }
-    for chunk_off in (0..mem_size).step_by(128) {
-        for i in 0..8 {
-            let pad: [u8; 16] = scratchpad[chunk_off + i * 16..chunk_off + (i + 1) * 16]
-                .try_into()
-                .unwrap();
-            xor16(&mut blocks[i], &pad);
-        }
-        for r in 0..10 {
-            for blk in &mut blocks {
-                *blk = aes_round(blk, &rk_end[r]);
+    for part in 0..(if half_mem { 2 } else { 1 }) {
+        if half_mem && part == 1 {
+            let mut exp_blocks = save_blocks;
+            for chunk_off in (0..explode_size).step_by(128) {
+                for r in 0..10 {
+                    for b in &mut exp_blocks {
+                        *b = aes_round(b, &rk_init[r]);
+                    }
+                }
+                for i in 0..8 {
+                    scratchpad[chunk_off + i * 16..chunk_off + (i + 1) * 16]
+                        .copy_from_slice(&exp_blocks[i]);
+                }
             }
         }
-        if is_heavy {
-            mix_and_propagate(&mut blocks);
+        for chunk_off in (0..explode_size).step_by(128) {
+            for i in 0..8 {
+                let pad: [u8; 16] = scratchpad[chunk_off + i * 16..chunk_off + (i + 1) * 16]
+                    .try_into()
+                    .unwrap();
+                xor16(&mut blocks[i], &pad);
+            }
+            for r in 0..10 {
+                for blk in &mut blocks {
+                    *blk = aes_round(blk, &rk_end[r]);
+                }
+            }
+            if is_heavy {
+                mix_and_propagate(&mut blocks);
+            }
         }
     }
     if is_heavy {
