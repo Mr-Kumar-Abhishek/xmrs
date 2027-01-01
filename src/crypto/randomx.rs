@@ -641,6 +641,7 @@ pub fn randomx_hash_with_scratchpad(
     let mut prog_buf = vec![0u8; 128 + cfg.prog_size * 8];
 
     for chain in 0..cfg.prog_count {
+        reg_r = [0u64; 8];
         fill_aes_4rx4(&mut temp_hash, &cfg.fill4_keys, &mut prog_buf);
         let (entropy, bytecode) = compile_program(&prog_buf, &cfg);
 
