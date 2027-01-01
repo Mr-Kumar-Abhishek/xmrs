@@ -18,10 +18,10 @@
 | Previous Baseline (`v0.2.0` stubs) | 20 | 5,368 | 368 | 51 | 4,949 |
 | **Added Real Implementations + Legacy 4–64-bit CPUs** | **+5** | **+5,094** | **+329** | **+50** | **+4,715** |
 | **Rust Source & Tests (`src/**/*.rs`, `tests/*.rs`)** | **25** | **10,462** | **697** | **101** | **9,664** |
-| Node 24 CI/CD Workflows (`.github/workflows/*.yml`) | 3 | 428 | 36 | 1 | 391 |
-| Engineering Docs & Man Pages (`README.md`, `docs/*.md`, `man/xmrs.*`) | 11 | 781 | 104 | 0 | 677 |
-| Web Portal (`docs/*.html`, `docs/*.wml` — HTML 1.0–5 & WML 1.1) | 15 | 1,068 | 42 | 0 | 1,026 |
-| **Combined Full Engineering Deliverable** | **54** | **12,739** | **879** | **102** | **11,758** |
+| Node 24 CI/CD Workflows (`.github/workflows/*.yml`) | 3 | 433 | 37 | 2 | 394 |
+| Engineering Docs & Man Pages (`README.md`, `docs/*.md`, `man/xmrs.*`) | 11 | 808 | 107 | 0 | 701 |
+| Web Portal (`docs/*.html`, `docs/*.wml` incl. `releases.html`) | 16 | 1,191 | 48 | 0 | 1,143 |
+| **Combined Full Engineering Deliverable** | **55** | **12,894** | **889** | **103** | **11,902** |
 
 ## 3. COCOMO II.2000 & COCOMO 81 Estimates (USD)
 
@@ -34,14 +34,14 @@
 | **COCOMO II.2000 — Nominal** | 35.62 | 5,414.6 | 11.43 | 3.12 | **$401,010** | **+$208,905** |
 | **COCOMO II.2000 — Classical Calibrated** (`EAF = 0.464095`) | **16.53** | **2,512.9** | **8.95** | **1.85** | **$186,107** | **+$96,952** |
 
-### 3.2 Full Engineering Deliverable (`Rust + Node 24 CI/CD + Docs + Web`, `K = 11.758`, USD)
+### 3.2 Full Engineering Deliverable (`Rust + Node 24 CI/CD + Docs/Man + Web/Releases`, `K = 11.902`, USD)
 
-| Model | Effort $E$ (PM) | Hours (@152 h/PM) | Schedule $T$ (mo) | Team $P$ | Est. Cost (USD) |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| Basic COCOMO 81 — Organic | 31.92 | 4,851.8 | 9.32 | 3.42 | **$359,329** |
-| Basic COCOMO 81 — Semi-Detached | 47.41 | 7,206.7 | 9.65 | 4.91 | **$533,734** |
-| **COCOMO II.2000 — Nominal** | 44.20 | 6,717.9 | 12.24 | 3.61 | **$497,535** |
-| **COCOMO II.2000 — Classical Calibrated** (`EAF = 0.464095`) | **20.51** | **3,117.8** | **9.59** | **2.14** | **$230,903** |
+| Model | Effort $E$ (PM) | Hours (@152 h/PM) | Schedule $T$ (mo) | Team $P$ | Est. Cost (USD) | Added (vs. `K = 11.758`) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Basic COCOMO 81 — Organic | 32.33 | 4,914.2 | 9.37 | 3.45 | **$363,951** | +$4,622 |
+| Basic COCOMO 81 — Semi-Detached | 48.06 | 7,305.7 | 9.70 | 4.96 | **$541,061** | +$7,327 |
+| **COCOMO II.2000 — Nominal** | 44.79 | 6,808.5 | 12.29 | 3.64 | **$504,240** | +$6,705 |
+| **COCOMO II.2000 — Classical Calibrated** (`EAF = 0.464095`) | **20.79** | **3,159.8** | **9.63** | **2.16** | **$234,015** | **+$3,112** |
 
 ## 4. Supported Hardware & Multi-OS Release Matrix
 
@@ -73,6 +73,6 @@
 - *(Android, iOS, and HarmonyOS are excluded.)*
 
 ## 5. Sanitization & Node 24 CI/CD Policy
-- `gitleaks detect --no-git`: **0 leaks found** (`581.15 KB` scanned).
+- `gitleaks detect --no-git`: **0 leaks found** (`601.69 KB` scanned).
 - All unit & KAT tests (`cargo test --lib --verbose`), integration tests (`cargo test --test integration --verbose`), doc-tests, release builds, `--arch-info`, `--gpu-info`, 10 legacy CPU (`4-bit..64-bit`) & 9 GPU `--bench=16` checks, and 12 cross-arch/SHAKTI RISC-V builds run exclusively in GitHub Actions CI/CD (`.github/workflows/ci.yml`, `timeout-minutes: 4`).
-- **Node 24-Native Workflows (Zero Deprecation Warnings)**: Upgraded `actions/checkout@v7`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`, `actions/upload-artifact@v7`, and `actions/download-artifact@v8` (`dtolnay/rust-toolchain@stable` is a pure `composite` shell action with no Node.js runtime, requiring no `nvm`). Verified **0 annotations / 0 Node 20 warnings** in CI Run `53069684906` and Pages Run `53069684915`.
+- **Node 24-Native Workflows, `v0.3.0` Release & Man Pages (Zero Deprecation Warnings)**: Upgraded `actions/checkout@v7`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`, `actions/upload-artifact@v7`, and `actions/download-artifact@v8` (`dtolnay/rust-toolchain@stable` is a pure `composite` shell action with no Node.js runtime, requiring no `nvm`). Verified **0 annotations / 0 Node 20 warnings** across `v0.3.0` Release (`53070890216`, `41` assets), `releases.html`, updated `xmrs(1)`/`xmrs(5)` (`nroff -man` clean), CI Run `53072614825`, and Pages Run `53072614837`.
