@@ -20,7 +20,7 @@ const DATASET_ITEM_SIZE: u64 = 64;
 const CACHE_LINE_ALIGN_MASK: u64 = (DATASET_BASE_SIZE - 1) & !(DATASET_ITEM_SIZE - 1);
 const DATASET_EXTRA_ITEMS: u64 = DATASET_EXTRA_SIZE / DATASET_ITEM_SIZE;
 const CONDITION_MASK: u64 = ((1u64 << 8) - 1) << 8;
-const DYNAMIC_MANTISSA_MASK: u64 = (1u64 << 52) - 1;
+const DYNAMIC_MANTISSA_MASK: u64 = (1u64 << 56) - 1;
 const STORE_L3_CONDITION: u8 = 14;
 
 #[inline(always)]
@@ -300,7 +300,7 @@ fn get_small_positive_float_bits(entropy: u64) -> f64 {
     let mut exp = entropy >> 59;
     let mant = entropy & ((1u64 << 52) - 1);
     exp += 1023;
-    exp &= 0x3FF;
+    exp &= 0x7FF;
     exp <<= 52;
     f64::from_bits(exp | mant)
 }
