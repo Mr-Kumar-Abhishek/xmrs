@@ -4,7 +4,7 @@
   <card id="home" title="xmrs v0.3.0">
     <p>xmrs v0.3.0 - Pure-Rust XMRig port.</p>
     <p>126 CPUs (2-64 bit, Legacy 4-64 bit, Historical, Smartphone, Amiga, Atari, Frontech, HCL, SHAKTI) &amp; 32 GPUs (Intel/AMD iGPUs, H100/H200 4s/2s cap).</p>
-    <p><a href="#downloads">v0.3.0 Builds</a> | <a href="#cocomo">COCOMO (USD)</a> | <a href="#hardware">Hardware</a> | <a href="releases.html">HTML5 Releases</a> | <a href="index.html">HTML5 Home</a></p>
+    <p><a href="#downloads">v0.3.0 Builds</a> | <a href="#cocomo">COCOMO (USD)</a> | <a href="#hardware">Hardware</a> | <a href="wasm.html">HTML5 + WASM</a> | <a href="releases.html">HTML5 Releases</a> | <a href="index.html">HTML5 Home</a></p>
   </card>
   <card id="downloads" title="xmrs v0.3.0 Builds">
     <p>Compiled v0.3.0 builds hosted on GitHub Pages:</p>

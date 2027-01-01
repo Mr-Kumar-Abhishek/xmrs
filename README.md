@@ -4,16 +4,25 @@ A zero-dependency, pure-Rust (`edition = "2021"`, `std` + `#![no_std]` core) por
 
 ## Architecture & Engineering Docs
 - **Releases & Downloads (Linux, macOS, Windows, `#![no_std]` Embedded/WASM; excluding Android/iOS/HarmonyOS):** https://mr-kumar-abhishek.github.io/xmrs/releases.html · https://github.com/Mr-Kumar-Abhishek/xmrs/releases/latest
-- **GitHub Pages (HTML 1–5 & WML 1.1):** https://mr-kumar-abhishek.github.io/xmrs/ ([User Guide](https://mr-kumar-abhishek.github.io/xmrs/user-guide.html) · [Developer Guide](https://mr-kumar-abhishek.github.io/xmrs/developer-guide.html) · [SDLC](https://mr-kumar-abhishek.github.io/xmrs/sdlc.html) · [SRS](https://mr-kumar-abhishek.github.io/xmrs/srs.html) · [SDD](https://mr-kumar-abhishek.github.io/xmrs/sdd.html) · [TDD](https://mr-kumar-abhishek.github.io/xmrs/tdd.html) · [Agile Sprints](https://mr-kumar-abhishek.github.io/xmrs/agile-sprints.html) · [Man Pages](https://mr-kumar-abhishek.github.io/xmrs/man.html) · [COCOMO](https://mr-kumar-abhishek.github.io/xmrs/cocomo.html))
+- **GitHub Pages (HTML 1–5, WASM & WML 1.1):** https://mr-kumar-abhishek.github.io/xmrs/ ([HTML5 + WASM Live](https://mr-kumar-abhishek.github.io/xmrs/wasm.html) · [User Guide](https://mr-kumar-abhishek.github.io/xmrs/user-guide.html) · [Developer Guide](https://mr-kumar-abhishek.github.io/xmrs/developer-guide.html) · [SDLC](https://mr-kumar-abhishek.github.io/xmrs/sdlc.html) · [SRS](https://mr-kumar-abhishek.github.io/xmrs/srs.html) · [SDD](https://mr-kumar-abhishek.github.io/xmrs/sdd.html) · [TDD](https://mr-kumar-abhishek.github.io/xmrs/tdd.html) · [Agile Sprints](https://mr-kumar-abhishek.github.io/xmrs/agile-sprints.html) · [Man Pages](https://mr-kumar-abhishek.github.io/xmrs/man.html) · [COCOMO](https://mr-kumar-abhishek.github.io/xmrs/cocomo.html))
 - **Markdown & Man Pages:** [User Guide](docs/USER-GUIDE.md) · [Developer Guide](docs/DEVELOPER-GUIDE.md) · [`xmrs(1)`](man/xmrs.1) · [`xmrs(5)`](man/xmrs.5) · [SDLC](docs/SDLC.md) · [SRS](docs/SRS.md) · [SDD](docs/SDD.md) · [TDD](docs/TDD.md) · [Agile Sprints](docs/AGILE-SPRINTS.md)
 - [COCOMO II.2000 & COCOMO 81 Report (USD)](COCOMO_REPORT.md)
 
-## Quick Start (CI/CD & CLI)
+## Quick Start (Native LLVM ASM vs HTML5 + WASM on GitHub Pages)
 ```sh
+# 1. Native Rust/LLVM ASM build & benchmarks (1 ns H100/H200 cap, 4 s RTX/iGPU/CPU cap)
 cargo build --release
 ./target/release/xmrs --version
-./target/release/xmrs --bench=64 -a cn-pico -t 2
+./target/release/xmrs --gpu-model=h200 --bench=16 -a cn-pico -t 2 --max-run-ns=1
+./target/release/xmrs --gpu-model=rtx4090 --bench=16 -a cn-pico -t 2 --max-run-secs=4
 ./target/release/xmrs -c config.json
+
+# 2. GitHub Pages HTML5 + WASM module (browser-only, not for native OS/GPU)
+rustup target add wasm32-unknown-unknown
+cargo rustc --release --lib --no-default-features --target wasm32-unknown-unknown --crate-type cdylib
+
+# 3. GitHub Pages SCSS transpilation (Node 24 via nvm.sh + sass)
+. "$HOME/.nvm/nvm.sh" && nvm use && npm ci && npm run build:css
 ```
 
-All automated tests (`cargo test --verbose`) run in GitHub Actions CI/CD (`.github/workflows/ci.yml`).
+All automated tests (`cargo test --verbose`, LLVM ASM `--emit=asm`, WASM export checks, SCSS build, and CPU/GPU benchmarks) run in GitHub Actions CI/CD (`.github/workflows/ci.yml`).

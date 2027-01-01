@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xmrs — HTML5 + WASM Live Runner (GitHub Pages)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>xmrs — HTML5 + WebAssembly (GitHub Pages Only)</h1>
+      <p>Live browser execution of <code>docs/wasm/xmrs.wasm</code> (<code>#![no_std]</code>, <code>wasm32-unknown-unknown</code> <code>cdylib</code>). Native CPU &amp; GPU binaries use Rust/LLVM ASM compilation instead of WASM.</p>
+      <nav aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a href="wasm.html">HTML5 + WASM</a>
+        <a href="user-guide.html">User Guide</a>
+        <a href="developer-guide.html">Developer Guide</a>
+        <a href="releases.html">Releases &amp; Downloads</a>
+        <a href="man.html">Man Pages</a>
+        <a href="cocomo.html">COCOMO (USD)</a>
+        <a href="html4.html">HTML 4</a>
+        <a href="html3.html">HTML 3.2</a>
+        <a href="html2.html">HTML 2.0</a>
+        <a href="html1.html">HTML 1.0</a>
+        <a href="index.wml">WAP/WML 1.1</a>
+      </nav>
+    </header>
+
+    <section class="card">
+      <h2>Live Browser WASM Self-Test (<a href="wasm/xmrs.wasm"><code>wasm/xmrs.wasm</code></a>)</h2>
+      <p>Status: <span id="wasm-status" class="badge">Loading WASM...</span></p>
+      <table>
+        <thead><tr><th>Exported Function</th><th>Result</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>xmrs_wasm_cpu_count()</code></td><td id="wasm-cpus">...</td><td>Supported CPUs (2-bit to 64-bit, 42 legacy 4..64-bit, SHAKTI RISC-V)</td></tr>
+          <tr><td><code>xmrs_wasm_gpu_count()</code></td><td id="wasm-gpus">...</td><td>Supported GPU profiles (Intel Iris/Xe/Arc, AMD Radeon iGPUs, RTX, H100/H200/B200)</td></tr>
+          <tr><td><code>xmrs_wasm_keccak256_selftest()</code></td><td id="wasm-keccak">...</td><td><code>keccak256("")</code> KAT vector verification</td></tr>
+          <tr><td><code>xmrs_wasm_blake2b256_selftest()</code></td><td id="wasm-blake2b">...</td><td><code>blake2b_256("")</code> KAT vector verification</td></tr>
+          <tr><td><code>xmrs_wasm_micro_hash_4bit(nonce)</code></td><td id="wasm-micro">...</td><td>4-bit Intel 4004 <code>#![no_std]</code> PoW mixer output</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:0.75rem;">
+        <label for="wasm-nonce">Nonce:</label>
+        <input id="wasm-nonce" type="number" value="1" min="0" max="4294967295" style="background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:0.3rem 0.5rem;border-radius:4px;max-width:140px;">
+        <button id="wasm-run" type="button" style="background:#1f6feb;color:#fff;border:0;padding:0.35rem 0.75rem;border-radius:6px;cursor:pointer;">Run 4-Bit Micro-Hash</button>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>HTML5 + WASM (GitHub Pages) vs Native Rust/LLVM ASM</h2>
+      <table>
+        <thead><tr><th>Target</th><th>Build Command</th><th>Where It Runs &amp; Benchmark Cap</th></tr></thead>
+        <tbody>
+          <tr><td><strong>HTML5 + WASM</strong></td><td><code>cargo rustc --release --lib --no-default-features --target wasm32-unknown-unknown --crate-type cdylib</code></td><td><strong>GitHub Pages browser sandbox only</strong> (<code>docs/wasm/xmrs.wasm</code>). Verified via Node 24 <code>nvm.sh</code> + <code>WebAssembly.instantiate</code> in CI.</td></tr>
+          <tr><td><strong>Native LLVM ASM</strong></td><td><code>cargo build --release</code> / <code>cargo rustc --release --lib -- --emit=asm</code></td><td><strong>All native CPUs (126) &amp; GPUs (32)</strong>: H100/H200 at <strong><code>1 ns</code></strong> (<code>--max-run-ns=1</code>); RTX 20/30/40/50, Intel Iris/Iris Xe/UHD/Arc iGPUs, AMD Radeon Vega/RDNA 2/3/3.5 iGPUs &amp; CPUs at <strong><code>4 s</code></strong> (<code>--max-run-secs=4</code>).</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Build &amp; Local Development Instructions</h2>
+      <pre># 1. Transpile SCSS for HTML5 pages (Node 24 via nvm.sh + sass)
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}" &amp;&amp; . "$NVM_DIR/nvm.sh" &amp;&amp; nvm use
+npm ci &amp;&amp; npm run build:css
+
+# 2. Build GitHub Pages WASM module (browser-only)
+rustup target add wasm32-unknown-unknown
+cargo rustc --release --lib --no-default-features --target wasm32-unknown-unknown --crate-type cdylib
+mkdir -p docs/wasm &amp;&amp; cp target/wasm32-unknown-unknown/release/xmrs.wasm docs/wasm/xmrs.wasm
+
+# 3. Build native LLVM ASM binary &amp; run 1ns (H100/H200) / 4s (RTX, iGPUs, CPUs) benchmarks
+cargo build --release
+./target/release/xmrs --gpu-model=h200 --bench=16 -a cn-pico -t 2 --max-run-ns=1
+./target/release/xmrs --gpu-model=rtx4090 --bench=16 -a cn-pico -t 2 --max-run-secs=4</pre>
+    </section>
+  </div>
+
+  <script>
+  (async function () {
+    const statusEl = document.getElementById('wasm-status');
+    const cpusEl = document.getElementById('wasm-cpus');
+    const gpusEl = document.getElementById('wasm-gpus');
+    const keccakEl = document.getElementById('wasm-keccak');
+    const blakeEl = document.getElementById('wasm-blake2b');
+    const microEl = document.getElementById('wasm-micro');
+    const nonceInput = document.getElementById('wasm-nonce');
+    const runBtn = document.getElementById('wasm-run');
+
+    try {
+      let result;
+      if (WebAssembly.instantiateStreaming) {
+        try {
+          result = await WebAssembly.instantiateStreaming(fetch('wasm/xmrs.wasm'));
+        } catch (_) {
+          const buf = await (await fetch('wasm/xmrs.wasm')).arrayBuffer();
+          result = await WebAssembly.instantiate(buf);
+        }
+      } else {
+        const buf = await (await fetch('wasm/xmrs.wasm')).arrayBuffer();
+        result = await WebAssembly.instantiate(buf);
+      }
+      const ex = result.instance.exports;
+      cpusEl.textContent = String(ex.xmrs_wasm_cpu_count());
+      gpusEl.textContent = String(ex.xmrs_wasm_gpu_count());
+      keccakEl.textContent = ex.xmrs_wasm_keccak256_selftest() === 1 ? 'PASS' : 'FAIL';
+      blakeEl.textContent = ex.xmrs_wasm_blake2b256_selftest() === 1 ? 'PASS' : 'FAIL';
+
+      function runMicro() {
+        const n = (parseInt(nonceInput.value, 10) || 0) >>> 0;
+        const val = ex.xmrs_wasm_micro_hash_4bit(n) >>> 0;
+        microEl.textContent = '0x' + val.toString(16).padStart(8, '0') + ' (' + val + ')';
+      }
+      runMicro();
+      runBtn.addEventListener('click', runMicro);
+      statusEl.textContent = 'WASM Loaded';
+      statusEl.style.background = '#238636';
+    } catch (err) {
+      statusEl.textContent = 'WASM Unavailable (serve via HTTPS/HTTP)';
+      statusEl.style.background = '#9e6a03';
+      cpusEl.textContent = 'n/a';
+      gpusEl.textContent = 'n/a';
+      keccakEl.textContent = 'n/a';
+      blakeEl.textContent = 'n/a';
+      microEl.textContent = String(err && err.message ? err.message : err);
+    }
+  })();
+  </script>
+</body>
+</html>

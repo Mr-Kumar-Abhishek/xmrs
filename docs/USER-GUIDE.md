@@ -17,10 +17,14 @@ cargo build --release
 ./target/release/xmrs --version
 ```
 
-### Library (`#![no_std]`) Usage
+### Library (`#![no_std]`) & HTML5 + WASM (GitHub Pages Only)
 Disable default `std` features in `Cargo.toml` when embedding `xmrs` core (`arch`, `algorithm`, `gpu`, `crypto::{keccak,blake2b,aes,micro}`) on bare-metal or microcontroller targets:
 ```toml
 xmrs = { path = ".", default-features = false }
+```
+For the **GitHub Pages HTML5 + WASM browser runner** (`docs/wasm.html` + `docs/wasm/xmrs.wasm`), build the `#![no_std]` `cdylib` (`wasm32-unknown-unknown`). Native CPU and GPU targets always use Rust/LLVM ASM compilation (`cargo build --release`), never WASM:
+```sh
+cargo rustc --release --lib --no-default-features --target wasm32-unknown-unknown --crate-type cdylib
 ```
 
 ---
@@ -41,7 +45,8 @@ xmrs = { path = ".", default-features = false }
 | `--gpu-info` | — | Print detected `/sys/class/drm` GPUs and all `32` GPU profiles |
 | `--gpu-model` / `--gpu-model=` | `MODEL` | Select GPU profile (`h100`, `h200`, `intel-arc-igpu`, `amd-rdna35-igpu`, `amiga-aga`, `atari-gpu`, `frontech-gpu`, `hcl-gpu`, etc.) |
 | `--hopper-2s` | — | Tighten NVIDIA H100/H200 runtime cap from `4s` to `2s` |
-| `--max-run-secs` / `--max-run-secs=` | `N` | Override maximum run duration in seconds (`>= 1`; H100/H200 clamped to `<= 4s`) |
+| `--max-run-secs` / `--max-run-secs=` | `N` | Override maximum run duration in seconds (`>= 1`; `4s` default benchmark cap for RTX, Intel Iris/Arc, AMD Radeon iGPUs & CPUs) |
+| `--max-run-ns` / `--max-run-ns=` | `N` | Override maximum run duration in nanoseconds (`>= 1`; `1ns` benchmark cap for NVIDIA H100 & H200) |
 | `--opencl` | — | Enable OpenCL GPU backend |
 | `--cuda` | — | Enable CUDA GPU backend |
 | `--http-enabled` | — | Enable loopback HTTP summary API |

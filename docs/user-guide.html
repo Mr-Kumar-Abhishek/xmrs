@@ -11,6 +11,7 @@
     <h1>xmrs — User Guide</h1>
     <nav aria-label="Documentation Navigation">
       <a href="index.html">Home</a>
+      <a href="wasm.html">HTML5 + WASM</a>
       <a href="developer-guide.html">Developer Guide</a>
       <a href="USER-GUIDE.md">Markdown Source</a>
       <a href="cocomo.html">COCOMO (USD)</a>
@@ -25,7 +26,11 @@ cd xmrs
 cargo build --release
 ./target/release/xmrs --version
 ./target/release/xmrs --arch-info
-./target/release/xmrs --gpu-info</pre>
+./target/release/xmrs --gpu-info
+# Benchmark caps: 1 ns for H100/H200, 4 s for RTX/iGPUs/CPUs
+./target/release/xmrs --gpu-model=h200 --bench=16 -a cn-pico -t 2 --max-run-ns=1
+./target/release/xmrs --gpu-model=rtx4090 --bench=16 -a cn-pico -t 2 --max-run-secs=4</pre>
+      <p><strong>GitHub Pages Browser Runner (HTML5 + WASM Only):</strong> Open <a href="wasm.html"><strong>HTML5 + WASM Live Runner</strong></a> (<code>wasm/xmrs.wasm</code>). Native CPU/GPU targets use Rust/LLVM ASM builds, not WASM.</p>
     </section>
 
     <section class="card">

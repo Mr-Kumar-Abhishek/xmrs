@@ -11,6 +11,7 @@
     <h1>xmrs — Releases &amp; Downloads</h1>
     <nav aria-label="Navigation">
       <a href="index.html">Home</a>
+      <a href="wasm.html">HTML5 + WASM</a>
       <a href="user-guide.html">User Guide</a>
       <a href="developer-guide.html">Developer Guide</a>
       <a href="man.html">Man Pages</a>
@@ -30,7 +31,7 @@
         <li><strong>Real PoW &amp; Cryptographic Engines:</strong> Runtime-dispatched HW AES-NI (<code>x86_64</code>) &amp; ARMv8 Crypto (<code>aarch64</code>), CryptoNight (<code>cn/0..2</code>, <code>cn-heavy</code>, <code>cn-lite</code>, <code>cn-pico</code>), NIST SHA-3 finalists (<code>blake256</code>, <code>groestl256</code>, <code>jh256</code>, <code>skein256</code>), RFC 9106 Argon2d, RandomX (<code>rx/0</code>, <code>rx/wow</code>, <code>rx/arq</code> 256-instruction VM + SuperscalarHash), ProgPoW 0.9.4 / KawPow, GhostRider, Linux huge pages, and dynamic <code>libOpenCL</code>/<code>libcuda</code> probing.</li>
         <li><strong>126 CPU Architectures (incl. 42 Legacy 4-bit..64-bit CPUs):</strong> <code>#![no_std]</code> width- &amp; endianness-matched <code>micro_pow_hash_for_arch</code> and <code>--cpu-arch=ARCH</code> benchmarking (<code>intel4004</code>, <code>i4040</code>, <code>pps4</code>, <code>am2901</code>, <code>i8008</code>, <code>m6809</code>, <code>pdp11</code>, <code>h8</code>, <code>m88k</code>, <code>r4000</code>, etc.).</li>
         <li><strong>HTTP API &amp; Stratum:</strong> <code>/1/summary</code>, <code>/2/summary</code>, <code>/1/backends</code>, <code>/2/backends</code>, <code>/1/config</code> (<code>restricted</code>), Stratum failover &amp; 60s keepalive.</li>
-        <li><strong>GitHub Release Page, WASM &amp; Master Checksums:</strong> <a href="https://github.com/Mr-Kumar-Abhishek/xmrs/releases/tag/v0.3.0"><strong>github.com/.../releases/tag/v0.3.0</strong></a> &middot; <a href="downloads/v0.3.0/SHA256SUMS.txt"><strong>SHA256SUMS.txt</strong></a> &middot; <a href="wasm/xmrs.wasm"><strong>wasm/xmrs.wasm</strong></a> (GitHub Pages browser-only WASM; all CPU/GPU binaries below use native Rust/LLVM ASM builds, with H100/H200 benchmarks capped at <code>1 ns</code> and all other GPUs/CPUs at <code>4 s</code>).</li>
+        <li><strong>GitHub Release Page, HTML5 + WASM &amp; Master Checksums:</strong> <a href="https://github.com/Mr-Kumar-Abhishek/xmrs/releases/tag/v0.3.0"><strong>github.com/.../releases/tag/v0.3.0</strong></a> &middot; <a href="downloads/v0.3.0/SHA256SUMS.txt"><strong>SHA256SUMS.txt</strong></a> &middot; <a href="wasm.html"><strong>HTML5 + WASM Live Runner</strong></a> (<a href="wasm/xmrs.wasm"><code>wasm/xmrs.wasm</code></a>, GitHub Pages browser-only WASM; all CPU/GPU binaries below use native Rust/LLVM ASM builds, with H100/H200 benchmarks capped at <code>1 ns</code> and all other GPUs/CPUs at <code>4 s</code>).</li>
       </ul>
     </section>
 
