@@ -49,9 +49,12 @@ jobs:
         timeout-minutes: 4
         run: |
           cargo rustc --release --lib -- --emit=asm
-          ls -lh target/release/deps/xmrs-*.s
-          test -s target/release/deps/xmrs-*.s
-          wc -l target/release/deps/xmrs-*.s
+          ASM_FILE=$(find target/release -name 'xmrs*.s' | head -n 1)
+          echo "Emitted LLVM ASM: $ASM_FILE"
+          test -n "$ASM_FILE"
+          test -s "$ASM_FILE"
+          ls -lh "$ASM_FILE"
+          wc -l "$ASM_FILE"
 
       - name: Smoke-test CLI, multi-arch info, legacy CPUs (4s cap), H100/H200 (1ns cap), RTX, Intel Iris & AMD Radeon iGPUs (4s cap)
         timeout-minutes: 4

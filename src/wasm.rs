@@ -2,8 +2,16 @@
 //! Native CPU/GPU targets use LLVM ASM compilation (`--emit=asm`) and never use WASM.
 
 use crate::arch::CpuArch;
-use crate::crypto::{blake2b_256, keccak256, micro_pow_hash_for_arch};
+use crate::crypto::blake2b::blake2b_256;
+use crate::crypto::keccak::keccak256;
+use crate::crypto::micro_pow_hash_for_arch;
 use crate::gpu::GpuModel;
+
+#[cfg(not(feature = "std"))]
+#[panic_handler]
+fn wasm_panic(_info: &core::panic::PanicInfo) -> ! {
+    core::arch::wasm32::unreachable()
+}
 
 #[no_mangle]
 pub extern "C" fn xmrs_wasm_cpu_count() -> u32 {
