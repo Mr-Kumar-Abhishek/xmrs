@@ -39,14 +39,15 @@
       <h2>1. Project Overview</h2>
       <ul>
         <li><strong>Project:</strong> xmrs (Pure-Rust port of XMRig v6.27.0)</li>
-        <li><strong>Files:</strong> 25 Rust files (<code>src/**/*.rs</code>, <code>tests/*.rs</code>; <strong>+5</strong> files vs. 20-file baseline)</li>
-        <li><strong>Total Lines / Blank / Comments / SLOC:</strong> 10,462 / 697 / 101 / <strong>9,664</strong> (<code>K = 9.664</code>, <strong>+4,715 SLOC / +95.3%</strong> vs. <code>4,949</code> baseline)</li>
+        <li><strong>Core Rust (`src/**/*.rs`, `tests/*.rs`):</strong> 25 files — 10,462 / 697 / 101 / <strong>9,664</strong> SLOC (<code>K = 9.664</code>, <strong>+4,715 SLOC / +95.3%</strong> vs. <code>4,949</code> baseline)</li>
+        <li><strong>Full Deliverable (+ Node 24 CI/CD, Docs/Man &amp; Web Portal):</strong> 54 files — 12,739 / 879 / 102 / <strong>11,758</strong> SLOC (<code>K = 11.758</code>: 391 CI/CD YAML + 677 Docs/Man + 1,026 HTML/WML)</li>
         <li><strong>Currency:</strong> USD only (<code>$11,257.20</code> per Person-Month, <code>152</code> hrs/PM)</li>
       </ul>
     </section>
 
     <section class="card">
       <h2>2. Cost &amp; Effort Estimates (USD)</h2>
+      <h3>2.1 Core Rust Implementation (<code>K = 9.664</code>)</h3>
       <table>
         <thead>
           <tr><th>Model</th><th>Effort E (PM)</th><th>Hours (@152 h/PM)</th><th>Schedule T (mo)</th><th>Team P</th><th>Est. Cost (USD)</th><th>Cost Added (vs. 4,949 SLOC)</th></tr>
@@ -56,6 +57,18 @@
           <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>38.06</td><td>5,785.5</td><td>8.94</td><td>4.26</td><td>$428,477</td><td>+$225,983</td></tr>
           <tr><td>COCOMO II.2000 — Nominal</td><td>35.62</td><td>5,414.6</td><td>11.43</td><td>3.12</td><td>$401,010</td><td>+$208,905</td></tr>
           <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>16.53</strong></td><td><strong>2,512.9</strong></td><td><strong>8.95</strong></td><td><strong>1.85</strong></td><td><strong>$186,107</strong></td><td><strong>+$96,952</strong></td></tr>
+        </tbody>
+      </table>
+      <h3 style="margin-top:1rem;">2.2 Full Engineering Deliverable (Rust + Node 24 CI/CD + Docs + Web, <code>K = 11.758</code>)</h3>
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Effort E (PM)</th><th>Hours (@152 h/PM)</th><th>Schedule T (mo)</th><th>Team P</th><th>Est. Cost (USD)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Basic COCOMO 81 — Organic</td><td>31.92</td><td>4,851.8</td><td>9.32</td><td>3.42</td><td>$359,329</td></tr>
+          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>47.41</td><td>7,206.7</td><td>9.65</td><td>4.91</td><td>$533,734</td></tr>
+          <tr><td>COCOMO II.2000 — Nominal</td><td>44.20</td><td>6,717.9</td><td>12.24</td><td>3.61</td><td>$497,535</td></tr>
+          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>20.51</strong></td><td><strong>3,117.8</strong></td><td><strong>9.59</strong></td><td><strong>2.14</strong></td><td><strong>$230,903</strong></td></tr>
         </tbody>
       </table>
     </section>
@@ -96,8 +109,8 @@
     </section>
 
     <section class="card">
-      <h2>4. Sanitization &amp; CI/CD Policy</h2>
-      <p><code>gitleaks detect --no-git</code>: <strong>0 leaks found</strong> (<code>581.15 KB</code> scanned). All tests run exclusively in GitHub Actions CI/CD (<code>timeout-minutes: 4</code>).</p>
+      <h2>4. Sanitization &amp; Node 24 CI/CD Policy</h2>
+      <p><code>gitleaks detect --no-git</code>: <strong>0 leaks found</strong> (<code>581.15 KB</code> scanned). All tests run exclusively in GitHub Actions CI/CD (<code>timeout-minutes: 4</code>). Workflows use Node 24-native actions (<code>checkout@v7</code>, <code>configure-pages@v6</code>, <code>upload-pages-artifact@v5</code>, <code>deploy-pages@v5</code>, <code>upload-artifact@v7</code>, <code>download-artifact@v8</code>; <code>dtolnay/rust-toolchain@stable</code> composite shell) with <strong>0 deprecation warnings</strong> (verified in CI <code>53069684906</code> &amp; Pages <code>53069684915</code>).</p>
     </section>
   </div>
 </body>
