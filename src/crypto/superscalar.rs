@@ -442,7 +442,6 @@ pub fn generate_superscalar(gen: &mut Blake2Generator, superscalar_latency: usiz
     let mut instrs = Vec::with_capacity(SUPERSCALAR_MAX_SIZE);
 
     let mut cur: Option<PendingInstr> = None;
-    let mut last_op: Option<SuperscalarOp> = None;
     let mut macro_op_idx = 0usize;
     let mut cycle = 0usize;
     let mut dep_cycle = 0usize;
@@ -456,7 +455,7 @@ pub fn generate_superscalar(gen: &mut Blake2Generator, superscalar_latency: usiz
             break;
         }
 
-        let (fetch_type, buf): (usize, &[usize]) = match last_op {
+        let (fetch_type, buf): (usize, &[usize]) = match cur.as_ref().map(|p| p.info.op) {
             Some(SuperscalarOp::ImulhR | SuperscalarOp::IsmulhR) => (5, BUF_3310),
             _ if mul_count < decode_cycle + 1 => (4, BUF_4444),
             Some(SuperscalarOp::ImulRcp) => {
@@ -511,7 +510,6 @@ pub fn generate_superscalar(gen: &mut Blake2Generator, superscalar_latency: usiz
                         macro_op_idx = p.info.ops.len();
                         continue;
                     }
-                    last_op = None;
                     cur = None;
                     break;
                 }
@@ -532,7 +530,6 @@ pub fn generate_superscalar(gen: &mut Blake2Generator, superscalar_latency: usiz
                         macro_op_idx = p.info.ops.len();
                         continue;
                     }
-                    last_op = None;
                     cur = None;
                     break;
                 }
@@ -581,7 +578,6 @@ pub fn generate_superscalar(gen: &mut Blake2Generator, superscalar_latency: usiz
                 ) {
                     mul_count += 1;
                 }
-                last_op = Some(op);
                 instrs.push(SuperscalarInstr {
                     op,
                     dst,
