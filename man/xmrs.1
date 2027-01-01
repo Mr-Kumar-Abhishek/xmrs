@@ -6,7 +6,7 @@ xmrs \- pure-Rust port of XMRig supporting 126 CPUs and 32 GPU profiles
 [\fIOPTIONS\fR]
 .SH DESCRIPTION
 .B xmrs
-is a zero-dependency, pure-Rust (\fIedition = "2021"\fR, \fIstd\fR + \fI#![no_std]\fR core) port of XMRig (v6.27.0) with Stratum JSON-RPC 2.0 failover, multi-threaded CPU workers, CryptoNight/RandomX/micro_pow_hash PoW engines, deterministic benchmarking, and an optional HTTP summary API.
+is a zero-dependency, pure-Rust (\fIedition = "2021"\fR, \fIstd\fR + \fI#![no_std]\fR core) port of XMRig (v6.27.0) with Stratum JSON-RPC 2.0 failover & 60s keepalive, multi-threaded CPU workers with Linux huge pages & shared \fIRandomXCache\fR, runtime-dispatched HW AES-NI (\fIx86_64\fR) / ARMv8 Crypto (\fIaarch64\fR), CryptoNight + NIST SHA-3 finalists, RFC 9106 Argon2d, RandomX 256-instruction VM + SuperscalarHash, KawPow, GhostRider, \fI#![no_std]\fR \fImicro_pow_hash_for_arch\fR (2-bit to 64-bit), dynamic \fIlibOpenCL\fR/\fIlibcuda\fR probing, deterministic benchmarking, and an optional HTTP API.
 .SH OPTIONS
 .TP
 .BR \-o ", " \-\-url =\fIHOST:PORT\fR
@@ -49,13 +49,13 @@ Tighten NVIDIA H100/H200 maximum run cap from 4 seconds to 2 seconds.
 Override maximum run duration in seconds (>= 1; H100/H200 clamped to <= 4s).
 .TP
 .BR \-\-opencl
-Enable OpenCL GPU backend.
+Enable OpenCL GPU backend (dynamically probes \fIlibOpenCL\fR via \fIdlopen\fR/\fILoadLibraryA\fR).
 .TP
 .BR \-\-cuda
-Enable CUDA GPU backend.
+Enable CUDA GPU backend (dynamically probes \fIlibcuda\fR via \fIdlopen\fR/\fILoadLibraryA\fR).
 .TP
 .BR \-\-http\-enabled
-Enable loopback HTTP \fI/1/summary\fR and \fI/2/summary\fR API.
+Enable loopback HTTP API (\fI/1/summary\fR, \fI/2/summary\fR, \fI/1/backends\fR, \fI/2/backends\fR, \fI/1/config\fR).
 .TP
 .BR \-\-http\-host =\fIHOST\fR
 HTTP API bind host (default: \fB127.0.0.1\fR).
@@ -87,6 +87,10 @@ NVIDIA H100 and H200 runs (selected via \fB\-\-gpu\-model\fR or detected via \fI
 .nf
 xmrs \-\-arch\-info
 xmrs \-\-cpu\-arch=i4040 \-\-bench=16 \-a cn\-pico \-t 2
+xmrs \-\-cpu\-arch=m6809 \-\-bench=16 \-a cn\-pico \-t 2
+xmrs \-\-cpu\-arch=pdp11 \-\-bench=16 \-a cn\-pico \-t 2
+xmrs \-\-cpu\-arch=m88k \-\-bench=16 \-a cn\-pico \-t 2
+xmrs \-\-cpu\-arch=r4000 \-\-bench=16 \-a cn\-pico \-t 2
 xmrs \-\-gpu\-info
 xmrs \-\-gpu\-model=h200 \-\-hopper\-2s \-\-bench=16 \-a cn\-pico \-t 2
 xmrs \-c config.json \-\-http\-enabled \-\-http\-port 8080
@@ -105,3 +109,5 @@ Invalid CLI option, configuration error, HTTP bind failure, or Stratum connectio
 .BR xmrs (5)
 .PP
 Online docs: https://mr-kumar-abhishek.github.io/xmrs/
+.br
+Releases & Downloads: https://mr-kumar-abhishek.github.io/xmrs/releases.html

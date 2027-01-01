@@ -3,7 +3,7 @@
 xmrs \- configuration file format and HTTP summary API schema for xmrs
 .SH DESCRIPTION
 .B xmrs
-accepts XMRig-compatible JSON configuration files via \fB\-c\fR / \fB\-\-config\fR and exposes a loopback HTTP/1.1 JSON summary API on \fI/1/summary\fR and \fI/2/summary\fR.
+accepts XMRig-compatible JSON configuration files via \fB\-c\fR / \fB\-\-config\fR and exposes a loopback HTTP/1.1 JSON API on \fI/1/summary\fR, \fI/2/summary\fR, \fI/1/backends\fR, \fI/2/backends\fR, and \fI/1/config\fR.
 .SH CONFIGURATION KEYS
 .TP
 .B api.worker\-id
@@ -41,14 +41,19 @@ Returns JSON containing \fIversion\fR, \fIkind\fR ("xmrs"), \fIarch\fR, \fIisa_c
 .nf
 {
   "api": { "worker-id": "rig-01" },
-  "http": { "enabled": true, "host": "127.0.0.1", "port": 8080 },
-  "cpu": { "enabled": true, "threads": 4 },
+  "http": { "enabled": true, "host": "127.0.0.1", "port": 8080, "restricted": true },
+  "cpu": { "enabled": true, "threads": 4, "huge-pages": true },
+  "cpu-arch": "r4000",
   "gpu-model": "nvidia-h200",
   "hopper-2s": true,
   "pools": [
-    { "url": "donate.v2.xmrig.com:3333", "user": "x", "pass": "x", "algo": "rx/0" }
+    { "url": "donate.v2.xmrig.com:3333", "user": "x", "pass": "x", "algo": "rx/0", "keepalive": true }
   ]
 }
 .fi
 .SH SEE ALSO
 .BR xmrs (1)
+.PP
+Online docs: https://mr-kumar-abhishek.github.io/xmrs/
+.br
+Releases & Downloads: https://mr-kumar-abhishek.github.io/xmrs/releases.html

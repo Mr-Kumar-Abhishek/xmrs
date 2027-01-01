@@ -31,11 +31,12 @@
     </nav>
 
     <section class="card">
-      <h2>Available Manual Sections</h2>
+      <h2>Available Manual Sections (<code>xmrs 0.3.0</code>)</h2>
       <ul>
-        <li><a href="xmrs.1"><strong>xmrs(1)</strong></a> — CLI flags (incl. <code>--cpu-arch</code>), 126 CPUs, 32 GPUs, 4s/2s NVIDIA H100/H200 runtime cap, examples, and exit codes.</li>
-        <li><a href="xmrs.5"><strong>xmrs(5)</strong></a> — <code>config.json</code> schema and HTTP <code>/1/summary</code> &amp; <code>/2/summary</code> JSON API format.</li>
+        <li><a href="xmrs.1"><strong>xmrs(1)</strong></a> — CLI flags (incl. <code>--cpu-arch</code>, <code>--opencl</code>/<code>--cuda</code> dynamic probing), real PoW engines (HW AES, CryptoNight, Argon2d, RandomX VM, KawPow, GhostRider), 126 CPUs (4-bit..64-bit legacy), 32 GPUs, 4s/2s NVIDIA H100/H200 runtime cap, examples, and exit codes.</li>
+        <li><a href="xmrs.5"><strong>xmrs(5)</strong></a> — <code>config.json</code> schema (incl. <code>cpu-arch</code>, <code>huge-pages</code>, <code>restricted</code>) and HTTP <code>/1/summary</code>, <code>/2/summary</code>, <code>/1/backends</code>, <code>/2/backends</code>, and <code>/1/config</code> JSON API format.</li>
       </ul>
+      <p>Both <code>man/xmrs.1</code> and <code>man/xmrs.5</code> are bundled in every <a href="releases.html">v0.3.0 release archive</a>.</p>
     </section>
 
     <section class="card">
