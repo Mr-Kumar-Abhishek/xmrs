@@ -11,6 +11,7 @@
     <h1>COCOMO II.2000 &amp; Supported Hardware Report — xmrs (USD)</h1>
     <nav aria-label="Navigation">
       <a href="index.html">Home</a>
+      <a href="wasm.html">HTML5 + WASM</a>
       <a href="user-guide.html">User Guide</a>
       <a href="developer-guide.html">Developer Guide</a>
       <a href="sdlc.html">SDLC</a>
@@ -26,36 +27,37 @@
       <h2>1. Project Overview</h2>
       <ul>
         <li><strong>Project:</strong> xmrs (Pure-Rust port of XMRig v6.27.0)</li>
-        <li><strong>Core Rust (`src/**/*.rs`, `tests/*.rs`):</strong> 25 files — 10,462 / 697 / 101 / <strong>9,664</strong> SLOC (<code>K = 9.664</code>, <strong>+4,715 SLOC / +95.3%</strong> vs. <code>4,949</code> baseline)</li>
-        <li><strong>Full Deliverable (+ Node 24 CI/CD, Docs/Man &amp; Web/Releases):</strong> 55 files — 12,894 / 889 / 103 / <strong>11,902</strong> SLOC (<code>K = 11.902</code>: 394 CI/CD YAML + 701 Docs/Man + 1,143 HTML/WML incl. <code>releases.html</code>)</li>
+        <li><strong>Core Rust (<code>src/**/*.rs</code>, <code>tests/*.rs</code>):</strong> 26 files — 10,652 / 710 / 104 / <strong>9,838</strong> SLOC (<code>K = 9.838</code>, <strong>+4,889 SLOC / +98.8%</strong> vs. <code>4,949</code> baseline)</li>
+        <li><strong>Full Deliverable (+ CI/CD, SCSS/<code>nvm.sh</code>, Docs/Man &amp; Web/WASM):</strong> 64 files — 13,663 / 969 / 107 / <strong>12,587</strong> SLOC (<code>K = 12.587</code>: 570 CI/CD + 228 SCSS/Node + 760 Docs/Man + 1,191 HTML/WML)</li>
         <li><strong>Currency:</strong> USD only (<code>$11,257.20</code> per Person-Month, <code>152</code> hrs/PM)</li>
+        <li><strong>HTML5 + WASM (GitHub Pages) vs Native LLVM ASM:</strong> Includes <code>src/wasm.rs</code> (<code>wasm32-unknown-unknown</code> <code>cdylib</code> &rarr; <code>docs/wasm/xmrs.wasm</code>), interactive <a href="wasm.html"><code>wasm.html</code></a>, and <code>docs/scss/</code> (<code>nvm.sh</code> + <code>sass</code>) alongside native Rust/LLVM ASM builds for all 126 CPUs &amp; 32 GPUs (<code>1 ns</code> H100/H200 &amp; <code>4 s</code> RTX/iGPU/CPU bench caps).</li>
       </ul>
     </section>
 
     <section class="card">
       <h2>2. Cost &amp; Effort Estimates (USD)</h2>
-      <h3>2.1 Core Rust Implementation (<code>K = 9.664</code>)</h3>
+      <h3>2.1 Core Rust Implementation (<code>K = 9.838</code>)</h3>
       <table>
         <thead>
           <tr><th>Model</th><th>Effort E (PM)</th><th>Hours (@152 h/PM)</th><th>Schedule T (mo)</th><th>Team P</th><th>Est. Cost (USD)</th><th>Cost Added (vs. 4,949 SLOC)</th></tr>
         </thead>
         <tbody>
-          <tr><td>Basic COCOMO 81 — Organic</td><td>25.98</td><td>3,948.8</td><td>8.62</td><td>3.01</td><td>$292,453</td><td>+$147,614</td></tr>
-          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>38.06</td><td>5,785.5</td><td>8.94</td><td>4.26</td><td>$428,477</td><td>+$225,983</td></tr>
-          <tr><td>COCOMO II.2000 — Nominal</td><td>35.62</td><td>5,414.6</td><td>11.43</td><td>3.12</td><td>$401,010</td><td>+$208,905</td></tr>
-          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>16.53</strong></td><td><strong>2,512.9</strong></td><td><strong>8.95</strong></td><td><strong>1.85</strong></td><td><strong>$186,107</strong></td><td><strong>+$96,952</strong></td></tr>
+          <tr><td>Basic COCOMO 81 — Organic</td><td>26.47</td><td>4,023.5</td><td>8.68</td><td>3.05</td><td>$297,985</td><td>+$153,146</td></tr>
+          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>38.83</td><td>5,902.3</td><td>9.00</td><td>4.32</td><td>$437,127</td><td>+$234,633</td></tr>
+          <tr><td>COCOMO II.2000 — Nominal</td><td>36.33</td><td>5,521.9</td><td>11.50</td><td>3.16</td><td>$408,957</td><td>+$216,852</td></tr>
+          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>16.86</strong></td><td><strong>2,562.7</strong></td><td><strong>9.01</strong></td><td><strong>1.87</strong></td><td><strong>$189,795</strong></td><td><strong>+$100,640</strong></td></tr>
         </tbody>
       </table>
-      <h3 style="margin-top:1rem;">2.2 Full Engineering Deliverable (Rust + Node 24 CI/CD + Docs/Man + Web/Releases, <code>K = 11.902</code>)</h3>
+      <h3 style="margin-top:1rem;">2.2 Full Engineering Deliverable (Rust + CI/CD + SCSS/<code>nvm.sh</code> + Docs/Man + Web/WASM, <code>K = 12.587</code>)</h3>
       <table>
         <thead>
-          <tr><th>Model</th><th>Effort E (PM)</th><th>Hours (@152 h/PM)</th><th>Schedule T (mo)</th><th>Team P</th><th>Est. Cost (USD)</th><th>Added (vs. 11,758 SLOC)</th></tr>
+          <tr><th>Model</th><th>Effort E (PM)</th><th>Hours (@152 h/PM)</th><th>Schedule T (mo)</th><th>Team P</th><th>Est. Cost (USD)</th><th>Added (vs. 11,902 SLOC)</th></tr>
         </thead>
         <tbody>
-          <tr><td>Basic COCOMO 81 — Organic</td><td>32.33</td><td>4,914.2</td><td>9.37</td><td>3.45</td><td>$363,951</td><td>+$4,622</td></tr>
-          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>48.06</td><td>7,305.7</td><td>9.70</td><td>4.96</td><td>$541,061</td><td>+$7,327</td></tr>
-          <tr><td>COCOMO II.2000 — Nominal</td><td>44.79</td><td>6,808.5</td><td>12.29</td><td>3.64</td><td>$504,240</td><td>+$6,705</td></tr>
-          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>20.79</strong></td><td><strong>3,159.8</strong></td><td><strong>9.63</strong></td><td><strong>2.16</strong></td><td><strong>$234,015</strong></td><td><strong>+$3,112</strong></td></tr>
+          <tr><td>Basic COCOMO 81 — Organic</td><td>34.29</td><td>5,211.6</td><td>9.58</td><td>3.58</td><td>$385,976</td><td>+$22,025</td></tr>
+          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>51.17</td><td>7,778.2</td><td>9.91</td><td>5.16</td><td>$576,056</td><td>+$34,995</td></tr>
+          <tr><td>COCOMO II.2000 — Nominal</td><td>47.64</td><td>7,240.6</td><td>12.53</td><td>3.80</td><td>$536,244</td><td>+$32,004</td></tr>
+          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>22.11</strong></td><td><strong>3,360.3</strong></td><td><strong>9.82</strong></td><td><strong>2.25</strong></td><td><strong>$248,868</strong></td><td><strong>+$14,853</strong></td></tr>
         </tbody>
       </table>
     </section>

@@ -74,6 +74,15 @@ cargo build --release
 ./target/release/xmrs --gpu-model=h200 --bench=16 -a cn-pico -t 2 --max-run-ns=1
 ./target/release/xmrs --gpu-model=rtx4090 --bench=16 -a cn-pico -t 2 --max-run-secs=4</pre>
     </section>
+
+    <section class="card">
+      <h2>COCOMO II.2000 Summary (USD &mdash; Including HTML5 + WASM &amp; Native LLVM ASM)</h2>
+      <ul>
+        <li><strong>Core Rust (<code>src/**/*.rs</code> incl. <code>src/wasm.rs</code>, <code>tests/*.rs</code>, 26 files, 9,838 SLOC):</strong> <strong>$189,795 USD</strong> Classical Calibrated (16.86 PM, 2,562.7 hrs) / <strong>$408,957 USD</strong> Nominal.</li>
+        <li><strong>Full Deliverable (+ CI/CD, SCSS/<code>nvm.sh</code>, Docs/Man, HTML5 + WASM <code>wasm.html</code>/<code>xmrs.wasm</code>, HTML 1&ndash;4 &amp; WML 1.1; 64 files, 12,587 SLOC):</strong> <strong>$248,868 USD</strong> Classical Calibrated (22.11 PM, 3,360.3 hrs) / <strong>$536,244 USD</strong> Nominal.</li>
+      </ul>
+      <p><a href="cocomo.html">View full USD COCOMO report &rarr;</a></p>
+    </section>
   </div>
 
   <script>

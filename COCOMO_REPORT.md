@@ -16,32 +16,33 @@
 | Category | Files | Total Lines | Blank | Comments | SLOC |
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | Previous Baseline (`v0.2.0` stubs) | 20 | 5,368 | 368 | 51 | 4,949 |
-| **Added Real Implementations + Legacy 4–64-bit CPUs** | **+5** | **+5,094** | **+329** | **+50** | **+4,715** |
-| **Rust Source & Tests (`src/**/*.rs`, `tests/*.rs`)** | **25** | **10,462** | **697** | **101** | **9,664** |
-| Node 24 CI/CD Workflows (`.github/workflows/*.yml`) | 3 | 433 | 37 | 2 | 394 |
-| Engineering Docs & Man Pages (`README.md`, `docs/*.md`, `man/xmrs.*`) | 11 | 808 | 107 | 0 | 701 |
-| Web Portal (`docs/*.html`, `docs/*.wml` incl. `releases.html`) | 16 | 1,191 | 48 | 0 | 1,143 |
-| **Combined Full Engineering Deliverable** | **55** | **12,894** | **889** | **103** | **11,902** |
+| **Added Real Implementations, Legacy 4–64-bit, WASM & `1ns`/`4s` Caps** | **+6** | **+5,284** | **+342** | **+53** | **+4,889** |
+| **Rust Source & Tests (`src/**/*.rs`, `tests/*.rs`)** | **26** | **10,652** | **710** | **104** | **9,838** |
+| Node 24 CI/CD Workflows (`.github/workflows/*.yml`, 6 CI jobs) | 3 | 627 | 55 | 2 | 570 |
+| SCSS & `nvm.sh`/Node Toolchain (`docs/scss/*.scss`, `package.json`, `.nvmrc`) | 8 | 255 | 26 | 1 | 228 |
+| Engineering Docs & Man Pages (`README.md`, `docs/*.md`, `man/xmrs.*`) | 10 | 878 | 118 | 0 | 760 |
+| Web Portal (`docs/*.html` incl. `wasm.html` & `releases.html`, `docs/*.wml`) | 17 | 1,251 | 60 | 0 | 1,191 |
+| **Combined Full Engineering Deliverable** | **64** | **13,663** | **969** | **107** | **12,587** |
 
 ## 3. COCOMO II.2000 & COCOMO 81 Estimates (USD)
 
-### 3.1 Core Rust Implementation (`K = 9.664`, USD)
+### 3.1 Core Rust Implementation (`K = 9.838`, USD)
 
 | Model | Effort $E$ (PM) | Hours (@152 h/PM) | Schedule $T$ (mo) | Team $P$ | Est. Cost (USD) | Cost Added (vs. `K = 4.949`) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Basic COCOMO 81 — Organic | 25.98 | 3,948.8 | 8.62 | 3.01 | **$292,453** | **+$147,614** |
-| Basic COCOMO 81 — Semi-Detached | 38.06 | 5,785.5 | 8.94 | 4.26 | **$428,477** | **+$225,983** |
-| **COCOMO II.2000 — Nominal** | 35.62 | 5,414.6 | 11.43 | 3.12 | **$401,010** | **+$208,905** |
-| **COCOMO II.2000 — Classical Calibrated** (`EAF = 0.464095`) | **16.53** | **2,512.9** | **8.95** | **1.85** | **$186,107** | **+$96,952** |
+| Basic COCOMO 81 — Organic | 26.47 | 4,023.5 | 8.68 | 3.05 | **$297,985** | **+$153,146** |
+| Basic COCOMO 81 — Semi-Detached | 38.83 | 5,902.3 | 9.00 | 4.32 | **$437,127** | **+$234,633** |
+| **COCOMO II.2000 — Nominal** | 36.33 | 5,521.9 | 11.50 | 3.16 | **$408,957** | **+$216,852** |
+| **COCOMO II.2000 — Classical Calibrated** (`EAF = 0.464095`) | **16.86** | **2,562.7** | **9.01** | **1.87** | **$189,795** | **+$100,640** |
 
-### 3.2 Full Engineering Deliverable (`Rust + Node 24 CI/CD + Docs/Man + Web/Releases`, `K = 11.902`, USD)
+### 3.2 Full Engineering Deliverable (`Rust + CI/CD + SCSS/nvm.sh + Docs/Man + Web/WASM`, `K = 12.587`, USD)
 
-| Model | Effort $E$ (PM) | Hours (@152 h/PM) | Schedule $T$ (mo) | Team $P$ | Est. Cost (USD) | Added (vs. `K = 11.758`) |
+| Model | Effort $E$ (PM) | Hours (@152 h/PM) | Schedule $T$ (mo) | Team $P$ | Est. Cost (USD) | Added (vs. `K = 11.902`) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Basic COCOMO 81 — Organic | 32.33 | 4,914.2 | 9.37 | 3.45 | **$363,951** | +$4,622 |
-| Basic COCOMO 81 — Semi-Detached | 48.06 | 7,305.7 | 9.70 | 4.96 | **$541,061** | +$7,327 |
-| **COCOMO II.2000 — Nominal** | 44.79 | 6,808.5 | 12.29 | 3.64 | **$504,240** | +$6,705 |
-| **COCOMO II.2000 — Classical Calibrated** (`EAF = 0.464095`) | **20.79** | **3,159.8** | **9.63** | **2.16** | **$234,015** | **+$3,112** |
+| Basic COCOMO 81 — Organic | 34.29 | 5,211.6 | 9.58 | 3.58 | **$385,976** | +$22,025 |
+| Basic COCOMO 81 — Semi-Detached | 51.17 | 7,778.2 | 9.91 | 5.16 | **$576,056** | +$34,995 |
+| **COCOMO II.2000 — Nominal** | 47.64 | 7,240.6 | 12.53 | 3.80 | **$536,244** | +$32,004 |
+| **COCOMO II.2000 — Classical Calibrated** (`EAF = 0.464095`) | **22.11** | **3,360.3** | **9.82** | **2.25** | **$248,868** | **+$14,853** |
 
 ## 4. Supported Hardware & Multi-OS Release Matrix
 
@@ -61,7 +62,7 @@
 | **Intel Integrated GPUs** | 7 | `intel-gma` (`128` MiB), `intel-hd-legacy` (`256` MiB), `intel-hd` (`512` MiB), `intel-iris` (`256` MiB), `intel-uhd` (`512` MiB), `intel-iris-xe` (`1024` MiB), `intel-arc-igpu` (`2048` MiB, `oneAPI`) |
 | **AMD / ATI Integrated GPUs** | 7 | `ati-xpress` (`128` MiB), `amd-terascale-apu` (`256` MiB), `amd-gcn-apu` (`512` MiB), `amd-igpu` Vega (`512` MiB), `amd-rdna2-igpu` (`1024` MiB), `amd-rdna3-igpu` (`2048` MiB, `ROCm`), `amd-rdna35-igpu` (`4096` MiB, `ROCm`) |
 | **Retro & OEM Chipsets** | 4 | `amiga-aga` (OCS/ECS/AGA, `2` MiB), `atari-gpu` (TIA/GTIA/Shifter/VIDEL/Tom, `4` MiB), `frontech-gpu` (`256` MiB), `hcl-gpu` (`256` MiB) |
-| **Mobile, Discrete & Data Center** | 14 | `arm-mali`, `qualcomm-adreno`, `broadcom-videocore`, `apple-gpu`, `intel-arc`, `nvidia-entry`, `amd-radeon`, `nvidia-rtx`, `nvidia-a100`, `intel-max`, `amd-instinct`, `nvidia-h100` (**4s default / 2s strict**), `nvidia-h200` (**4s default / 2s strict**), `nvidia-b200` |
+| **Mobile, Discrete & Data Center** | 14 | `arm-mali`, `qualcomm-adreno`, `broadcom-videocore`, `apple-gpu`, `intel-arc`, `nvidia-entry`, `amd-radeon`, `nvidia-rtx` (`rtx2060`..`rtx5090`), `nvidia-a100`, `intel-max`, `amd-instinct`, `nvidia-h100` (**1ns bench / 4s–2s run**), `nvidia-h200` (**1ns bench / 4s–2s run**), `nvidia-b200` |
 
 ### 4.3 Multi-OS & SHAKTI RISC-V CI/CD Release Targets (`v0.3.0` — `20` Targets)
 
@@ -75,4 +76,6 @@
 ## 5. Sanitization & Node 24 CI/CD Policy
 - `gitleaks detect --no-git`: **0 leaks found** (`601.69 KB` scanned).
 - All unit & KAT tests (`cargo test --lib --verbose`), integration tests (`cargo test --test integration --verbose`), doc-tests, release builds, `--arch-info`, `--gpu-info`, 10 legacy CPU (`4-bit..64-bit`) & 9 GPU `--bench=16` checks, and 12 cross-arch/SHAKTI RISC-V builds run exclusively in GitHub Actions CI/CD (`.github/workflows/ci.yml`, `timeout-minutes: 4`).
-- **Node 24-Native Workflows, `v0.3.0` Release & Man Pages (Zero Deprecation Warnings)**: Upgraded `actions/checkout@v7`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`, `actions/upload-artifact@v7`, and `actions/download-artifact@v8` (`dtolnay/rust-toolchain@stable` is a pure `composite` shell action with no Node.js runtime, requiring no `nvm`). Verified **0 annotations / 0 Node 20 warnings** across `v0.3.0` Release (`53070890216`, `41` assets), `releases.html`, updated `xmrs(1)`/`xmrs(5)` (`nroff -man` clean), CI Run `53072614825`, and Pages Run `53072614837`.
+- **Node 24 (`nvm.sh`), SCSS, HTML5 + WASM & Multi-Arch LLVM ASM Verification**:
+  - `docs/scss/` modular Dart Sass (`sass` + `nvm.sh` Node 24) compiled to `docs/style.css`; verified **`96/96`** headless Chromium viewport checks (`240px`..`1920px`, HTML 1.0–5 + `wasm.html`, `0` overflow).
+  - **HTML5 + WASM GitHub Pages Build (`src/wasm.rs` → `docs/wasm/xmrs.wasm`, `docs/wasm.html`)** vs **Native Rust/LLVM ASM** (`llvm-asm-perf-check`: `90,551`-line `x86_64` ASM, `31.25×` `opt-level=0→3` speedup, `v0.3.0` ELF parity, `1 ns` H100/H200 & `4 s` RTX/iGPU/CPU caps) verified in CI Run `53079509108` (`6/6` jobs green) and Pages Run `53079509198`.

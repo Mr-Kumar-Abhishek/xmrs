@@ -12,8 +12,8 @@
     <p><a href="#home">Back</a></p>
   </card>
   <card id="cocomo" title="xmrs COCOMO">
-    <p>Core Rust: 9,664 SLOC (25 files) - $186,107 USD Classical / $401,010 Nominal</p>
-    <p>Full Deliverable: 11,902 SLOC (55 files) - $234,015 USD Classical / $504,240 Nominal</p>
+    <p>Core Rust: 9,838 SLOC (26 files) - $189,795 USD Classical / $408,957 Nominal</p>
+    <p>Full Deliverable: 12,587 SLOC (64 files) - $248,868 USD Classical / $536,244 Nominal</p>
     <p><a href="#home">Back</a></p>
   </card>
   <card id="hardware" title="xmrs Hardware">
