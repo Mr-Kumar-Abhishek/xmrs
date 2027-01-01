@@ -1,0 +1,58 @@
+@use 'variables' as v;
+
+@media (max-width: v.$bp-tablet) {
+  table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: v.$bp-mobile) {
+  .card {
+    padding: 0.8rem;
+  }
+  nav {
+    gap: 0.4rem;
+    a {
+      font-size: 0.82rem;
+      padding: 0.3rem 0.55rem;
+      min-height: 36px;
+    }
+  }
+  th, td {
+    padding: 0.38rem 0.5rem;
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: v.$bp-tiny) {
+  .wrap {
+    padding: 0.5rem;
+  }
+  .card {
+    padding: 0.65rem;
+  }
+  nav a {
+    font-size: 0.78rem;
+    padding: 0.25rem 0.45rem;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .card {
+    background: #fff;
+    border-color: #999;
+  }
+  nav {
+    display: none;
+  }
+  a {
+    color: #000;
+    text-decoration: underline;
+  }
+}

@@ -4,3 +4,5 @@ Cargo.lock
 *~
 .DS_Store
 docs/downloads/
+node_modules/
+docs/style.css.map

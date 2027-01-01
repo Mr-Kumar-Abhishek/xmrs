@@ -216,3 +216,39 @@ Measured on GitHub Actions `ubuntu-latest` (`rustc 1.101.0`, `cargo 1.101.0`) in
 - `effective_max_run_secs(selected, detected, override_secs, strict_hopper)` computes the minimum across any Hopper limit (`4s` default or `2s` when `strict_hopper` is true) and any explicit `--max-run-secs` override.
 - **COCOMO Reporting**: `COCOMO_REPORT.md` and `docs/cocomo.html` track SLOC and **USD-only** COCOMO II.2000 & COCOMO 81 estimates without AI-tools calibration.
 - **Text-Browser & Man Page Verification**: Validate HTML pages with `lynx -dump`, `w3m -dump`, `links -dump`, and `elinks -dump`; keep `man/xmrs.1` and `man/xmrs.5` identical to `docs/xmrs.1` and `docs/xmrs.5`.
+
+---
+
+## 9. SCSS & Web Portal Development Workflow
+
+The `docs/` GitHub Pages portal uses **Dart Sass** (`sass` npm package, configured as a `private: true` Node.js toolchain in `package.json` with `.nvmrc` pinned to **Node 24**) to transpile modular SCSS partials into `docs/style.css`, while keeping `Cargo.toml` 100% dependency-free.
+
+### 9.1 SCSS Module Graph (`docs/scss/`)
+
+| File | Role |
+| :--- | :--- |
+| `docs/scss/style.scss` | Entrypoint composing all partials with `@use` |
+| `docs/scss/_variables.scss` | Breakpoint variables (`$bp-tablet: 768px`, `$bp-mobile: 640px`, `$bp-tiny: 320px`) & `:root` CSS custom properties |
+| `docs/scss/_base.scss` | Box-sizing reset, `overflow-x: clip`, fluid `clamp()` typography, word wrapping, link focus/hover states |
+| `docs/scss/_layout.scss` | `.wrap`, `header`, `nav` / `nav a`, `.grid`, `.card`, and `footer` |
+| `docs/scss/_components.scss` | `.stat`, `.badge`, `.ok`, `pre`, `table`, and `th`/`td` |
+| `docs/scss/_responsive.scss` | `@media` breakpoints (`$bp-tablet`, `$bp-mobile`, `$bp-tiny`) & `@media print` |
+| `docs/style.css` | Transpiled compressed output linked by all 11 HTML5 documentation pages |
+
+### 9.2 Local Development Commands (`nvm.sh`)
+
+```bash
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+. "$NVM_DIR/nvm.sh"
+nvm install && nvm use   # activates Node 24 from .nvmrc
+npm ci                   # installs dart-sass from package-lock.json
+npm run watch:css        # live-recompiles docs/scss/style.scss -> docs/style.css + source map
+npm run build:css:dev    # one-shot expanded CSS + source map for debugging
+npm run build:css        # one-shot compressed CSS (--no-source-map) for production/Pages
+```
+
+### 9.3 CI/CD & GitHub Pages Transpilation Pipeline
+
+- **GitHub Pages (`.github/workflows/pages.yml`)**: Before `actions/upload-pages-artifact@v5`, the workflow sources `$NVM_DIR/nvm.sh` (installing `nvm-sh/nvm` `v0.40.3` if absent), runs `nvm install && nvm use` (Node 24 from `.nvmrc`), `npm ci`, and `npm run build:css` so the deployed `style.css` is always freshly transpiled from `docs/scss/`.
+- **CI Validation (`.github/workflows/ci.yml`)**: The `scss-build` job sources `nvm.sh`, activates Node 24 from `.nvmrc`, runs `npm ci`, validates both `npm run build:css:dev` (with source map) and `npm run build:css` (`--style=compressed`), and verifies `test -s docs/style.css` on every push and PR (`timeout-minutes: 4`, zero Node 20 deprecation warnings).
+- **Responsive & Legacy Matrix**: Verified across 15 HTML pages × 6 viewports (`240px`, `320px`, `375px`, `768px`, `1280px`, `1920px` = 90 headless Chromium checks, `0` horizontal overflow), legacy HTML 1.0–4.01 (`html1.html`–`html4.html`), and WML 1.1 (`index.wml` validated with `xmllint --noout`).

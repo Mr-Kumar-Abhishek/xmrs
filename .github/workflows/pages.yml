@@ -30,6 +30,23 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
+      - name: Setup Node 24 via nvm.sh & transpile SCSS
+        shell: bash
+        run: |
+          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+          if [ ! -s "$NVM_DIR/nvm.sh" ]; then
+            curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+          fi
+          . "$NVM_DIR/nvm.sh"
+          nvm install
+          nvm use
+          node -v
+          npm -v
+          npm ci
+          npm run build:css
+          test -s docs/style.css
+          ls -lh docs/style.css
+
       - name: Fetch compiled v0.3.0 builds from GitHub Releases via gh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

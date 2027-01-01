@@ -135,3 +135,31 @@ jobs:
             echo "=== Building SHAKTI RISC-V $target ==="
             cargo build --release --lib --no-default-features --target "$target"
           done
+
+  scss-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node 24 via nvm.sh & validate SCSS transpilation
+        shell: bash
+        run: |
+          export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+          if [ ! -s "$NVM_DIR/nvm.sh" ]; then
+            curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+          fi
+          . "$NVM_DIR/nvm.sh"
+          nvm install
+          nvm use
+          node -v
+          npm -v
+          npm ci
+          npm run build:css:dev
+          test -s docs/style.css
+          test -s docs/style.css.map
+          npm run build:css
+          rm -f docs/style.css.map
+          test -s docs/style.css
+          ls -lh docs/style.css

@@ -144,6 +144,16 @@
         <li><strong>CI/CD &amp; Security:</strong> TDD stages (<code>cargo test --lib</code>, <code>cargo test --test integration</code>, <code>cargo test --doc</code>), release builds, 10 legacy CPU (4-bit..64-bit) &amp; GPU smoke benchmarks, 7 Linux multi-arch targets, 2 <code>#![no_std]</code> embedded targets (<code>thumbv6m-none-eabi</code>, <code>riscv32i-unknown-none-elf</code>), SHAKTI RISC-V builds, and <code>gitleaks</code> checks run with <code>timeout-minutes: 4</code>.</li>
       </ul>
     </section>
+
+    <section class="card">
+      <h2>8. SCSS &amp; Web Portal Development Workflow</h2>
+      <p>The <code>docs/</code> portal uses <strong>Dart Sass</strong> (<code>sass</code> in <code>package.json</code>, pinned to Node 24 via <code>.nvmrc</code>) to transpile modular <code>@use</code> partials in <code>docs/scss/</code> into <code>docs/style.css</code> while keeping <code>Cargo.toml</code> zero-dependency.</p>
+      <ul>
+        <li><strong>Partials (<code>docs/scss/</code>):</strong> <code>style.scss</code> composes <code>_variables.scss</code>, <code>_base.scss</code>, <code>_layout.scss</code>, <code>_components.scss</code>, and <code>_responsive.scss</code> (<code>768px</code>, <code>640px</code>, <code>320px</code>, and <code>print</code>).</li>
+        <li><strong>Local Dev (<code>nvm.sh</code>):</strong> Source <code>$NVM_DIR/nvm.sh</code>, run <code>nvm install &amp;&amp; nvm use</code> (Node 24 from <code>.nvmrc</code>) &amp;&amp; <code>npm ci</code>, then <code>npm run watch:css</code> (expanded + source map), <code>npm run build:css:dev</code>, or <code>npm run build:css</code> (compressed for Pages).</li>
+        <li><strong>CI &amp; GitHub Pages:</strong> <code>.github/workflows/pages.yml</code> and the <code>scss-build</code> job in <code>.github/workflows/ci.yml</code> source <code>nvm.sh</code> (<code>nvm install &amp;&amp; nvm use</code> Node 24), run <code>npm ci</code>, and validate/transpile <code>docs/scss/style.scss</code> &rarr; <code>docs/style.css</code> before deploying <code>docs/</code>.</li>
+      </ul>
+    </section>
   </div>
 </body>
 </html>

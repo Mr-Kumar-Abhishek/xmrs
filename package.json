@@ -1,0 +1,17 @@
+{
+  "name": "xmrs-docs",
+  "version": "0.3.0",
+  "private": true,
+  "description": "SCSS transpilation and documentation web portal toolchain for xmrs",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build:css": "sass docs/scss/style.scss docs/style.css --style=compressed --no-source-map",
+    "build:css:dev": "sass docs/scss/style.scss docs/style.css --style=expanded --source-map",
+    "watch:css": "sass --watch docs/scss/style.scss:docs/style.css --style=expanded --source-map"
+  },
+  "devDependencies": {
+    "sass": "^1.86.0"
+  }
+}
