@@ -220,6 +220,30 @@ Measured on GitHub Actions `ubuntu-latest` (`rustc 1.101.0`, `cargo 1.101.0`, `-
 | `frontech-gpu` | Frontech Onboard | `max_run=4s` | 0.0168s | **954.78 H/s** |
 | `hcl-gpu` | HCL Onboard | `max_run=4s` | 0.0167s | **957.93 H/s** |
 
+### 6.4 Multi-Arch LLVM ASM Verification & Performance Comparison (`opt-level=0` vs `opt-level=3` & `v0.3.0` vs `main`, CI Run `53079247262`)
+
+#### Multi-Arch LLVM ASM & IR Emission (`--emit=asm,llvm-ir`)
+
+| Target | Scope | Emitted Artifact | Lines | Size (bytes) |
+| :--- | :--- | :--- | ---: | ---: |
+| `x86_64-unknown-linux-gnu` | `std` lib | `.s` ASM (`aesni_insns=2`) | 90,551 | 2,304,067 |
+| `x86_64-unknown-linux-gnu` | `std` lib | `.ll` LLVM IR | 94,020 | 6,401,218 |
+| `aarch64-unknown-linux-gnu` | `#![no_std]` | `.s` ASM | 19,146 | 523,863 |
+| `riscv64gc-unknown-linux-gnu` | `#![no_std]` | `.s` ASM | 26,111 | 655,038 |
+| `riscv32imac-unknown-none-elf` | `#![no_std]` (SHAKTI E) | `.s` ASM | 24,690 | 626,061 |
+| `thumbv6m-none-eabi` | `#![no_std]` (Cortex-M0+) | `.s` ASM | 32,238 | 724,490 |
+
+#### LLVM Optimization Speedup (`opt-level=0` vs `opt-level=3`) & Previous `v0.3.0` Release Parity
+
+| Build / Version | Workload (`-a cn-pico -t 2`) | Elapsed (s) | Measured Speed (`H/s`) | Notes |
+| :--- | :--- | ---: | ---: | :--- |
+| Debug (`opt-level=0`, `main`) | `--bench=16` (`WorkerPool`) | 0.6221s | **25.72 H/s** | Unoptimized baseline |
+| Release (`opt-level=3`, `main`) | `--bench=16` (`WorkerPool`, `4s` cap) | 0.0199s | **803.82 H/s** | **31.25× LLVM speedup** |
+| Previous `v0.3.0` (`x86_64` ELF) | `--bench=16` (`aesni_insns=2` via `objdump`) | 0.0199s | **803.95 H/s** | Parity with `main` |
+| Debug (`opt-level=0`, `main`) | `--cpu-arch=intel4004 --bench=64` | 0.0005s | **140,423.55 H/s** | 4-bit `#![no_std]` |
+| Release (`opt-level=3`, `main`) | `--cpu-arch=intel4004 --bench=64` (`4s` cap) | 0.0002s | **273,368.76 H/s** | **1.95× LLVM speedup** |
+| Previous `v0.3.0` (`x86_64` ELF) | `--cpu-arch=intel4004 --bench=64` | 0.0002s | **286,917.03 H/s** | Parity with `main` |
+
 ---
 
 ## 7. Verified CI/CD Run Results & Test Execution Ledger
@@ -233,6 +257,9 @@ Measured on GitHub Actions `ubuntu-latest` (`rustc 1.101.0`, `cargo 1.101.0`, `-
 
 | Run ID | Workflow | Commit | Outcome | Details |
 | :--- | :--- | :--- | :--- | :--- |
+| `53079247262` | `CI` | `0d1eef2` | **success** | All 6 jobs (`llvm-asm-perf-check` `39s`, `test-and-build` `32s`, `multi-arch-check` `30s`, `wasm-gh-pages-build` `21s`, `shakti-riscv-build` `20s`, `scss-build` `8s`) |
+| `53078830005` | `CI` | `80508c5` | **success** | Verified `wasm.html` + all 5 CI jobs (`29s` max) |
+| `53078829985` | `Deploy GitHub Pages` | `80508c5` | **success** | Deployed interactive `wasm.html` (`HTTP/2 200`, live `WASM Loaded`) |
 | `53077254489` | `CI` | `d6de0d2` | **success** | `test-and-build` (26s: `32/32` unit, `15/15` integration, LLVM ASM `90,551` lines, `1ns` H100/H200, `4s` CPU/RTX/Intel Iris/AMD Radeon iGPU), `wasm-gh-pages-build` (20s), `shakti-riscv-build` (19s), `multi-arch-check` (37s), `scss-build` (8s) |
 | `53077254448` | `Deploy GitHub Pages` | `d6de0d2` | **success** | Built `docs/wasm/xmrs.wasm` (`8.4 KB`), transpiled SCSS (`sass` + `nvm.sh`), deployed `v0.3.0` portal |
 | `53075583134` | `CI` | `1617cfc` | **success** | `scss-build` (`9s`), `test-and-build` (`24s`), `shakti-riscv-build` (`19s`), `multi-arch-check` (`36s`) |

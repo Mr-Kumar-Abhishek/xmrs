@@ -142,6 +142,21 @@
           <tr><td><code>--gpu-model=frontech-gpu</code> / <code>hcl-gpu</code></td><td>OEM Onboard GPUs</td><td><code>4s</code></td><td>0.0168s / 0.0167s</td><td><strong>954.78 / 957.93 H/s</strong></td></tr>
         </tbody>
       </table>
+
+      <h3>LLVM ASM Multi-Arch &amp; Performance (<code>opt-level=0</code> vs <code>opt-level=3</code> &amp; <code>v0.3.0</code> vs <code>main</code>, Run <code>53079247262</code>)</h3>
+      <table>
+        <thead><tr><th>Check / Target</th><th>Scope / Workload</th><th>Metric / ASM Lines</th><th>Measured Result</th></tr></thead>
+        <tbody>
+          <tr><td><code>x86_64-unknown-linux-gnu</code></td><td><code>std</code> ASM + LLVM IR</td><td>90,551 <code>.s</code> / 94,020 <code>.ll</code> lines</td><td><code>2.3 MB</code> ASM (<code>aesni_insns=2</code>)</td></tr>
+          <tr><td><code>aarch64-unknown-linux-gnu</code></td><td><code>#![no_std]</code> ASM</td><td>19,146 lines (523 KB)</td><td>Verified non-empty</td></tr>
+          <tr><td><code>riscv64gc-unknown-linux-gnu</code></td><td><code>#![no_std]</code> ASM</td><td>26,111 lines (655 KB)</td><td>Verified non-empty</td></tr>
+          <tr><td><code>riscv32imac-unknown-none-elf</code></td><td><code>#![no_std]</code> (SHAKTI E)</td><td>24,690 lines (626 KB)</td><td>Verified non-empty</td></tr>
+          <tr><td><code>thumbv6m-none-eabi</code></td><td><code>#![no_std]</code> (Cortex-M0+)</td><td>32,238 lines (724 KB)</td><td>Verified non-empty</td></tr>
+          <tr><td><code>opt-level=0</code> vs <code>opt-level=3</code></td><td><code>cn-pico --bench=16 -t 2</code></td><td>0.6221s vs 0.0199s</td><td><strong>25.72 &rarr; 803.82 H/s (31.25&times;)</strong></td></tr>
+          <tr><td>Previous <code>v0.3.0</code> vs <code>main</code></td><td><code>cn-pico --bench=16</code> (<code>objdump</code>)</td><td><code>aesni_insns=2</code></td><td><strong>803.95 vs 803.82 H/s</strong> (parity)</td></tr>
+          <tr><td><code>intel4004</code> (<code>opt=0</code> / <code>opt=3</code> / <code>v0.3.0</code>)</td><td><code>--cpu-arch=intel4004 --bench=64</code></td><td>0.0005s / 0.0002s / 0.0002s</td><td><strong>140.4k / 273.4k / 286.9k H/s</strong></td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="card">
@@ -149,6 +164,9 @@
       <table>
         <thead><tr><th>Run ID</th><th>Workflow</th><th>Commit</th><th>Status</th><th>Verified Coverage</th></tr></thead>
         <tbody>
+          <tr><td><a href="https://github.com/Mr-Kumar-Abhishek/xmrs/actions/runs/53079247262"><code>53079247262</code></a></td><td>CI</td><td><code>0d1eef2</code></td><td class="ok">success</td><td>All 6 jobs (<code>llvm-asm-perf-check</code> 39s, <code>test-and-build</code> 32s, <code>multi-arch-check</code> 30s, <code>wasm-gh-pages-build</code> 21s, <code>shakti-riscv-build</code> 20s, <code>scss-build</code> 8s)</td></tr>
+          <tr><td><a href="https://github.com/Mr-Kumar-Abhishek/xmrs/actions/runs/53078830005"><code>53078830005</code></a></td><td>CI</td><td><code>80508c5</code></td><td class="ok">success</td><td>Verified <code>wasm.html</code> + all 5 CI jobs</td></tr>
+          <tr><td><a href="https://github.com/Mr-Kumar-Abhishek/xmrs/actions/runs/53078829985"><code>53078829985</code></a></td><td>Deploy GitHub Pages</td><td><code>80508c5</code></td><td class="ok">success</td><td>Deployed interactive <code>wasm.html</code> (live <code>WASM Loaded</code>)</td></tr>
           <tr><td><a href="https://github.com/Mr-Kumar-Abhishek/xmrs/actions/runs/53077254489"><code>53077254489</code></a></td><td>CI</td><td><code>d6de0d2</code></td><td class="ok">success</td><td><code>test-and-build</code> (26s: 32/32 unit, 15/15 integr., LLVM ASM 90,551 lines, <code>1ns</code> H100/H200, <code>4s</code> CPU/RTX/Intel Iris/AMD iGPU), <code>wasm-gh-pages-build</code> (20s), <code>shakti-riscv-build</code> (19s), <code>multi-arch-check</code> (37s), <code>scss-build</code> (8s)</td></tr>
           <tr><td><a href="https://github.com/Mr-Kumar-Abhishek/xmrs/actions/runs/53077254448"><code>53077254448</code></a></td><td>Deploy GitHub Pages</td><td><code>d6de0d2</code></td><td class="ok">success</td><td>Built <code>docs/wasm/xmrs.wasm</code> (8.4 KB), transpiled SCSS (<code>nvm.sh</code> + <code>sass</code>), deployed portal</td></tr>
           <tr><td><a href="https://github.com/Mr-Kumar-Abhishek/xmrs/actions/runs/53075583134"><code>53075583134</code></a></td><td>CI</td><td><code>1617cfc</code></td><td class="ok">success</td><td><code>scss-build</code> (9s), <code>test-and-build</code> (24s), <code>shakti-riscv-build</code> (19s), <code>multi-arch-check</code> (36s)</td></tr>
