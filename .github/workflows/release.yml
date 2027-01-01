@@ -45,7 +45,7 @@ jobs:
             pkg: "gcc-s390x-linux-gnu libc6-dev-s390x-cross"
             linker_env: "CARGO_TARGET_S390X_UNKNOWN_LINUX_GNU_LINKER=s390x-linux-gnu-gcc"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -71,7 +71,7 @@ jobs:
           cp man/xmrs.1 man/xmrs.5 "dist/${PKG}/man/"
           tar -C dist -czf "${PKG}.tar.gz" "${PKG}"
           sha256sum "${PKG}.tar.gz" > "${PKG}.tar.gz.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-linux-${{ matrix.target }}
           path: |
@@ -82,7 +82,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
@@ -100,7 +100,7 @@ jobs:
             tar -C dist -czf "${PKG}.tar.gz" "${PKG}"
             shasum -a 256 "${PKG}.tar.gz" > "${PKG}.tar.gz.sha256"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-macos
           path: |
@@ -118,7 +118,7 @@ jobs:
           - i686-pc-windows-msvc
           - aarch64-pc-windows-msvc
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -136,7 +136,7 @@ jobs:
           Compress-Archive -Path "dist/$pkg" -DestinationPath "$pkg.zip" -Force
           $hash = (Get-FileHash "$pkg.zip" -Algorithm SHA256).Hash.ToLower()
           "$hash  $pkg.zip" | Out-File -Encoding ascii "$pkg.zip.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-windows-${{ matrix.target }}
           path: |
@@ -155,7 +155,7 @@ jobs:
           - riscv32i-unknown-none-elf
           - wasm32-unknown-unknown
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -171,7 +171,7 @@ jobs:
           cp Cargo.toml README.md "dist/${PKG}/"
           tar -C dist -czf "${PKG}.tar.gz" "${PKG}"
           sha256sum "${PKG}.tar.gz" > "${PKG}.tar.gz.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-nostd-${{ matrix.target }}
           path: |
@@ -192,7 +192,7 @@ jobs:
           - class: iclass
             target: riscv64gc-unknown-none-elf
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -208,7 +208,7 @@ jobs:
           cp Cargo.toml README.md "dist/${PKG}/"
           tar -C dist -czf "${PKG}.tar.gz" "${PKG}"
           sha256sum "${PKG}.tar.gz" > "${PKG}.tar.gz.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-shakti-${{ matrix.class }}-${{ matrix.target }}
           path: |
@@ -220,8 +220,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true

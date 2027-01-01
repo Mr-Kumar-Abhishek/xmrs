@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 4
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install latest stable Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -71,7 +71,7 @@ jobs:
     timeout-minutes: 4
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install latest stable Rust toolchain + 32/64/embedded CISC & RISC targets
         uses: dtolnay/rust-toolchain@stable
@@ -115,7 +115,7 @@ jobs:
     timeout-minutes: 4
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install latest stable Rust toolchain + IIT Madras SHAKTI RISC-V targets
         uses: dtolnay/rust-toolchain@stable
