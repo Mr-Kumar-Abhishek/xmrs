@@ -101,7 +101,7 @@
   <div class="wrap">
     <header>
       <h1>xmrs — Pure-Rust Port of XMRig (v6.27.0)</h1>
-      <p>Zero-dependency Rust (<code>edition = "2021"</code>, <code>std</code> + <code>#![no_std]</code> core) supporting <strong>84 CPUs</strong> (2-bit to 64-bit CISC &amp; RISC, historical mainframes, smartphone SoCs, Amiga, Atari, Frontech, HCL, IIT Madras SHAKTI RISC-V) and <strong>32 GPUs</strong> (Intel &amp; AMD iGPUs, Amiga/Atari chipsets, mobile GPUs, NVIDIA H100/H200/B200).</p>
+      <p>Zero-dependency Rust (<code>edition = "2021"</code>, <code>std</code> + <code>#![no_std]</code> core) supporting <strong>126 CPUs</strong> (2-bit to 64-bit CISC &amp; RISC, 42 legacy processors from 4-bit onwards, historical mainframes, smartphone SoCs, Amiga, Atari, Frontech, HCL, IIT Madras SHAKTI RISC-V) and <strong>32 GPUs</strong> (Intel &amp; AMD iGPUs, Amiga/Atari chipsets, mobile GPUs, NVIDIA H100/H200/B200).</p>
       <nav aria-label="Primary Navigation">
         <a href="user-guide.html">User Guide</a>
         <a href="developer-guide.html">Developer Guide</a>
@@ -127,8 +127,8 @@
     <section class="grid" aria-label="Highlights">
       <article class="card">
         <h2>CPU Coverage</h2>
-        <div class="stat">84 Architectures</div>
-        <p>2-bit, 4-bit, 8-bit, 16-bit, 32-bit, and 64-bit CISC &amp; RISC, 20 historical CPUs (ENIAC, IBM 360, VAX, Alpha, Cray, Itanium), 15 smartphone SoCs (MediaTek, ARM Cortex, Snapdragon, Exynos, Tensor, Kirin, UNISOC, Apple A-Series), Amiga, Atari, Frontech, HCL, and IIT Madras SHAKTI RISC-V (E/C/I-Class).</p>
+        <div class="stat">126 Architectures</div>
+        <p>2-bit to 64-bit CISC &amp; RISC, 42 legacy processors from 4-bit onwards (i4040, PPS-4, Am2901, 8008, 6809, PACE, H8, Nova, M88k, Am29k, TriCore, R4000, UltraSPARC), 20 historical CPUs, 15 smartphone SoCs, Amiga, Atari, Frontech, HCL, and IIT Madras SHAKTI RISC-V (E/C/I-Class).</p>
       </article>
       <article class="card">
         <h2>GPU Coverage</h2>
@@ -142,8 +142,8 @@
       </article>
       <article class="card">
         <h2>COCOMO II.2000 (USD)</h2>
-        <div class="stat">$171,400 USD</div>
-        <p>Classical Calibrated (<code>8,967</code> SLOC across 25 Rust files, 15.23 PM, 2,314.3 hrs; +$82,245 vs. baseline). Nominal: $369,321 USD. Verified clean by <code>gitleaks</code> (0 leaks).</p>
+        <div class="stat">$186,107 USD</div>
+        <p>Classical Calibrated (<code>9,664</code> SLOC across 25 Rust files, 16.53 PM, 2,512.9 hrs; +$96,952 vs. baseline). Nominal: $401,010 USD. Verified clean by <code>gitleaks</code> (0 leaks).</p>
       </article>
     </section>
 
@@ -178,10 +178,10 @@
           <tr><th>Model</th><th>Effort (PM)</th><th>Hours</th><th>Schedule (mo)</th><th>Est. Cost (USD)</th></tr>
         </thead>
         <tbody>
-          <tr><td>Basic COCOMO 81 — Organic</td><td>24.02</td><td>3,650.3</td><td>8.37</td><td>$270,347</td></tr>
-          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>35.00</td><td>5,320.2</td><td>8.68</td><td>$394,018</td></tr>
-          <tr><td>COCOMO II.2000 — Nominal</td><td>32.81</td><td>4,986.7</td><td>11.13</td><td>$369,321</td></tr>
-          <tr><td><strong>COCOMO II.2000 — Classical Calibrated</strong></td><td><strong>15.23</strong></td><td><strong>2,314.3</strong></td><td><strong>8.72</strong></td><td><strong>$171,400</strong></td></tr>
+          <tr><td>Basic COCOMO 81 — Organic</td><td>25.98</td><td>3,948.8</td><td>8.62</td><td>$292,453</td></tr>
+          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>38.06</td><td>5,785.5</td><td>8.94</td><td>$428,477</td></tr>
+          <tr><td>COCOMO II.2000 — Nominal</td><td>35.62</td><td>5,414.6</td><td>11.43</td><td>$401,010</td></tr>
+          <tr><td><strong>COCOMO II.2000 — Classical Calibrated</strong></td><td><strong>16.53</strong></td><td><strong>2,512.9</strong></td><td><strong>8.95</strong></td><td><strong>$186,107</strong></td></tr>
         </tbody>
       </table>
       <p><a href="cocomo.html">View full USD COCOMO report &rarr;</a></p>

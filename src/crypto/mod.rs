@@ -17,10 +17,26 @@ pub mod randomx;
 #[cfg(feature = "std")]
 pub mod superscalar;
 
-pub use micro::micro_pow_hash;
+pub use micro::{micro_pow_hash, micro_pow_hash_for_arch};
 
 #[cfg(feature = "std")]
 use crate::algorithm::{AlgorithmFamily, AlgorithmId};
+#[cfg(feature = "std")]
+use crate::arch::CpuArch;
+
+#[cfg(feature = "std")]
+pub fn hash_blob_for_arch(
+    algo: AlgorithmId,
+    blob: &[u8],
+    seed: &[u8; 32],
+    arch: CpuArch,
+) -> [u8; 32] {
+    if arch.exec_profile().supports_full_cn {
+        hash_blob(algo, blob, seed)
+    } else {
+        micro_pow_hash_for_arch(blob, arch)
+    }
+}
 
 #[cfg(feature = "std")]
 pub fn hash_blob(algo: AlgorithmId, blob: &[u8], seed: &[u8; 32]) -> [u8; 32] {

@@ -48,17 +48,22 @@
         <tbody>
           <tr><td><code>T-01</code></td><td><code>algorithm.rs</code></td><td>Canonical names, aliases (<code>rx/0</code>, <code>cn/r</code>, <code>cn-pico</code>), invalid names, L3 sizes</td></tr>
           <tr><td><code>T-02</code></td><td><code>json.rs</code></td><td>Object/array/number/string/escape parsing and round-trip serialization</td></tr>
-          <tr><td><code>T-03</code></td><td><code>config.rs</code></td><td>Parse <code>config.json</code>, CLI flag overrides, pool failover list, <code>--gpu-model</code>, <code>--hopper-2s</code></td></tr>
+          <tr><td><code>T-03</code></td><td><code>config.rs</code></td><td>Parse <code>config.json</code>, CLI flag overrides, pool failover list, <code>--cpu-arch</code>, <code>--gpu-model</code>, <code>--hopper-2s</code></td></tr>
           <tr><td><code>T-04</code></td><td><code>job.rs</code></td><td>4-byte &amp; 8-byte target expansion, <code>to_diff</code>, nonce write at offset 39, <code>meets_target</code></td></tr>
           <tr><td><code>T-05</code></td><td><code>crypto/keccak.rs</code></td><td><code>keccak256("")</code> and <code>keccak256("abc")</code> reference vectors</td></tr>
           <tr><td><code>T-06</code></td><td><code>crypto/blake2b.rs</code></td><td>RFC 7693 <code>blake2b-512("")</code> and <code>blake2b-256("abc")</code> reference vectors</td></tr>
-          <tr><td><code>T-07</code></td><td><code>crypto/aes.rs</code></td><td>FIPS 197 Appendix B AES-128 encryption vector</td></tr>
-          <tr><td><code>T-08</code></td><td><code>crypto/cryptonight.rs</code></td><td><code>cn/0</code>, <code>cn/1</code>, <code>cn/2</code>, <code>cn-pico</code> determinism &amp; nonce sensitivity</td></tr>
-          <tr><td><code>T-09</code></td><td><code>crypto/randomx.rs</code></td><td><code>rx/0</code> seed cache determinism, seed sensitivity, VM determinism</td></tr>
-          <tr><td><code>T-10</code></td><td><code>stratum.rs</code></td><td>Mock loopback TCP pool: <code>login</code> &rarr; <code>job</code> &rarr; <code>submit</code> &rarr; <code>OK</code> ack</td></tr>
-          <tr><td><code>T-11</code></td><td><code>worker.rs</code></td><td>Multi-threaded worker pool finds valid share below easy target</td></tr>
-          <tr><td><code>T-12</code></td><td><code>api.rs</code></td><td>Loopback HTTP <code>GET /2/summary</code> (open &amp; Bearer token 401/200)</td></tr>
-          <tr><td><code>T-13</code></td><td><code>xmrs</code> CLI &amp; Hardware</td><td><code>--version</code>, <code>--help</code>, <code>--arch-info</code> (81 CPUs), <code>--gpu-info</code> (32 GPUs), <code>--bench</code>, 4s/2s Hopper cap</td></tr>
+          <tr><td><code>T-07</code></td><td><code>crypto/aes.rs</code></td><td>FIPS 197 Appendix B AES-128, HW AES-NI / ARMv8 Crypto vs software round-for-round parity</td></tr>
+          <tr><td><code>T-08</code></td><td><code>crypto/cryptonight.rs</code></td><td>Official Monero/XMRig vectors (<code>cn/0</code>, <code>cn/1</code>, <code>cn/2</code>, <code>cn-lite/1</code>, <code>cn-pico</code>) &amp; nonce sensitivity</td></tr>
+          <tr><td><code>T-09</code></td><td><code>crypto/randomx.rs</code></td><td>Official <code>rx/0</code> light-mode test vector, cache determinism, VM determinism</td></tr>
+          <tr><td><code>T-10</code></td><td><code>stratum.rs</code></td><td>Mock loopback TCP pool: <code>login</code> &rarr; <code>job</code> &rarr; <code>submit</code> &rarr; <code>OK</code> ack, failover &amp; keepalive</td></tr>
+          <tr><td><code>T-11</code></td><td><code>worker.rs</code></td><td>Multi-threaded worker pool finds valid share below easy target, huge-pages &amp; shared <code>RandomXCache</code></td></tr>
+          <tr><td><code>T-12</code></td><td><code>api.rs</code></td><td>Loopback HTTP <code>GET /2/summary</code>, <code>/2/backends</code>, <code>/1/config</code> (open, restricted 403, Bearer 401/200)</td></tr>
+          <tr><td><code>T-13</code></td><td><code>xmrs</code> CLI &amp; Hardware</td><td><code>--version</code>, <code>--help</code>, <code>--arch-info</code> (126 CPUs), <code>--gpu-info</code> (32 GPUs), <code>--cpu-arch</code> (4-bit..64-bit), <code>--bench</code>, 4s/2s Hopper cap</td></tr>
+          <tr><td><code>T-14</code></td><td><code>crypto/extra_hashes.rs</code></td><td>NIST SHA-3 finalist vectors: <code>blake256</code>, <code>groestl256</code>, <code>jh256</code>, <code>skein256</code></td></tr>
+          <tr><td><code>T-15</code></td><td><code>crypto/argon2.rs</code></td><td>RFC 9106 Section 5.1 Argon2d KAT vector &amp; <code>chukwa</code>/<code>chukwav2</code>/<code>wrkz</code> hashing</td></tr>
+          <tr><td><code>T-16</code></td><td><code>crypto/kawpow.rs</code></td><td>ProgPoW 0.9.4 / KawPow deterministic hash &amp; nonce sensitivity</td></tr>
+          <tr><td><code>T-17</code></td><td><code>crypto/micro.rs</code> &amp; <code>arch.rs</code></td><td><code>#![no_std]</code> width/endian-aware hashing across 126 CPUs (2/4/8/16/32/64-bit) &amp; <code>CpuFeatures</code></td></tr>
+          <tr><td><code>T-18</code></td><td><code>gpu_runtime.rs</code> &amp; CI/CD</td><td>Dynamic <code>libOpenCL</code>/<code>libcuda</code> probing, <code>cargo test --lib</code>, <code>--test integration</code>, <code>--doc</code>, <code>multi-arch-check</code>, <code>shakti-riscv-build</code></td></tr>
         </tbody>
       </table>
     </section>

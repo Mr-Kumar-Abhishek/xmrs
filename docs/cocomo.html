@@ -40,7 +40,7 @@
       <ul>
         <li><strong>Project:</strong> xmrs (Pure-Rust port of XMRig v6.27.0)</li>
         <li><strong>Files:</strong> 25 Rust files (<code>src/**/*.rs</code>, <code>tests/*.rs</code>; <strong>+5</strong> files vs. 20-file baseline)</li>
-        <li><strong>Total Lines / Blank / Comments / SLOC:</strong> 9,751 / 682 / 102 / <strong>8,967</strong> (<code>K = 8.967</code>, <strong>+4,018 SLOC / +81.2%</strong> vs. <code>4,949</code> baseline)</li>
+        <li><strong>Total Lines / Blank / Comments / SLOC:</strong> 10,462 / 697 / 101 / <strong>9,664</strong> (<code>K = 9.664</code>, <strong>+4,715 SLOC / +95.3%</strong> vs. <code>4,949</code> baseline)</li>
         <li><strong>Currency:</strong> USD only (<code>$11,257.20</code> per Person-Month, <code>152</code> hrs/PM)</li>
       </ul>
     </section>
@@ -52,21 +52,21 @@
           <tr><th>Model</th><th>Effort E (PM)</th><th>Hours (@152 h/PM)</th><th>Schedule T (mo)</th><th>Team P</th><th>Est. Cost (USD)</th><th>Cost Added (vs. 4,949 SLOC)</th></tr>
         </thead>
         <tbody>
-          <tr><td>Basic COCOMO 81 — Organic</td><td>24.02</td><td>3,650.3</td><td>8.37</td><td>2.87</td><td>$270,347</td><td>+$125,508</td></tr>
-          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>35.00</td><td>5,320.2</td><td>8.68</td><td>4.03</td><td>$394,018</td><td>+$191,524</td></tr>
-          <tr><td>COCOMO II.2000 — Nominal</td><td>32.81</td><td>4,986.7</td><td>11.13</td><td>2.95</td><td>$369,321</td><td>+$177,216</td></tr>
-          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>15.23</strong></td><td><strong>2,314.3</strong></td><td><strong>8.72</strong></td><td><strong>1.75</strong></td><td><strong>$171,400</strong></td><td><strong>+$82,245</strong></td></tr>
+          <tr><td>Basic COCOMO 81 — Organic</td><td>25.98</td><td>3,948.8</td><td>8.62</td><td>3.01</td><td>$292,453</td><td>+$147,614</td></tr>
+          <tr><td>Basic COCOMO 81 — Semi-Detached</td><td>38.06</td><td>5,785.5</td><td>8.94</td><td>4.26</td><td>$428,477</td><td>+$225,983</td></tr>
+          <tr><td>COCOMO II.2000 — Nominal</td><td>35.62</td><td>5,414.6</td><td>11.43</td><td>3.12</td><td>$401,010</td><td>+$208,905</td></tr>
+          <tr><td><strong>COCOMO II.2000 — Classical Calibrated (EAF = 0.464095)</strong></td><td><strong>16.53</strong></td><td><strong>2,512.9</strong></td><td><strong>8.95</strong></td><td><strong>1.85</strong></td><td><strong>$186,107</strong></td><td><strong>+$96,952</strong></td></tr>
         </tbody>
       </table>
     </section>
 
     <section class="card">
       <h2>3. Supported Hardware &amp; Multi-OS Release Matrix</h2>
-      <h3>3.1 CPU Architectures (84 Profiles, <code>#![no_std]</code> Core)</h3>
+      <h3>3.1 CPU Architectures (126 Profiles, <code>#![no_std]</code> Core)</h3>
       <table>
         <thead><tr><th>Category</th><th>Count</th><th>Architectures &amp; Vendors</th></tr></thead>
         <tbody>
-          <tr><td>2/4/8/16/32/64-bit CISC &amp; RISC</td><td>40</td><td>Intel 3002, BitSlice2, Risc2, Intel 4004, TMS1000, NEC uCOM-4, MARC4, HP Saturn, 8080, Z80, 6502, 6800, 8051, AVR, PIC, STM8, x86_16, MSP430, Z8000, PDP-11, x86, m68k, S390, ARM32, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, SPARC 32/64, Xtensa, Wasm32, x86_64, S390x, AArch64, LoongArch64</td></tr>
+          <tr><td>2/4/8/16/32/64-bit CISC &amp; RISC (+Legacy 4–64-bit)</td><td>82</td><td>Intel 3002, BitSlice2, Risc2, 4004/4040, TMS1000, NEC uCOM-4, MARC4, HP Saturn, PPS-4, COP400, HMCS40, TLCS-47, SM4, MB8840, Am2901, 8008/8080/8085, Z80, 6502, 6800/6809, 8048/8051, AVR, PIC, STM8, SC/MP, 2650, Z8, SM83, 78K0, 68HC08, x86_16, MSP430, Z8000, PDP-11, PACE, CP1600, NEC V20, 8096, C166, H8, DG Nova, H316, 68HC16, x86, m68k, S390, ARM32, RISC-V 32/64, MIPS 32/64, PowerPC 32/64, SPARC 32/64, Xtensa, Wasm32, M88k, Am29k, Clipper, i860, i432, WE32000, V60, RX32, TriCore, OR1K, ColdFire, x86_64, S390x, AArch64, LoongArch64, R4000, UltraSPARC, POWER3–7, VPP500/SX</td></tr>
           <tr><td>Historical Mainframes &amp; Micros</td><td>20</td><td>ENIAC, IBM 704, IBM System/360 &amp; 370, DEC PDP-8, VAX, Alpha, HP PA-RISC, Intel Itanium (IA-64), i960, SuperH, RCA CDP1802, Fairchild F8, WDC 65C816, TI TMS9900, NS32000, Acorn ARM2, Transputer, Cray-1, Elbrus E2K, Cell BBE</td></tr>
           <tr><td>Smartphone &amp; Mobile SoCs</td><td>15</td><td>MediaTek Dimensity/Helio, ARM Cortex-A32, ARM Cortex-A64 (A53..X925), ARM Cortex-M, Qualcomm Snapdragon (Kryo/Oryon), Apple A-Series, Samsung Exynos, Google Tensor, HiSilicon Kirin, UNISOC Tiger, NVIDIA Tegra, Xiaomi Xring, TI OMAP, Marvell PXA/XScale, Intel Atom Mobile</td></tr>
           <tr><td>Retro, OEMs &amp; SHAKTI RISC-V</td><td>9</td><td>Amiga (M68k/AmigaOne), Atari 8-bit (2600..XE), Atari ST/STE/TT/Falcon/Jaguar, Frontech (G41..H510/A320), HCL Legacy (8C/Busybee/Horizon/Magnum), HCL Desktop (Infiniti/Beanstalk/Ezeebee/ME), IIT Madras SHAKTI E/C/I-Class (Pinaka, Parashu, Moushik, Vajra, RISECREEK)</td></tr>
@@ -97,7 +97,7 @@
 
     <section class="card">
       <h2>4. Sanitization &amp; CI/CD Policy</h2>
-      <p><code>gitleaks detect --no-git</code>: <strong>0 leaks found</strong> (<code>510.12 KB</code> scanned). All tests run exclusively in GitHub Actions CI/CD (<code>timeout-minutes: 4</code>).</p>
+      <p><code>gitleaks detect --no-git</code>: <strong>0 leaks found</strong> (<code>543.34 KB</code> scanned). All tests run exclusively in GitHub Actions CI/CD (<code>timeout-minutes: 4</code>).</p>
     </section>
   </div>
 </body>

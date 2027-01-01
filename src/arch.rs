@@ -132,31 +132,63 @@ pub enum CpuArch {
     Risc2,
     // 4-bit CISC & RISC
     Intel4004,
+    Intel4040,
     Tms1000,
     NecUcom4,
     Marc4,
     Saturn4,
+    RockwellPps4,
+    NationalCop400,
+    HitachiHmcs40,
+    ToshibaTlcs47,
+    SharpSm4,
+    FujitsuMb8840,
+    AmdAm2901,
     // 8-bit CISC & RISC
+    Intel8008,
     Intel8080,
+    Intel8085,
     Z80,
     Mos6502,
     M6800,
+    Motorola6809,
     Intel8051,
+    Intel8048,
     Avr8,
     Pic8,
     Stm8,
+    NationalScmp,
+    Signetics2650,
+    ZilogZ8,
+    SharpSm83,
+    Nec78k0,
+    Freescale68hc08,
     // 16-bit CISC
     X86_16,
     Msp430,
     Z8000,
     Pdp11,
+    NationalPace,
+    GiCp1600,
+    NecV20,
+    Intel8096,
+    InfineonC166,
+    RenesasH8,
+    Honeywell316,
+    Freescale68hc16,
     // 16-bit RISC
     Avr,
     Risc16,
+    DataGeneralNova,
     // 32-bit CISC
     X86,
     M68k,
     S390,
+    IntelI432,
+    AtntWe32000,
+    NecV60,
+    RenesasRx,
+    ColdFire,
     // 32-bit RISC
     Arm32,
     RiscV32,
@@ -165,6 +197,12 @@ pub enum CpuArch {
     Sparc32,
     Xtensa,
     Wasm32,
+    Motorola88k,
+    Amd29k,
+    FairchildClipper,
+    IntelI860,
+    InfineonTriCore,
+    OpenRisc,
     // 64-bit CISC
     X86_64,
     S390x,
@@ -175,6 +213,10 @@ pub enum CpuArch {
     Sparc64,
     Mips64,
     LoongArch64,
+    MipsR4000,
+    SunUltraSparc,
+    IbmPower64,
+    FujitsuVpp,
     // Historical CPUs (Mainframe, Minicomputer, Early Micro, Vector, Workstation)
     EniacVacuum,
     Ibm704,
@@ -225,32 +267,64 @@ pub enum CpuArch {
     ShaktiIClass,
 }
 
-const ALL_ARCHES: [CpuArch; 84] = [
+const ALL_ARCHES: [CpuArch; 126] = [
     CpuArch::Intel3002,
     CpuArch::BitSlice2,
     CpuArch::Risc2,
     CpuArch::Intel4004,
+    CpuArch::Intel4040,
     CpuArch::Tms1000,
     CpuArch::NecUcom4,
     CpuArch::Marc4,
     CpuArch::Saturn4,
+    CpuArch::RockwellPps4,
+    CpuArch::NationalCop400,
+    CpuArch::HitachiHmcs40,
+    CpuArch::ToshibaTlcs47,
+    CpuArch::SharpSm4,
+    CpuArch::FujitsuMb8840,
+    CpuArch::AmdAm2901,
+    CpuArch::Intel8008,
     CpuArch::Intel8080,
+    CpuArch::Intel8085,
     CpuArch::Z80,
     CpuArch::Mos6502,
     CpuArch::M6800,
+    CpuArch::Motorola6809,
     CpuArch::Intel8051,
+    CpuArch::Intel8048,
     CpuArch::Avr8,
     CpuArch::Pic8,
     CpuArch::Stm8,
+    CpuArch::NationalScmp,
+    CpuArch::Signetics2650,
+    CpuArch::ZilogZ8,
+    CpuArch::SharpSm83,
+    CpuArch::Nec78k0,
+    CpuArch::Freescale68hc08,
     CpuArch::X86_16,
     CpuArch::Msp430,
     CpuArch::Z8000,
     CpuArch::Pdp11,
+    CpuArch::NationalPace,
+    CpuArch::GiCp1600,
+    CpuArch::NecV20,
+    CpuArch::Intel8096,
+    CpuArch::InfineonC166,
+    CpuArch::RenesasH8,
+    CpuArch::Honeywell316,
+    CpuArch::Freescale68hc16,
     CpuArch::Avr,
     CpuArch::Risc16,
+    CpuArch::DataGeneralNova,
     CpuArch::X86,
     CpuArch::M68k,
     CpuArch::S390,
+    CpuArch::IntelI432,
+    CpuArch::AtntWe32000,
+    CpuArch::NecV60,
+    CpuArch::RenesasRx,
+    CpuArch::ColdFire,
     CpuArch::Arm32,
     CpuArch::RiscV32,
     CpuArch::Mips32,
@@ -258,6 +332,12 @@ const ALL_ARCHES: [CpuArch; 84] = [
     CpuArch::Sparc32,
     CpuArch::Xtensa,
     CpuArch::Wasm32,
+    CpuArch::Motorola88k,
+    CpuArch::Amd29k,
+    CpuArch::FairchildClipper,
+    CpuArch::IntelI860,
+    CpuArch::InfineonTriCore,
+    CpuArch::OpenRisc,
     CpuArch::X86_64,
     CpuArch::S390x,
     CpuArch::Aarch64,
@@ -266,6 +346,10 @@ const ALL_ARCHES: [CpuArch; 84] = [
     CpuArch::Sparc64,
     CpuArch::Mips64,
     CpuArch::LoongArch64,
+    CpuArch::MipsR4000,
+    CpuArch::SunUltraSparc,
+    CpuArch::IbmPower64,
+    CpuArch::FujitsuVpp,
     CpuArch::EniacVacuum,
     CpuArch::Ibm704,
     CpuArch::IbmSystem360,
@@ -429,28 +513,60 @@ impl CpuArch {
             "intel3002" | "3002" => Some(Self::Intel3002),
             "bitslice2" | "slice2" => Some(Self::BitSlice2),
             "risc2" => Some(Self::Risc2),
-            "intel4004" | "4004" | "4040" => Some(Self::Intel4004),
+            "intel4004" | "4004" => Some(Self::Intel4004),
+            "i4040" | "4040" | "intel4040" => Some(Self::Intel4040),
             "tms1000" => Some(Self::Tms1000),
             "necucom4" | "ucom4" => Some(Self::NecUcom4),
             "marc4" => Some(Self::Marc4),
             "saturn4" | "saturn" => Some(Self::Saturn4),
-            "intel8080" | "8080" | "8085" | "8008" => Some(Self::Intel8080),
+            "pps4" | "pps-4" | "rockwell-pps4" => Some(Self::RockwellPps4),
+            "cop400" | "cop420" | "ns-cop400" => Some(Self::NationalCop400),
+            "hmcs40" | "hd44790" | "hitachi-4bit" => Some(Self::HitachiHmcs40),
+            "tlcs47" | "tmp47c" | "toshiba-4bit" => Some(Self::ToshibaTlcs47),
+            "sm4" | "sm5xx" | "sm510" | "sharp-4bit" => Some(Self::SharpSm4),
+            "mb8840" | "mb8850" | "fujitsu-4bit" => Some(Self::FujitsuMb8840),
+            "am2901" | "am2903" | "am2900-4bit" => Some(Self::AmdAm2901),
+            "i8008" | "8008" | "intel8008" => Some(Self::Intel8008),
+            "intel8080" | "8080" => Some(Self::Intel8080),
+            "i8085" | "8085" | "8085a" => Some(Self::Intel8085),
             "z80" | "ez80" => Some(Self::Z80),
             "mos6502" | "6502" | "65c02" => Some(Self::Mos6502),
-            "m6800" | "6800" | "6809" => Some(Self::M6800),
+            "m6800" | "6800" => Some(Self::M6800),
+            "m6809" | "6809" | "mc6809" | "hd6309" => Some(Self::Motorola6809),
             "intel8051" | "8051" | "mcs51" => Some(Self::Intel8051),
+            "i8048" | "8048" | "8049" | "mcs48" | "mcs-48" => Some(Self::Intel8048),
             "avr8" => Some(Self::Avr8),
             "pic8" | "pic16" | "pic18" => Some(Self::Pic8),
             "stm8" => Some(Self::Stm8),
+            "scmp" | "ins8060" | "sc/mp" => Some(Self::NationalScmp),
+            "s2650" | "2650" | "signetics-2650" => Some(Self::Signetics2650),
+            "z8" | "ez8" | "zilog-z8" => Some(Self::ZilogZ8),
+            "sm83" | "lr35902" | "gameboy" => Some(Self::SharpSm83),
+            "nec78k0" | "78k0" | "rl78" => Some(Self::Nec78k0),
+            "hc08" | "68hc05" | "68hc08" | "68hc11" | "68hc12" => Some(Self::Freescale68hc08),
             "x86_16" | "8086" | "80286" | "i8086" => Some(Self::X86_16),
             "msp430" => Some(Self::Msp430),
             "z8000" => Some(Self::Z8000),
             "pdp11" | "pdp-11" => Some(Self::Pdp11),
+            "pace16" | "pace" | "imp16" | "ins8900" => Some(Self::NationalPace),
+            "cp1600" | "cp1610" | "intellivision" => Some(Self::GiCp1600),
+            "necv20" | "v20" | "v30" | "v33" | "nec-v20" => Some(Self::NecV20),
+            "i8096" | "8096" | "80196" | "mcs96" | "mcs-96" => Some(Self::Intel8096),
+            "c166" | "c167" | "xc166" | "st10" => Some(Self::InfineonC166),
+            "h8" | "h8s" | "h8sx" | "m16c" | "r8c" => Some(Self::RenesasH8),
+            "h316" | "ddp116" | "h516" | "honeywell-316" => Some(Self::Honeywell316),
+            "hc16" | "68hc16" | "s12x" | "star12" => Some(Self::Freescale68hc16),
             "avr" => Some(Self::Avr),
             "risc16" | "thumb16" => Some(Self::Risc16),
+            "dgnova" | "nova" | "dg-nova" | "eclipse" => Some(Self::DataGeneralNova),
             "x86" | "i386" | "i686" | "ia32" => Some(Self::X86),
             "m68k" | "68000" => Some(Self::M68k),
             "s390" => Some(Self::S390),
+            "i432" | "iapx432" | "iapx-432" => Some(Self::IntelI432),
+            "we32000" | "we32100" | "bellmac32" => Some(Self::AtntWe32000),
+            "necv60" | "v60" | "v70" | "v80" | "v850" => Some(Self::NecV60),
+            "rx32" | "renesas-rx" | "rx600" | "rx700" => Some(Self::RenesasRx),
+            "coldfire" | "mcf5200" | "mcf5400" => Some(Self::ColdFire),
             "arm" | "arm32" | "armv7" | "armv7l" => Some(Self::Arm32),
             "riscv32" | "rv32" => Some(Self::RiscV32),
             "mips" | "mips32" => Some(Self::Mips32),
@@ -458,6 +574,12 @@ impl CpuArch {
             "sparc" | "sparc32" => Some(Self::Sparc32),
             "xtensa" => Some(Self::Xtensa),
             "wasm32" => Some(Self::Wasm32),
+            "m88k" | "88000" | "88100" | "88110" => Some(Self::Motorola88k),
+            "am29k" | "am29000" | "am29050" | "29k" => Some(Self::Amd29k),
+            "clipper" | "c100" | "c300" | "c400" => Some(Self::FairchildClipper),
+            "i860" | "860" | "intel-i860" => Some(Self::IntelI860),
+            "tricore" | "aurix" | "tc1796" | "tc397" => Some(Self::InfineonTriCore),
+            "or1k" | "openrisc" | "or1200" => Some(Self::OpenRisc),
             "x86_64" | "amd64" | "x64" => Some(Self::X86_64),
             "s390x" => Some(Self::S390x),
             "aarch64" | "arm64" => Some(Self::Aarch64),
@@ -466,6 +588,12 @@ impl CpuArch {
             "sparc64" => Some(Self::Sparc64),
             "mips64" | "mips64el" => Some(Self::Mips64),
             "loongarch64" => Some(Self::LoongArch64),
+            "r4000" | "r4400" | "r10000" | "mips-r4000" => Some(Self::MipsR4000),
+            "ultrasparc" | "niagara" | "sparc-t1" => Some(Self::SunUltraSparc),
+            "power-legacy" | "power3" | "power4" | "power5" | "power6" | "power7" => {
+                Some(Self::IbmPower64)
+            }
+            "nec-sx" | "vpp500" | "sx-aurora" | "sx4" => Some(Self::FujitsuVpp),
             "eniac" => Some(Self::EniacVacuum),
             "ibm704" => Some(Self::Ibm704),
             "s360" | "s370" | "ibm360" => Some(Self::IbmSystem360),
@@ -474,7 +602,7 @@ impl CpuArch {
             "alpha" | "alpha64" => Some(Self::DecAlpha),
             "parisc" | "hppa" => Some(Self::HpPaRisc),
             "ia64" | "itanium" => Some(Self::IntelItanium),
-            "i960" | "i860" => Some(Self::IntelI960),
+            "i960" => Some(Self::IntelI960),
             "sh" | "superh" | "sh4" => Some(Self::SuperH),
             "cdp1802" | "1802" | "cosmac" => Some(Self::Rca1802),
             "f8" | "2650" => Some(Self::FairchildF8),
@@ -543,27 +671,59 @@ impl CpuArch {
             Self::BitSlice2 => "bitslice2",
             Self::Risc2 => "risc2",
             Self::Intel4004 => "intel4004",
+            Self::Intel4040 => "i4040",
             Self::Tms1000 => "tms1000",
             Self::NecUcom4 => "necucom4",
             Self::Marc4 => "marc4",
             Self::Saturn4 => "saturn4",
+            Self::RockwellPps4 => "pps4",
+            Self::NationalCop400 => "cop400",
+            Self::HitachiHmcs40 => "hmcs40",
+            Self::ToshibaTlcs47 => "tlcs47",
+            Self::SharpSm4 => "sm4",
+            Self::FujitsuMb8840 => "mb8840",
+            Self::AmdAm2901 => "am2901",
+            Self::Intel8008 => "i8008",
             Self::Intel8080 => "intel8080",
+            Self::Intel8085 => "i8085",
             Self::Z80 => "z80",
             Self::Mos6502 => "mos6502",
             Self::M6800 => "m6800",
+            Self::Motorola6809 => "m6809",
             Self::Intel8051 => "intel8051",
+            Self::Intel8048 => "i8048",
             Self::Avr8 => "avr8",
             Self::Pic8 => "pic8",
             Self::Stm8 => "stm8",
+            Self::NationalScmp => "scmp",
+            Self::Signetics2650 => "s2650",
+            Self::ZilogZ8 => "z8",
+            Self::SharpSm83 => "sm83",
+            Self::Nec78k0 => "nec78k0",
+            Self::Freescale68hc08 => "hc08",
             Self::X86_16 => "x86_16",
             Self::Msp430 => "msp430",
             Self::Z8000 => "z8000",
             Self::Pdp11 => "pdp11",
+            Self::NationalPace => "pace16",
+            Self::GiCp1600 => "cp1600",
+            Self::NecV20 => "necv20",
+            Self::Intel8096 => "i8096",
+            Self::InfineonC166 => "c166",
+            Self::RenesasH8 => "h8",
+            Self::Honeywell316 => "h316",
+            Self::Freescale68hc16 => "hc16",
             Self::Avr => "avr",
             Self::Risc16 => "risc16",
+            Self::DataGeneralNova => "dgnova",
             Self::X86 => "x86",
             Self::M68k => "m68k",
             Self::S390 => "s390",
+            Self::IntelI432 => "i432",
+            Self::AtntWe32000 => "we32000",
+            Self::NecV60 => "necv60",
+            Self::RenesasRx => "rx32",
+            Self::ColdFire => "coldfire",
             Self::Arm32 => "arm32",
             Self::RiscV32 => "riscv32",
             Self::Mips32 => "mips32",
@@ -571,6 +731,12 @@ impl CpuArch {
             Self::Sparc32 => "sparc32",
             Self::Xtensa => "xtensa",
             Self::Wasm32 => "wasm32",
+            Self::Motorola88k => "m88k",
+            Self::Amd29k => "am29k",
+            Self::FairchildClipper => "clipper",
+            Self::IntelI860 => "i860",
+            Self::InfineonTriCore => "tricore",
+            Self::OpenRisc => "or1k",
             Self::X86_64 => "x86_64",
             Self::S390x => "s390x",
             Self::Aarch64 => "aarch64",
@@ -579,6 +745,10 @@ impl CpuArch {
             Self::Sparc64 => "sparc64",
             Self::Mips64 => "mips64",
             Self::LoongArch64 => "loongarch64",
+            Self::MipsR4000 => "r4000",
+            Self::SunUltraSparc => "ultrasparc",
+            Self::IbmPower64 => "power-legacy",
+            Self::FujitsuVpp => "nec-sx",
             Self::EniacVacuum => "eniac",
             Self::Ibm704 => "ibm704",
             Self::IbmSystem360 => "s360",
@@ -630,19 +800,37 @@ impl CpuArch {
         match self {
             Self::Intel3002 | Self::BitSlice2 | Self::Risc2 => BitWidth::Bit2,
             Self::Intel4004
+            | Self::Intel4040
             | Self::Tms1000
             | Self::NecUcom4
             | Self::Marc4
             | Self::Saturn4
+            | Self::RockwellPps4
+            | Self::NationalCop400
+            | Self::HitachiHmcs40
+            | Self::ToshibaTlcs47
+            | Self::SharpSm4
+            | Self::FujitsuMb8840
+            | Self::AmdAm2901
             | Self::EniacVacuum => BitWidth::Bit4,
-            Self::Intel8080
+            Self::Intel8008
+            | Self::Intel8080
+            | Self::Intel8085
             | Self::Z80
             | Self::Mos6502
             | Self::M6800
+            | Self::Motorola6809
             | Self::Intel8051
+            | Self::Intel8048
             | Self::Avr8
             | Self::Pic8
             | Self::Stm8
+            | Self::NationalScmp
+            | Self::Signetics2650
+            | Self::ZilogZ8
+            | Self::SharpSm83
+            | Self::Nec78k0
+            | Self::Freescale68hc08
             | Self::Rca1802
             | Self::FairchildF8
             | Self::Atari8Bit => BitWidth::Bit8,
@@ -650,8 +838,17 @@ impl CpuArch {
             | Self::Msp430
             | Self::Z8000
             | Self::Pdp11
+            | Self::NationalPace
+            | Self::GiCp1600
+            | Self::NecV20
+            | Self::Intel8096
+            | Self::InfineonC166
+            | Self::RenesasH8
+            | Self::Honeywell316
+            | Self::Freescale68hc16
             | Self::Avr
             | Self::Risc16
+            | Self::DataGeneralNova
             | Self::DecPdp8
             | Self::Wdc65816
             | Self::TiTms9900
@@ -659,6 +856,11 @@ impl CpuArch {
             Self::X86
             | Self::M68k
             | Self::S390
+            | Self::IntelI432
+            | Self::AtntWe32000
+            | Self::NecV60
+            | Self::RenesasRx
+            | Self::ColdFire
             | Self::Arm32
             | Self::RiscV32
             | Self::Mips32
@@ -666,6 +868,12 @@ impl CpuArch {
             | Self::Sparc32
             | Self::Xtensa
             | Self::Wasm32
+            | Self::Motorola88k
+            | Self::Amd29k
+            | Self::FairchildClipper
+            | Self::IntelI860
+            | Self::InfineonTriCore
+            | Self::OpenRisc
             | Self::Ibm704
             | Self::IbmSystem360
             | Self::DecVax
@@ -690,6 +898,10 @@ impl CpuArch {
             | Self::Sparc64
             | Self::Mips64
             | Self::LoongArch64
+            | Self::MipsR4000
+            | Self::SunUltraSparc
+            | Self::IbmPower64
+            | Self::FujitsuVpp
             | Self::DecAlpha
             | Self::HpPaRisc
             | Self::IntelItanium
@@ -718,21 +930,51 @@ impl CpuArch {
             Self::Intel3002
             | Self::BitSlice2
             | Self::Intel4004
+            | Self::Intel4040
             | Self::Tms1000
             | Self::Saturn4
+            | Self::RockwellPps4
+            | Self::NationalCop400
+            | Self::HitachiHmcs40
+            | Self::ToshibaTlcs47
+            | Self::SharpSm4
+            | Self::FujitsuMb8840
+            | Self::Intel8008
             | Self::Intel8080
+            | Self::Intel8085
             | Self::Z80
             | Self::Mos6502
             | Self::M6800
+            | Self::Motorola6809
             | Self::Intel8051
+            | Self::Intel8048
             | Self::Stm8
+            | Self::NationalScmp
+            | Self::Signetics2650
+            | Self::ZilogZ8
+            | Self::SharpSm83
+            | Self::Nec78k0
+            | Self::Freescale68hc08
             | Self::X86_16
             | Self::Msp430
             | Self::Z8000
             | Self::Pdp11
+            | Self::NationalPace
+            | Self::GiCp1600
+            | Self::NecV20
+            | Self::Intel8096
+            | Self::InfineonC166
+            | Self::RenesasH8
+            | Self::Honeywell316
+            | Self::Freescale68hc16
             | Self::X86
             | Self::M68k
             | Self::S390
+            | Self::IntelI432
+            | Self::AtntWe32000
+            | Self::NecV60
+            | Self::RenesasRx
+            | Self::ColdFire
             | Self::X86_64
             | Self::S390x
             | Self::EniacVacuum
@@ -755,10 +997,12 @@ impl CpuArch {
             Self::Risc2
             | Self::NecUcom4
             | Self::Marc4
+            | Self::AmdAm2901
             | Self::Avr8
             | Self::Pic8
             | Self::Avr
             | Self::Risc16
+            | Self::DataGeneralNova
             | Self::Arm32
             | Self::RiscV32
             | Self::Mips32
@@ -766,12 +1010,22 @@ impl CpuArch {
             | Self::Sparc32
             | Self::Xtensa
             | Self::Wasm32
+            | Self::Motorola88k
+            | Self::Amd29k
+            | Self::FairchildClipper
+            | Self::IntelI860
+            | Self::InfineonTriCore
+            | Self::OpenRisc
             | Self::Aarch64
             | Self::RiscV64
             | Self::PowerPc64
             | Self::Sparc64
             | Self::Mips64
             | Self::LoongArch64
+            | Self::MipsR4000
+            | Self::SunUltraSparc
+            | Self::IbmPower64
+            | Self::FujitsuVpp
             | Self::DecPdp8
             | Self::DecAlpha
             | Self::HpPaRisc
@@ -805,11 +1059,28 @@ impl CpuArch {
     pub const fn default_endian(self) -> Endianness {
         match self {
             Self::M6800
+            | Self::Motorola6809
+            | Self::Signetics2650
+            | Self::ZilogZ8
+            | Self::Freescale68hc08
+            | Self::RenesasH8
+            | Self::DataGeneralNova
+            | Self::Honeywell316
+            | Self::Freescale68hc16
             | Self::M68k
             | Self::S390
             | Self::S390x
             | Self::Sparc32
             | Self::Sparc64
+            | Self::AtntWe32000
+            | Self::ColdFire
+            | Self::Motorola88k
+            | Self::Amd29k
+            | Self::OpenRisc
+            | Self::MipsR4000
+            | Self::SunUltraSparc
+            | Self::IbmPower64
+            | Self::FujitsuVpp
             | Self::Ibm704
             | Self::IbmSystem360
             | Self::HpPaRisc
@@ -828,17 +1099,42 @@ impl CpuArch {
             Self::Intel3002
             | Self::BitSlice2
             | Self::Intel4004
+            | Self::Intel4040
             | Self::Tms1000
             | Self::NecUcom4
             | Self::Marc4
             | Self::Saturn4
+            | Self::RockwellPps4
+            | Self::AmdAm2901
+            | Self::Intel8008
             | Self::Intel8080
+            | Self::Intel8085
             | Self::Z80
             | Self::Mos6502
             | Self::M6800
+            | Self::Motorola6809
+            | Self::NationalScmp
+            | Self::Signetics2650
+            | Self::SharpSm83
             | Self::X86_16
             | Self::Z8000
             | Self::Pdp11
+            | Self::NationalPace
+            | Self::GiCp1600
+            | Self::NecV20
+            | Self::DataGeneralNova
+            | Self::Honeywell316
+            | Self::IntelI432
+            | Self::AtntWe32000
+            | Self::NecV60
+            | Self::Motorola88k
+            | Self::Amd29k
+            | Self::FairchildClipper
+            | Self::IntelI860
+            | Self::MipsR4000
+            | Self::SunUltraSparc
+            | Self::IbmPower64
+            | Self::FujitsuVpp
             | Self::EniacVacuum
             | Self::Ibm704
             | Self::IbmSystem360
@@ -879,15 +1175,32 @@ impl CpuArch {
             | Self::MarvellPxa
             | Self::IntelAtomMobile => CpuCategory::Smartphone,
             Self::Risc2
+            | Self::NationalCop400
+            | Self::HitachiHmcs40
+            | Self::ToshibaTlcs47
+            | Self::SharpSm4
+            | Self::FujitsuMb8840
             | Self::Intel8051
+            | Self::Intel8048
             | Self::Avr8
             | Self::Pic8
             | Self::Stm8
+            | Self::ZilogZ8
+            | Self::Nec78k0
+            | Self::Freescale68hc08
             | Self::Msp430
+            | Self::Intel8096
+            | Self::InfineonC166
+            | Self::RenesasH8
+            | Self::Freescale68hc16
             | Self::Avr
             | Self::Risc16
+            | Self::RenesasRx
+            | Self::ColdFire
             | Self::RiscV32
             | Self::Xtensa
+            | Self::InfineonTriCore
+            | Self::OpenRisc
             | Self::ShaktiEClass => CpuCategory::Embedded,
             Self::X86
             | Self::M68k
@@ -917,28 +1230,60 @@ impl CpuArch {
             Self::Intel3002 => "Intel (3000 Series 2-bit Bit-Slice)",
             Self::BitSlice2 => "AMD (Am2900-2bit), Signetics, TI 2-bit Bit-Slice",
             Self::Risc2 => "Minimal 2-bit RISC / Subleq-RISC Microcore",
-            Self::Intel4004 => "Intel (4004 / 4040), National (COP400)",
+            Self::Intel4004 => "Intel (4004)",
+            Self::Intel4040 => "Intel (4040 Enhanced 4-bit)",
             Self::Tms1000 => "Texas Instruments (TMS1000 / TMS1100)",
-            Self::NecUcom4 => "NEC (uCOM-4 / uPD75x), Toshiba (TLCS-47)",
+            Self::NecUcom4 => "NEC (uCOM-4 / uPD75x)",
             Self::Marc4 => "Atmel / Temic (MARC4), Epson (S1C6x 4-bit RISC)",
             Self::Saturn4 => "Hewlett-Packard (Saturn 4-bit Nibble CPU)",
-            Self::Intel8080 => "Intel (8008 / 8080 / 8085), NEC, Siemens",
-            Self::Z80 => "Zilog (Z80 / Z180 / eZ80), Sharp (SM83)",
+            Self::RockwellPps4 => "Rockwell (PPS-4 / PPS-4/2 4-bit)",
+            Self::NationalCop400 => "National Semiconductor (COP400 / COP420 4-bit)",
+            Self::HitachiHmcs40 => "Hitachi (HMCS40 / HD44790 4-bit MCU)",
+            Self::ToshibaTlcs47 => "Toshiba (TLCS-47 / TMP47C 4-bit MCU)",
+            Self::SharpSm4 => "Sharp (SM4 / SM510 / SM5xx 4-bit LCD MCU)",
+            Self::FujitsuMb8840 => "Fujitsu (MB8840 / MB8850 4-bit MCU)",
+            Self::AmdAm2901 => "AMD (Am2901 / Am2903 4-bit Bit-Slice ALU)",
+            Self::Intel8008 => "Intel (8008 First 8-bit Microprocessor)",
+            Self::Intel8080 => "Intel (8080 / 8080A), NEC, Siemens",
+            Self::Intel8085 => "Intel (8085 / 8085A), Oki, Toshiba",
+            Self::Z80 => "Zilog (Z80 / Z180 / eZ80)",
             Self::Mos6502 => "MOS Technology (6502), WDC (65C02), Ricoh (2A03)",
-            Self::M6800 => "Motorola / Freescale (6800 / 6809 / 68HC11), Hitachi (6309)",
+            Self::M6800 => "Motorola (6800 / 6802 / 6808)",
+            Self::Motorola6809 => "Motorola (MC6809), Hitachi (HD6309)",
             Self::Intel8051 => "Intel (MCS-51 / 8051), Silicon Labs, NXP, STC",
+            Self::Intel8048 => "Intel (MCS-48 / 8048 / 8049), NEC, Signetics",
             Self::Avr8 => "Microchip / Atmel (AVR 8-bit ATmega / ATtiny)",
             Self::Pic8 => "Microchip (PIC10 / PIC12 / PIC16 / PIC18)",
             Self::Stm8 => "STMicroelectronics (STM8S / STM8L)",
-            Self::X86_16 => "Intel (8086/80286), AMD, NEC (V20/V30), Cyrix, Harris",
+            Self::NationalScmp => "National Semiconductor (SC/MP / INS8060)",
+            Self::Signetics2650 => "Signetics (2650 / 2650A 8-bit)",
+            Self::ZilogZ8 => "Zilog (Z8 / eZ8 8-bit MCU)",
+            Self::SharpSm83 => "Sharp (SM83 / LR35902 Game Boy CPU)",
+            Self::Nec78k0 => "NEC / Renesas (78K0 / RL78 8-bit/16-bit MCU)",
+            Self::Freescale68hc08 => "Motorola / Freescale (68HC05 / 68HC08 / 68HC11 / 68HC12)",
+            Self::X86_16 => "Intel (8086/80286), AMD, Cyrix, Harris",
             Self::Msp430 => "Texas Instruments (MSP430)",
             Self::Z8000 => "Zilog (Z8001/Z8002), AMD",
             Self::Pdp11 => "DEC (PDP-11/LSI-11)",
+            Self::NationalPace => "National Semiconductor (PACE / IMP-16 / INS8900)",
+            Self::GiCp1600 => "General Instrument (CP1600 / CP1610)",
+            Self::NecV20 => "NEC (V20 / V30 / V33 16-bit)",
+            Self::Intel8096 => "Intel (MCS-96 / 8096 / 80196 16-bit MCU)",
+            Self::InfineonC166 => "Siemens / Infineon (C166 / C167 / XC166), ST (ST10)",
+            Self::RenesasH8 => "Hitachi / Renesas (H8 / H8S / H8SX / M16C)",
+            Self::Honeywell316 => "Honeywell (DDP-116 / H316 / H516 16-bit)",
+            Self::Freescale68hc16 => "Motorola / Freescale (68HC16 / Star12 S12X)",
             Self::Avr => "Microchip / Atmel (AVR ATmega/ATtiny)",
             Self::Risc16 => "ARM Thumb-16, Microchip PIC24/dsPIC, OpenRISC-16",
+            Self::DataGeneralNova => "Data General (Nova / Eclipse 16-bit)",
             Self::X86 => "Intel, AMD, VIA, Cyrix, Transmeta, DM&P Vortex86",
-            Self::M68k => "Motorola / Freescale / NXP (68000..68060, ColdFire)",
+            Self::M68k => "Motorola / Freescale / NXP (68000..68060)",
             Self::S390 => "IBM (ESA/390)",
+            Self::IntelI432 => "Intel (iAPX 432 Capability 32-bit)",
+            Self::AtntWe32000 => "AT&T Bell Labs (WE 32000 / WE 32100 / BELLMAC-32)",
+            Self::NecV60 => "NEC (V60 / V70 / V80 / V850 32-bit)",
+            Self::RenesasRx => "Renesas (RX200 / RX600 / RX700 32-bit)",
+            Self::ColdFire => "Freescale / NXP (ColdFire MCF52xx..MCF54xx)",
             Self::Arm32 => "ARM, Qualcomm, Broadcom, TI, NXP, Apple, STMicro",
             Self::RiscV32 => "SiFive, Espressif (ESP32-C3/C6), WCH, Andes",
             Self::Mips32 => "MIPS, Broadcom, MediaTek, Ingenic, Microchip PIC32",
@@ -946,6 +1291,12 @@ impl CpuArch {
             Self::Sparc32 => "Sun Microsystems, Cobham Gaisler (LEON)",
             Self::Xtensa => "Cadence Tensilica, Espressif (ESP32/ESP32-S3)",
             Self::Wasm32 => "WebAssembly 32-bit Portable Virtual ISA",
+            Self::Motorola88k => "Motorola (88000 / MC88100 / MC88110 RISC)",
+            Self::Amd29k => "AMD (Am29000 / Am29050 32-bit RISC)",
+            Self::FairchildClipper => "Fairchild / Intergraph (Clipper C100 / C300 / C400)",
+            Self::IntelI860 => "Intel (i860 XR / XP 32/64-bit VLIW RISC)",
+            Self::InfineonTriCore => "Infineon (TriCore / AURIX TC17xx..TC39x)",
+            Self::OpenRisc => "OpenCores (OpenRISC OR1K / OR1200)",
             Self::X86_64 => "Intel, AMD, VIA / Centaur, Zhaoxin, Hygon",
             Self::S390x => "IBM (z/Architecture, IBM Z, LinuxONE)",
             Self::Aarch64 => "ARM, Apple Silicon, AWS Graviton, Ampere, Qualcomm, Huawei Kunpeng, Fujitsu A64FX, Nvidia Grace, Rockchip, MediaTek",
@@ -954,6 +1305,10 @@ impl CpuArch {
             Self::Sparc64 => "Oracle (SPARC M/T), Fujitsu (SPARC64)",
             Self::Mips64 => "Loongson (2F/3A), Cavium Octeon, Broadcom XLP",
             Self::LoongArch64 => "Loongson (3A5000 / 3A6000 / 3C5000)",
+            Self::MipsR4000 => "MIPS / SGI (R4000 / R4400 / R8000 / R10000 64-bit)",
+            Self::SunUltraSparc => "Sun Microsystems (UltraSPARC I..IV / T1 Niagara)",
+            Self::IbmPower64 => "IBM (POWER3 / POWER4 / POWER5 / POWER6 / POWER7)",
+            Self::FujitsuVpp => "Fujitsu (VPP500 / VPP5000) & NEC (SX-4..SX-Aurora Vector)",
             Self::EniacVacuum => "ENIAC / EDVAC / UNIVAC I Vacuum-Tube BCD (1945-1955)",
             Self::Ibm704 => "IBM 704 / 709 / 7090 Mainframe (1954)",
             Self::IbmSystem360 => "IBM System/360 & System/370 Mainframe (1964)",
@@ -1010,6 +1365,48 @@ impl CpuArch {
             BitWidth::Bit32 | BitWidth::Bit64 => 262_144,
         }
     }
+
+    pub const fn exec_profile(self) -> LegacyExecProfile {
+        let width = self.bit_width();
+        let word_bytes = match width {
+            BitWidth::Bit2 | BitWidth::Bit4 | BitWidth::Bit8 => 1,
+            BitWidth::Bit16 => 2,
+            BitWidth::Bit32 => 4,
+            BitWidth::Bit64 => 8,
+        };
+        let rounds = match width {
+            BitWidth::Bit2 => 8,
+            BitWidth::Bit4 => 16,
+            BitWidth::Bit8 => 32,
+            BitWidth::Bit16 | BitWidth::Bit32 | BitWidth::Bit64 => 64,
+        };
+        let (supports_full_cn, supports_randomx) = match width {
+            BitWidth::Bit32 | BitWidth::Bit64 => (true, true),
+            _ => (false, false),
+        };
+        LegacyExecProfile {
+            bit_width: width,
+            isa_class: self.isa_class(),
+            endianness: self.default_endian(),
+            word_bytes,
+            scratchpad_bytes: self.recommended_scratchpad_bytes(),
+            rounds,
+            supports_full_cn,
+            supports_randomx,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LegacyExecProfile {
+    pub bit_width: BitWidth,
+    pub isa_class: IsaClass,
+    pub endianness: Endianness,
+    pub word_bytes: u8,
+    pub scratchpad_bytes: usize,
+    pub rounds: u8,
+    pub supports_full_cn: bool,
+    pub supports_randomx: bool,
 }
 
 impl fmt::Display for CpuArch {
@@ -1184,7 +1581,7 @@ mod tests {
 
     #[test]
     fn covers_historical_and_smartphone_cpus() {
-        assert_eq!(CpuArch::all_supported().len(), 84);
+        assert_eq!(CpuArch::all_supported().len(), 126);
         assert_eq!(CpuArch::parse("mediatek"), Some(CpuArch::MediaTekDimensity));
         assert_eq!(CpuArch::parse("dimensity-9400"), Some(CpuArch::MediaTekDimensity));
         assert_eq!(CpuArch::parse("snapdragon"), Some(CpuArch::QualcommSnapdragon));
@@ -1222,5 +1619,28 @@ mod tests {
         assert_eq!(CpuArch::parse("shakti-i"), Some(CpuArch::ShaktiIClass));
         assert_eq!(CpuArch::ShaktiEClass.category(), CpuCategory::Embedded);
         assert_eq!(CpuArch::ShaktiCClass.category(), CpuCategory::DesktopServer);
+
+        let legacy_checks = [
+            ("i4040", CpuArch::Intel4040, BitWidth::Bit4, false),
+            ("pps4", CpuArch::RockwellPps4, BitWidth::Bit4, false),
+            ("am2901", CpuArch::AmdAm2901, BitWidth::Bit4, false),
+            ("i8008", CpuArch::Intel8008, BitWidth::Bit8, false),
+            ("m6809", CpuArch::Motorola6809, BitWidth::Bit8, false),
+            ("sm83", CpuArch::SharpSm83, BitWidth::Bit8, false),
+            ("pace16", CpuArch::NationalPace, BitWidth::Bit16, false),
+            ("h8", CpuArch::RenesasH8, BitWidth::Bit16, false),
+            ("dgnova", CpuArch::DataGeneralNova, BitWidth::Bit16, false),
+            ("m88k", CpuArch::Motorola88k, BitWidth::Bit32, true),
+            ("am29k", CpuArch::Amd29k, BitWidth::Bit32, true),
+            ("tricore", CpuArch::InfineonTriCore, BitWidth::Bit32, true),
+            ("r4000", CpuArch::MipsR4000, BitWidth::Bit64, true),
+            ("ultrasparc", CpuArch::SunUltraSparc, BitWidth::Bit64, true),
+        ];
+        for (alias, arch, width, full_cn) in legacy_checks {
+            assert_eq!(CpuArch::parse(alias), Some(arch));
+            let prof = arch.exec_profile();
+            assert_eq!(prof.bit_width, width);
+            assert_eq!(prof.supports_full_cn, full_cn);
+        }
     }
 }

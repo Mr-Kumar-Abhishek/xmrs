@@ -16,25 +16,25 @@
 | Category | Files | Total Lines | Blank | Comments | SLOC |
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | Previous Baseline (`v0.2.0` stubs) | 20 | 5,368 | 368 | 51 | 4,949 |
-| **Added Real Implementations (Phases 1–6)** | **+5** | **+4,383** | **+314** | **+51** | **+4,018** |
-| **Rust Source & Tests (`src/**/*.rs`, `tests/*.rs`)** | **25** | **9,751** | **682** | **102** | **8,967** |
+| **Added Real Implementations + Legacy 4–64-bit CPUs** | **+5** | **+5,094** | **+329** | **+50** | **+4,715** |
+| **Rust Source & Tests (`src/**/*.rs`, `tests/*.rs`)** | **25** | **10,462** | **697** | **101** | **9,664** |
 
-## 3. COCOMO II.2000 & COCOMO 81 Estimates (`K = 8.967`, USD)
+## 3. COCOMO II.2000 & COCOMO 81 Estimates (`K = 9.664`, USD)
 
 | Model | Effort $E$ (PM) | Hours (@152 h/PM) | Schedule $T$ (mo) | Team $P$ | Est. Cost (USD) | Cost Added (vs. `K = 4.949`) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Basic COCOMO 81 — Organic | 24.02 | 3,650.3 | 8.37 | 2.87 | **$270,347** | **+$125,508** |
-| Basic COCOMO 81 — Semi-Detached | 35.00 | 5,320.2 | 8.68 | 4.03 | **$394,018** | **+$191,524** |
-| **COCOMO II.2000 — Nominal** | 32.81 | 4,986.7 | 11.13 | 2.95 | **$369,321** | **+$177,216** |
-| **COCOMO II.2000 — Classical Calibrated** (`EAF = 0.464095`) | **15.23** | **2,314.3** | **8.72** | **1.75** | **$171,400** | **+$82,245** |
+| Basic COCOMO 81 — Organic | 25.98 | 3,948.8 | 8.62 | 3.01 | **$292,453** | **+$147,614** |
+| Basic COCOMO 81 — Semi-Detached | 38.06 | 5,785.5 | 8.94 | 4.26 | **$428,477** | **+$225,983** |
+| **COCOMO II.2000 — Nominal** | 35.62 | 5,414.6 | 11.43 | 3.12 | **$401,010** | **+$208,905** |
+| **COCOMO II.2000 — Classical Calibrated** (`EAF = 0.464095`) | **16.53** | **2,512.9** | **8.95** | **1.85** | **$186,107** | **+$96,952** |
 
 ## 4. Supported Hardware & Multi-OS Release Matrix
 
-### 4.1 CPU Architectures (`84` Profiles, `#![no_std]` Core)
+### 4.1 CPU Architectures (`126` Profiles, `#![no_std]` Core)
 
 | Category | Count | Supported Architectures & Vendors |
 | :--- | ---: | :--- |
-| **2/4/8/16/32/64-bit CISC & RISC** | 40 | `Intel 3002`, `BitSlice2`, `Risc2`, `Intel 4004`, `TMS1000`, `NEC uCOM-4`, `MARC4`, `HP Saturn`, `8080`, `Z80`, `6502`, `6800`, `8051`, `AVR`, `PIC`, `STM8`, `x86_16`, `MSP430`, `Z8000`, `PDP-11`, `x86`, `m68k`, `S390`, `ARM32`, `RISC-V 32/64`, `MIPS 32/64`, `PowerPC 32/64`, `SPARC 32/64`, `Xtensa`, `Wasm32`, `x86_64`, `S390x`, `AArch64`, `LoongArch64` |
+| **2/4/8/16/32/64-bit CISC & RISC (+Legacy 4–64-bit)** | 82 | `Intel 3002`, `BitSlice2`, `Risc2`, `4004`/`4040`, `TMS1000`, `NEC uCOM-4`, `MARC4`, `HP Saturn`, `PPS-4`, `COP400`, `HMCS40`, `TLCS-47`, `SM4`, `MB8840`, `Am2901`, `8008`/`8080`/`8085`, `Z80`, `6502`, `6800`/`6809`, `8048`/`8051`, `AVR`, `PIC`, `STM8`, `SC/MP`, `2650`, `Z8`, `SM83`, `78K0`, `68HC08`, `x86_16`, `MSP430`, `Z8000`, `PDP-11`, `PACE`, `CP1600`, `NEC V20`, `8096`, `C166`, `H8`, `DG Nova`, `H316`, `68HC16`, `x86`, `m68k`, `S390`, `ARM32`, `RISC-V 32/64`, `MIPS 32/64`, `PowerPC 32/64`, `SPARC 32/64`, `Xtensa`, `Wasm32`, `M88k`, `Am29k`, `Clipper`, `i860`, `i432`, `WE32000`, `V60`, `RX32`, `TriCore`, `OR1K`, `ColdFire`, `x86_64`, `S390x`, `AArch64`, `LoongArch64`, `R4000`, `UltraSPARC`, `POWER3–7`, `VPP500/SX` |
 | **Historical Mainframes & Micros** | 20 | `ENIAC`, `IBM 704`, `IBM System/360 & 370`, `DEC PDP-8`, `DEC VAX`, `DEC Alpha`, `HP PA-RISC`, `Intel Itanium (IA-64)`, `Intel i960`, `SuperH`, `RCA CDP1802`, `Fairchild F8`, `WDC 65C816`, `TI TMS9900`, `NS32000`, `Acorn ARM2`, `Transputer`, `Cray-1 Vector`, `Elbrus E2K`, `Cell BBE` |
 | **Smartphone & Mobile SoCs** | 15 | `MediaTek Dimensity/Helio`, `ARM Cortex-A32`, `ARM Cortex-A64 (A53..X925)`, `ARM Cortex-M`, `Qualcomm Snapdragon (Kryo/Oryon)`, `Apple A-Series`, `Samsung Exynos`, `Google Tensor`, `HiSilicon Kirin`, `UNISOC Tiger`, `NVIDIA Tegra`, `Xiaomi Xring`, `TI OMAP`, `Marvell PXA/XScale`, `Intel Atom Mobile` |
 | **Retro, OEMs & SHAKTI RISC-V** | 9 | `AmigaM68k` (`amiga`), `Atari8Bit` (`atari-2600`..`xe`), `AtariStFalcon` (`atari-st`..`jaguar`), `FrontechX86` (`frontech`), `HclHistorical` (`hcl-8c`/`busybee`/`horizon`/`magnum`), `HclDesktop` (`hcl-infiniti`/`beanstalk`/`me`), `ShaktiEClass` (`shakti-e`/`pinaka`/`parashu`/`moushik`), `ShaktiCClass` (`shakti`/`vajra`/`risecreek`), `ShaktiIClass` (`shakti-i`) |
@@ -58,5 +58,5 @@
 - *(Android, iOS, and HarmonyOS are excluded.)*
 
 ## 5. Sanitization & CI/CD Policy
-- `gitleaks detect --no-git`: **0 leaks found** (`510.12 KB` scanned).
+- `gitleaks detect --no-git`: **0 leaks found** (`543.34 KB` scanned).
 - All unit & integration tests (`cargo test --verbose`), release builds, `--arch-info`, `--gpu-info`, `--bench=16`, and multi-architecture cross-checks run exclusively in GitHub Actions CI/CD (`.github/workflows/ci.yml`, `timeout-minutes: 4`).

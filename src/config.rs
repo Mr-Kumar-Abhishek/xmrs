@@ -4,6 +4,7 @@ use std::fs;
 use std::thread;
 
 use crate::algorithm::AlgorithmId;
+use crate::arch::CpuArch;
 use crate::gpu::GpuModel;
 use crate::json::JsonValue;
 
@@ -97,6 +98,7 @@ pub struct Config {
     pub bench_hashes: Option<u64>,
     pub opencl_enabled: bool,
     pub cuda_enabled: bool,
+    pub cpu_arch: Option<CpuArch>,
     pub gpu_model: Option<GpuModel>,
     pub max_run_secs: Option<u64>,
     pub hopper_strict_2s: bool,
@@ -121,6 +123,7 @@ impl Default for Config {
             bench_hashes: None,
             opencl_enabled: false,
             cuda_enabled: false,
+            cpu_arch: None,
             gpu_model: None,
             max_run_secs: None,
             hopper_strict_2s: false,
@@ -137,6 +140,11 @@ impl Config {
         let root = JsonValue::parse(raw)?;
         let mut cfg = Self::default();
 
+        if let Some(arch_name) = root.get("cpu-arch").and_then(|v| v.as_str()) {
+            if let Some(arch) = CpuArch::parse(arch_name) {
+                cfg.cpu_arch = Some(arch);
+            }
+        }
         if let Some(api) = root.get("api") {
             if let Some(wid) = api.get("worker-id").and_then(|v| v.as_str()) {
                 cfg.worker_id = Some(wid.to_string());
@@ -295,6 +303,19 @@ impl Config {
                 "--gpu-info" => cfg.show_gpu_info = true,
                 "--opencl" => cfg.opencl_enabled = true,
                 "--cuda" => cfg.cuda_enabled = true,
+                "--cpu-arch" => {
+                    idx += 1;
+                    let val = args.get(idx).ok_or("--cpu-arch requires a value")?;
+                    let arch = CpuArch::parse(val)
+                        .ok_or_else(|| format!("unsupported cpu arch '{}'", val))?;
+                    cfg.cpu_arch = Some(arch);
+                }
+                s if s.starts_with("--cpu-arch=") => {
+                    let val = &s["--cpu-arch=".len()..];
+                    let arch = CpuArch::parse(val)
+                        .ok_or_else(|| format!("unsupported cpu arch '{}'", val))?;
+                    cfg.cpu_arch = Some(arch);
+                }
                 "--gpu-model" => {
                     idx += 1;
                     let val = args.get(idx).ok_or("--gpu-model requires a value")?;

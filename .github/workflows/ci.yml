@@ -29,15 +29,23 @@ jobs:
           rustc --version
           cargo --version
 
-      - name: Run unit and integration tests (CI/CD only)
+      - name: TDD Unit & KAT Vector Suite (CI/CD only)
         timeout-minutes: 4
-        run: cargo test --verbose
+        run: cargo test --lib --verbose
+
+      - name: TDD Integration Suite (CI/CD only)
+        timeout-minutes: 4
+        run: cargo test --test integration --verbose
+
+      - name: TDD Doc-Tests (CI/CD only)
+        timeout-minutes: 4
+        run: cargo test --doc
 
       - name: Build release binary
         timeout-minutes: 4
         run: cargo build --release
 
-      - name: Smoke-test CLI, multi-arch info, and benchmark
+      - name: Smoke-test CLI, multi-arch info, legacy CPUs (4-bit..64-bit), and GPU benchmarks
         timeout-minutes: 4
         run: |
           timeout 240s ./target/release/xmrs --version
@@ -45,6 +53,9 @@ jobs:
           timeout 240s ./target/release/xmrs --arch-info
           timeout 240s ./target/release/xmrs --gpu-info
           timeout 240s ./target/release/xmrs --bench=16 -a cn-pico -t 2
+          for arch in i4004 i4040 pps4 am2901 i8008 m6809 pdp11 h8 m88k r4000; do
+            timeout 240s ./target/release/xmrs --cpu-arch="$arch" --bench=16 -a cn-pico -t 2
+          done
           timeout 240s ./target/release/xmrs --gpu-model=h100 --bench=16 -a cn-pico -t 2
           timeout 240s ./target/release/xmrs --gpu-model=h200 --bench=16 -a cn-pico -t 2
           timeout 240s ./target/release/xmrs --gpu-model=h200 --hopper-2s --bench=16 -a cn-pico -t 2

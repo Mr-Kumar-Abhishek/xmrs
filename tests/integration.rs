@@ -290,7 +290,7 @@ fn tdd_all_intel_and_amd_integrated_gpus() {
 
 #[test]
 fn tdd_historical_and_smartphone_cpus() {
-    assert_eq!(CpuArch::all_supported().len(), 84);
+    assert_eq!(CpuArch::all_supported().len(), 126);
 
     let smartphone_aliases = [
         ("mediatek", CpuArch::MediaTekDimensity),
@@ -455,4 +455,69 @@ fn tdd_argon2_kawpow_and_ghostrider_hash_blob() {
     assert_ne!(kp, b2);
     assert_ne!(gr, b2);
     assert_ne!(ar2, kp);
+}
+
+#[test]
+fn legacy_cpus_4bit_to_64bit_execute_and_parse() {
+    let blob = [0x2au8; 76];
+    let seed = [0x17u8; 32];
+    let cases = [
+        ("i4040", CpuArch::Intel4040, BitWidth::Bit4, false),
+        ("pps4", CpuArch::RockwellPps4, BitWidth::Bit4, false),
+        ("am2901", CpuArch::AmdAm2901, BitWidth::Bit4, false),
+        ("i8008", CpuArch::Intel8008, BitWidth::Bit8, false),
+        ("m6809", CpuArch::Motorola6809, BitWidth::Bit8, false),
+        ("sm83", CpuArch::SharpSm83, BitWidth::Bit8, false),
+        ("pace16", CpuArch::NationalPace, BitWidth::Bit16, false),
+        ("h8", CpuArch::RenesasH8, BitWidth::Bit16, false),
+        ("dgnova", CpuArch::DataGeneralNova, BitWidth::Bit16, false),
+        ("m88k", CpuArch::Motorola88k, BitWidth::Bit32, true),
+        ("am29k", CpuArch::Amd29k, BitWidth::Bit32, true),
+        ("tricore", CpuArch::InfineonTriCore, BitWidth::Bit32, true),
+        ("r4000", CpuArch::MipsR4000, BitWidth::Bit64, true),
+        ("ultrasparc", CpuArch::SunUltraSparc, BitWidth::Bit64, true),
+    ];
+    for (alias, expected, width, full_cn) in cases {
+        let parsed = CpuArch::parse(alias).unwrap();
+        assert_eq!(parsed, expected);
+        let prof = parsed.exec_profile();
+        assert_eq!(prof.bit_width, width);
+        assert_eq!(prof.supports_full_cn, full_cn);
+        let h1 = xmrs::crypto::hash_blob_for_arch(AlgorithmId::CnPico0, &blob, &seed, parsed);
+        let h2 = xmrs::crypto::hash_blob_for_arch(AlgorithmId::CnPico0, &blob, &seed, parsed);
+        assert_eq!(h1, h2);
+    }
+
+    let bench_4 = xmrs::bench::run_benchmark_for_arch(
+        AlgorithmId::CnPico0,
+        2,
+        16,
+        None,
+        Some(CpuArch::Intel4040),
+    );
+    assert_eq!(bench_4.hashes, 16);
+    assert_eq!(bench_4.cpu_arch, Some(CpuArch::Intel4040));
+}
+
+#[test]
+fn config_parses_cpu_arch_flag() {
+    let args: Vec<String> = vec!["xmrs", "--cpu-arch=i4040", "--bench=16"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    let cfg = xmrs::config::Config::from_args(&args).unwrap();
+    assert_eq!(cfg.cpu_arch, Some(CpuArch::Intel4040));
+
+    let args_sp: Vec<String> = vec!["xmrs", "--cpu-arch", "m88k"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    let cfg_sp = xmrs::config::Config::from_args(&args_sp).unwrap();
+    assert_eq!(cfg_sp.cpu_arch, Some(CpuArch::Motorola88k));
+
+    let bad: Vec<String> = vec!["xmrs", "--cpu-arch=nonexistent"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    assert!(xmrs::config::Config::from_args(&bad).is_err());
 }

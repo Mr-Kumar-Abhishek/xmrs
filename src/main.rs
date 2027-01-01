@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use xmrs::api::{ApiMetrics, ApiServer};
 use xmrs::arch::{CpuArch, CpuProfile};
-use xmrs::bench::run_benchmark_with_limit;
+use xmrs::bench::run_benchmark_for_arch;
 use xmrs::config::Config;
 use xmrs::crypto::aes::has_hw_aes;
 use xmrs::crypto::randomx::RandomXCache;
@@ -36,6 +36,7 @@ fn print_help() {
            -c, --config=FILE            Load XMRig-compatible JSON configuration\n\
                --bench[=N]              Run deterministic hash benchmark for N hashes\n\
                --arch-info              Print host CPU & 2/4/8/16/32/64-bit CISC/RISC support\n\
+               --cpu-arch=ARCH          Target a specific legacy/host CPU profile for --bench\n\
                --gpu-info               Print detected GPUs & Intel Iris -> NVIDIA H200 profiles\n\
                --gpu-model=MODEL        Select GPU profile (h100/h200 capped at 4s, or 2s with --hopper-2s)\n\
                --hopper-2s              Tighten NVIDIA H100/H200 run cap to 2 seconds\n\
@@ -70,7 +71,10 @@ fn print_arch_info() {
         feats_str,
         p.brand
     );
-    println!("Supported architectures (84 CPUs: 2-bit to 64-bit CISC/RISC, Historical, Smartphone, Amiga/Atari/Frontech/HCL, SHAKTI):");
+    println!(
+        "Supported architectures ({} CPUs: 2-bit to 64-bit CISC/RISC, Legacy 4-bit..64-bit, Historical, Smartphone, Amiga/Atari/Frontech/HCL, SHAKTI):",
+        CpuArch::all_supported().len()
+    );
     for &arch in CpuArch::all_supported() {
         println!(
             "  {:<12} {:<6} {:<4} {:<13} {:<17} {}",
@@ -156,16 +160,20 @@ fn main() {
     }
 
     if let Some(n) = cfg.bench_hashes {
-        let res = run_benchmark_with_limit(cfg.algo, cfg.cpu.threads, n, max_run_secs);
+        let res = run_benchmark_for_arch(cfg.algo, cfg.cpu.threads, n, max_run_secs, cfg.cpu_arch);
+        let arch_suffix = match res.cpu_arch {
+            Some(a) => format!(" arch={}", a),
+            None => String::new(),
+        };
         if let Some(limit) = res.max_run_secs {
             println!(
-                "xmrs bench: algo={} threads={} hashes={} elapsed={:.4}s speed={:.2} H/s max_run={}s",
-                res.algo, res.threads, res.hashes, res.elapsed_secs, res.hashrate_hps, limit
+                "xmrs bench: algo={}{} threads={} hashes={} elapsed={:.4}s speed={:.2} H/s max_run={}s",
+                res.algo, arch_suffix, res.threads, res.hashes, res.elapsed_secs, res.hashrate_hps, limit
             );
         } else {
             println!(
-                "xmrs bench: algo={} threads={} hashes={} elapsed={:.4}s speed={:.2} H/s",
-                res.algo, res.threads, res.hashes, res.elapsed_secs, res.hashrate_hps
+                "xmrs bench: algo={}{} threads={} hashes={} elapsed={:.4}s speed={:.2} H/s",
+                res.algo, arch_suffix, res.threads, res.hashes, res.elapsed_secs, res.hashrate_hps
             );
         }
         return;
