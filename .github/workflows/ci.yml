@@ -228,3 +228,65 @@ jobs:
               if (cpus !== 126 || gpus !== 32 || k !== 1 || b !== 1) process.exit(1);
             });
           "
+
+  llvm-asm-perf-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain + multi-arch LLVM ASM targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: >
+            aarch64-unknown-linux-gnu,
+            riscv64gc-unknown-linux-gnu,
+            riscv32imac-unknown-none-elf,
+            thumbv6m-none-eabi
+
+      - name: Emit & verify multi-arch LLVM ASM (.s) and LLVM IR (.ll)
+        timeout-minutes: 4
+        run: |
+          cargo rustc --release --lib -- --emit=asm,llvm-ir
+          ASM_X64=$(find target/release -name 'xmrs*.s' | head -n 1)
+          IR_X64=$(find target/release -name 'xmrs*.ll' | head -n 1)
+          test -s "$ASM_X64" && test -s "$IR_X64"
+          AES_X64=$(grep -cE '\baes(enc|dec)\b' "$ASM_X64" || true)
+          echo "LLVM_ASM x86_64: file=$ASM_X64 lines=$(wc -l < "$ASM_X64") bytes=$(stat -c%s "$ASM_X64") aesni_insns=$AES_X64"
+          echo "LLVM_IR  x86_64: file=$IR_X64 lines=$(wc -l < "$IR_X64") bytes=$(stat -c%s "$IR_X64")"
+          test "$AES_X64" -gt 0
+
+          for t in aarch64-unknown-linux-gnu riscv64gc-unknown-linux-gnu riscv32imac-unknown-none-elf thumbv6m-none-eabi; do
+            cargo rustc --release --lib --no-default-features --target "$t" -- --emit=asm
+            ASM_T=$(find "target/$t/release" -name 'xmrs*.s' | head -n 1)
+            test -s "$ASM_T"
+            echo "LLVM_ASM $t: file=$ASM_T lines=$(wc -l < "$ASM_T") bytes=$(stat -c%s "$ASM_T")"
+          done
+
+      - name: Benchmark LLVM opt-level=0 (debug) vs opt-level=3 (release) & previous v0.3.0 release binary
+        timeout-minutes: 4
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cargo build
+          cargo build --release
+          echo "=== LLVM opt-level=0 (debug) ==="
+          timeout 120s ./target/debug/xmrs --bench=16 -a cn-pico -t 2 --max-run-secs=4
+          timeout 120s ./target/debug/xmrs --cpu-arch=intel4004 --bench=64 -a cn-pico -t 2 --max-run-secs=4
+
+          echo "=== LLVM opt-level=3 (release, current main) ==="
+          timeout 120s ./target/release/xmrs --bench=16 -a cn-pico -t 2 --max-run-secs=4
+          timeout 120s ./target/release/xmrs --cpu-arch=intel4004 --bench=64 -a cn-pico -t 2 --max-run-secs=4
+
+          echo "=== Previous Release v0.3.0 ELF Disassembly & Benchmark ==="
+          mkdir -p /tmp/xmrs-prev
+          gh release download v0.3.0 --repo "${{ github.repository }}" -p "xmrs-v0.3.0-x86_64-unknown-linux-gnu.tar.gz" --dir /tmp/xmrs-prev --clobber
+          tar -xzf /tmp/xmrs-prev/xmrs-v0.3.0-x86_64-unknown-linux-gnu.tar.gz -C /tmp/xmrs-prev
+          PREV_BIN=$(find /tmp/xmrs-prev -type f -name 'xmrs' | head -n 1)
+          chmod +x "$PREV_BIN"
+          PREV_AES=$(objdump -d "$PREV_BIN" | grep -cE '\baes(enc|dec)\b' || true)
+          echo "PREV_V030_ELF: bin=$PREV_BIN aesni_insns=$PREV_AES"
+          test "$PREV_AES" -gt 0
+          timeout 120s "$PREV_BIN" --bench=16 -a cn-pico -t 2
+          timeout 120s "$PREV_BIN" --cpu-arch=intel4004 --bench=64 -a cn-pico -t 2
